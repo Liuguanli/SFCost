@@ -1,0 +1,12 @@
+{
+    "Dimension 1": {
+        "Minimum count": 133,
+        "Maximum count": 573,
+        "Maximum worst-case count": 2594
+    },
+    "Dimension 2": {
+        "Minimum count": 206,
+        "Maximum count": 622,
+        "Maximum worst-case count": 2595
+    }
+}
