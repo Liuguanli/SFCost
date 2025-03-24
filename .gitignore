@@ -1,2 +1,22 @@
 .DS_Store
+
 TODO.md
+
+.env
+
+prompts.md
+
+derby.log
+
+tools/__pycache__/
+
+__pycache__
+
+metastore_db/
+
+# notebooks/.ipynb_checkpoints/
+
+.ipynb_checkpoints
+
+.vscode
+
