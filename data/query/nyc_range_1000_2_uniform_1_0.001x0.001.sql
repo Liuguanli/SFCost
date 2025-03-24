@@ -1,0 +1,6000 @@
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979112675 AND -73.97799532500001 AND 
+            Start_Lat BETWEEN 40.744754812000004 AND 40.745635188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981279675 AND -73.98016232500001 AND 
+            Start_Lat BETWEEN 40.773911812 AND 40.774792188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.001075675 AND -73.99995832500001 AND 
+            Start_Lat BETWEEN 40.736732812 AND 40.737613188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97876567499999 AND -73.977648325 AND 
+            Start_Lat BETWEEN 40.751979812 AND 40.752860188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98234167499997 AND -73.98122432499999 AND 
+            Start_Lat BETWEEN 40.727819812 AND 40.728700188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.955195675 AND -73.95407832500001 AND 
+            Start_Lat BETWEEN 40.769161812 AND 40.770042188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95802967499999 AND -73.956912325 AND 
+            Start_Lat BETWEEN 40.782244812 AND 40.783125188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96443067499997 AND -73.96331332499999 AND 
+            Start_Lat BETWEEN 40.807771812 AND 40.808652187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.77725067499998 AND -73.77613332499999 AND 
+            Start_Lat BETWEEN 40.644762812 AND 40.645643188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97319367499998 AND -73.97207632499999 AND 
+            Start_Lat BETWEEN 40.790434812 AND 40.791315188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95427167499997 AND -73.95315432499999 AND 
+            Start_Lat BETWEEN 40.790574812 AND 40.791455188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977844675 AND -73.97672732500001 AND 
+            Start_Lat BETWEEN 40.743208812 AND 40.744089188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.965609675 AND -73.96449232500001 AND 
+            Start_Lat BETWEEN 40.755412812 AND 40.756293188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.975667675 AND -73.97455032500001 AND 
+            Start_Lat BETWEEN 40.777046812 AND 40.777927188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993813675 AND -73.99269632500001 AND 
+            Start_Lat BETWEEN 40.751801812000004 AND 40.752682188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96522467499997 AND -73.96410732499999 AND 
+            Start_Lat BETWEEN 40.759840812 AND 40.760721188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98492467499997 AND -73.98380732499999 AND 
+            Start_Lat BETWEEN 40.747698812 AND 40.748579188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002886675 AND -74.00176932500001 AND 
+            Start_Lat BETWEEN 40.733324812 AND 40.734205188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973856675 AND -73.972739325 AND 
+            Start_Lat BETWEEN 40.747377812 AND 40.748258188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.955050675 AND -73.95393332500001 AND 
+            Start_Lat BETWEEN 40.763807812 AND 40.764688188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977496675 AND -73.97637932500001 AND 
+            Start_Lat BETWEEN 40.742849812 AND 40.743730188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97930067499998 AND -73.97818332499999 AND 
+            Start_Lat BETWEEN 40.761339812 AND 40.762220188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978436675 AND -73.97731932500001 AND 
+            Start_Lat BETWEEN 40.782996812 AND 40.783877188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95658367499998 AND -73.95546632499999 AND 
+            Start_Lat BETWEEN 40.784191812 AND 40.785072188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.963656675 AND -73.96253932500001 AND 
+            Start_Lat BETWEEN 40.768772812 AND 40.769653188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96678867499998 AND -73.96567132499999 AND 
+            Start_Lat BETWEEN 40.757491812 AND 40.758372187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99309067499998 AND -73.99197332499999 AND 
+            Start_Lat BETWEEN 40.757989812 AND 40.758870187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.968416675 AND -73.96729932500001 AND 
+            Start_Lat BETWEEN 40.762240812 AND 40.763121188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99838667499999 AND -73.997269325 AND 
+            Start_Lat BETWEEN 40.751031812 AND 40.751912188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.962773675 AND -73.961656325 AND 
+            Start_Lat BETWEEN 40.766841812 AND 40.767722188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.782616675 AND -73.78149932500001 AND 
+            Start_Lat BETWEEN 40.644297812 AND 40.645178187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96926067499997 AND -73.96814332499999 AND 
+            Start_Lat BETWEEN 40.761319812 AND 40.762200188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96668167499998 AND -73.96556432499999 AND 
+            Start_Lat BETWEEN 40.753106812 AND 40.753987187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993426675 AND -73.99230932500001 AND 
+            Start_Lat BETWEEN 40.719317812 AND 40.720198188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.017325675 AND -74.01620832500001 AND 
+            Start_Lat BETWEEN 40.704223812 AND 40.705104188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.952943675 AND -73.95182632500001 AND 
+            Start_Lat BETWEEN 40.777141812 AND 40.778022188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96588267499997 AND -73.96476532499999 AND 
+            Start_Lat BETWEEN 40.765979812 AND 40.766860187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.007513675 AND -74.00639632500001 AND 
+            Start_Lat BETWEEN 40.729503812000004 AND 40.730384188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.943877675 AND -73.94276032500001 AND 
+            Start_Lat BETWEEN 40.749102812000004 AND 40.749983188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.015586675 AND -74.01446932500001 AND 
+            Start_Lat BETWEEN 40.713559812 AND 40.714440188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99247667499999 AND -73.991359325 AND 
+            Start_Lat BETWEEN 40.769197812 AND 40.770078188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.995118675 AND -73.99400132500001 AND 
+            Start_Lat BETWEEN 40.740134812 AND 40.741015188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982766675 AND -73.981649325 AND 
+            Start_Lat BETWEEN 40.771026812 AND 40.771907188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994406675 AND -73.993289325 AND 
+            Start_Lat BETWEEN 40.751156812 AND 40.752037187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961749675 AND -73.960632325 AND 
+            Start_Lat BETWEEN 40.764503812 AND 40.765384188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.771766675 AND -73.77064932500001 AND 
+            Start_Lat BETWEEN 40.757952812 AND 40.758833188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98276867499997 AND -73.98165132499999 AND 
+            Start_Lat BETWEEN 40.774814812 AND 40.775695188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.971406675 AND -73.97028932500001 AND 
+            Start_Lat BETWEEN 40.751232812 AND 40.752113187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.964687675 AND -73.963570325 AND 
+            Start_Lat BETWEEN 40.767313812 AND 40.768194187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.995356675 AND -73.99423932500001 AND 
+            Start_Lat BETWEEN 40.759909812000004 AND 40.760790188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.995422675 AND -73.99430532500001 AND 
+            Start_Lat BETWEEN 40.739768812 AND 40.740649188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99903967499999 AND -73.997922325 AND 
+            Start_Lat BETWEEN 40.734861812 AND 40.735742187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00121767499999 AND -74.000100325 AND 
+            Start_Lat BETWEEN 40.737702812 AND 40.738583188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98296467499998 AND -73.98184732499999 AND 
+            Start_Lat BETWEEN 40.731037812000004 AND 40.731918188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.011616675 AND -74.01049932500001 AND 
+            Start_Lat BETWEEN 40.715676812 AND 40.716557187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.976276675 AND -73.975159325 AND 
+            Start_Lat BETWEEN 40.681201812 AND 40.682082187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.948891675 AND -73.94777432500001 AND 
+            Start_Lat BETWEEN 40.788983812 AND 40.789864187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95996167499997 AND -73.95884432499999 AND 
+            Start_Lat BETWEEN 40.779655812 AND 40.780536188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99389667499997 AND -73.99277932499999 AND 
+            Start_Lat BETWEEN 40.749171812 AND 40.750052188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95504067499999 AND -73.953923325 AND 
+            Start_Lat BETWEEN 40.773720812 AND 40.774601188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98197367499999 AND -73.980856325 AND 
+            Start_Lat BETWEEN 40.748941812 AND 40.749822187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98009567499997 AND -73.97897832499999 AND 
+            Start_Lat BETWEEN 40.750042812000004 AND 40.750923188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.984481675 AND -73.98336432500001 AND 
+            Start_Lat BETWEEN 40.725212812 AND 40.726093188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98721467499998 AND -73.98609732499999 AND 
+            Start_Lat BETWEEN 40.761338812 AND 40.762219187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.965193675 AND -73.96407632500001 AND 
+            Start_Lat BETWEEN 40.755326812 AND 40.756207188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980351675 AND -73.97923432500001 AND 
+            Start_Lat BETWEEN 40.783391812 AND 40.784272187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01168167499999 AND -74.010564325 AND 
+            Start_Lat BETWEEN 40.715012812 AND 40.715893187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991095675 AND -73.98997832500001 AND 
+            Start_Lat BETWEEN 40.750517812 AND 40.751398187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994995675 AND -73.99387832500001 AND 
+            Start_Lat BETWEEN 40.750328812 AND 40.751209188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98048967499997 AND -73.97937232499999 AND 
+            Start_Lat BETWEEN 40.760664812 AND 40.761545188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.965636675 AND -73.96451932500001 AND 
+            Start_Lat BETWEEN 40.758725812 AND 40.759606188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.984871675 AND -73.983754325 AND 
+            Start_Lat BETWEEN 40.745455812 AND 40.746336188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994023675 AND -73.992906325 AND 
+            Start_Lat BETWEEN 40.732939812 AND 40.733820187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97885167499997 AND -73.97773432499999 AND 
+            Start_Lat BETWEEN 40.764321812 AND 40.765202187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99632267499997 AND -73.99520532499999 AND 
+            Start_Lat BETWEEN 40.715985812 AND 40.716866188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.996348675 AND -73.995231325 AND 
+            Start_Lat BETWEEN 40.724028812 AND 40.724909188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.950361675 AND -73.94924432500001 AND 
+            Start_Lat BETWEEN 40.780091812 AND 40.780972188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98686067499997 AND -73.98574332499999 AND 
+            Start_Lat BETWEEN 40.762634812 AND 40.763515188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98384367499997 AND -73.98272632499999 AND 
+            Start_Lat BETWEEN 40.758519812 AND 40.759400188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.999015675 AND -73.99789832500001 AND 
+            Start_Lat BETWEEN 40.722542812 AND 40.723423188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977957675 AND -73.97684032500001 AND 
+            Start_Lat BETWEEN 40.752746812 AND 40.753627187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98020267499997 AND -73.97908532499999 AND 
+            Start_Lat BETWEEN 40.760467812 AND 40.761348188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.864958675 AND -73.86384132500001 AND 
+            Start_Lat BETWEEN 40.771201812 AND 40.772082188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.957666675 AND -73.95654932500001 AND 
+            Start_Lat BETWEEN 40.766936812000004 AND 40.767817188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00727567499997 AND -74.00615832499999 AND 
+            Start_Lat BETWEEN 40.718332812 AND 40.719213188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00072467499997 AND -73.99960732499999 AND 
+            Start_Lat BETWEEN 40.722822812000004 AND 40.723703188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993668675 AND -73.99255132500001 AND 
+            Start_Lat BETWEEN 40.736234812 AND 40.737115188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.964839675 AND -73.963722325 AND 
+            Start_Lat BETWEEN 40.760077812 AND 40.760958188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979737675 AND -73.97862032500001 AND 
+            Start_Lat BETWEEN 40.745647812 AND 40.746528188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00561367499999 AND -74.004496325 AND 
+            Start_Lat BETWEEN 40.718681812 AND 40.719562188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.987830675 AND -73.98671332500001 AND 
+            Start_Lat BETWEEN 40.741382812 AND 40.742263187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97066167499997 AND -73.96954432499999 AND 
+            Start_Lat BETWEEN 40.798961812 AND 40.799842188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95828267499999 AND -73.957165325 AND 
+            Start_Lat BETWEEN 40.769579812 AND 40.770460188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98225067499997 AND -73.98113332499999 AND 
+            Start_Lat BETWEEN 40.765513812 AND 40.766394188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983637675 AND -73.98252032500001 AND 
+            Start_Lat BETWEEN 40.761185812 AND 40.762066188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97778667499998 AND -73.97666932499999 AND 
+            Start_Lat BETWEEN 40.784038812 AND 40.784919187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97412867499997 AND -73.97301132499999 AND 
+            Start_Lat BETWEEN 40.763872812 AND 40.764753188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00321067499999 AND -74.002093325 AND 
+            Start_Lat BETWEEN 40.733929812 AND 40.734810188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95168067499999 AND -73.950563325 AND 
+            Start_Lat BETWEEN 40.777015812 AND 40.777896188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990663675 AND -73.989546325 AND 
+            Start_Lat BETWEEN 40.729307812 AND 40.730188188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.84486867499997 AND -73.84375132499999 AND 
+            Start_Lat BETWEEN 40.720851812 AND 40.721732188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99134567499998 AND -73.99022832499999 AND 
+            Start_Lat BETWEEN 40.735914812000004 AND 40.736795188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982507675 AND -73.981390325 AND 
+            Start_Lat BETWEEN 40.746014812 AND 40.746895187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.005443675 AND -74.00432632500001 AND 
+            Start_Lat BETWEEN 40.749344812000004 AND 40.750225188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95601567499997 AND -73.95489832499999 AND 
+            Start_Lat BETWEEN 40.782511812 AND 40.783392188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.996038675 AND -73.994921325 AND 
+            Start_Lat BETWEEN 40.759247812 AND 40.760128187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95300967499998 AND -73.95189232499999 AND 
+            Start_Lat BETWEEN 40.777858812 AND 40.778739187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.786626675 AND -73.785509325 AND 
+            Start_Lat BETWEEN 40.642274812000004 AND 40.643155188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.956186675 AND -73.95506932500001 AND 
+            Start_Lat BETWEEN 40.782144812 AND 40.783025187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98339867499998 AND -73.98228132499999 AND 
+            Start_Lat BETWEEN 40.749887812000004 AND 40.750768188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991648675 AND -73.990531325 AND 
+            Start_Lat BETWEEN 40.734586812 AND 40.735467188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.009236675 AND -74.00811932500001 AND 
+            Start_Lat BETWEEN 40.718919812 AND 40.719800188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99829767499998 AND -73.99718032499999 AND 
+            Start_Lat BETWEEN 40.746196812 AND 40.747077188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96953067499997 AND -73.96841332499999 AND 
+            Start_Lat BETWEEN 40.760554812 AND 40.761435188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.957120675 AND -73.95600332500001 AND 
+            Start_Lat BETWEEN 40.775289812000004 AND 40.776170188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.967578675 AND -73.96646132500001 AND 
+            Start_Lat BETWEEN 40.793324812 AND 40.794205188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981026675 AND -73.97990932500001 AND 
+            Start_Lat BETWEEN 40.730081812 AND 40.730962188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.001672675 AND -74.00055532500001 AND 
+            Start_Lat BETWEEN 40.731236812 AND 40.732117188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.984649675 AND -73.98353232500001 AND 
+            Start_Lat BETWEEN 40.742874812000004 AND 40.743755188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96479567499998 AND -73.96367832499999 AND 
+            Start_Lat BETWEEN 40.806956812 AND 40.807837188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98612167499999 AND -73.985004325 AND 
+            Start_Lat BETWEEN 40.762904812 AND 40.763785188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989199675 AND -73.98808232500001 AND 
+            Start_Lat BETWEEN 40.742166812 AND 40.743047188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98087067499999 AND -73.979753325 AND 
+            Start_Lat BETWEEN 40.742136812 AND 40.743017187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00703867499998 AND -74.00592132499999 AND 
+            Start_Lat BETWEEN 40.732480812 AND 40.733361187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97307467499999 AND -73.971957325 AND 
+            Start_Lat BETWEEN 40.752034812 AND 40.752915187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.948875675 AND -73.94775832500001 AND 
+            Start_Lat BETWEEN 40.774239812 AND 40.775120187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980025675 AND -73.978908325 AND 
+            Start_Lat BETWEEN 40.740386812000004 AND 40.741267188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.985034675 AND -73.98391732500001 AND 
+            Start_Lat BETWEEN 40.747720812000004 AND 40.748601188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99308667499997 AND -73.99196932499999 AND 
+            Start_Lat BETWEEN 40.738081812000004 AND 40.738962188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97989867499997 AND -73.97878132499999 AND 
+            Start_Lat BETWEEN 40.745882812 AND 40.746763187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003889675 AND -74.00277232500001 AND 
+            Start_Lat BETWEEN 40.743148812 AND 40.744029188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95188867499999 AND -73.950771325 AND 
+            Start_Lat BETWEEN 40.742947812000004 AND 40.743828188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989401675 AND -73.98828432500001 AND 
+            Start_Lat BETWEEN 40.773536812 AND 40.774417188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974715675 AND -73.97359832500001 AND 
+            Start_Lat BETWEEN 40.742233812 AND 40.743114188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990797675 AND -73.98968032500001 AND 
+            Start_Lat BETWEEN 40.688985812 AND 40.689866187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002611675 AND -74.00149432500001 AND 
+            Start_Lat BETWEEN 40.729612812 AND 40.730493188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.94080167499997 AND -73.93968432499999 AND 
+            Start_Lat BETWEEN 40.755006812 AND 40.755887187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994651675 AND -73.99353432500001 AND 
+            Start_Lat BETWEEN 40.750646812 AND 40.751527188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980396675 AND -73.97927932500001 AND 
+            Start_Lat BETWEEN 40.757351812 AND 40.758232188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97994367499997 AND -73.97882632499999 AND 
+            Start_Lat BETWEEN 40.754877812000004 AND 40.755758188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99204467499997 AND -73.99092732499999 AND 
+            Start_Lat BETWEEN 40.739487812 AND 40.740368188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.964983675 AND -73.96386632500001 AND 
+            Start_Lat BETWEEN 40.760252812000004 AND 40.761133188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.945936675 AND -73.94481932500001 AND 
+            Start_Lat BETWEEN 40.778031812 AND 40.778912188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982258675 AND -73.98114132500001 AND 
+            Start_Lat BETWEEN 40.780889812 AND 40.781770187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989208675 AND -73.98809132500001 AND 
+            Start_Lat BETWEEN 40.773732812 AND 40.774613188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96071567499997 AND -73.95959832499999 AND 
+            Start_Lat BETWEEN 40.773307812 AND 40.774188188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.009884675 AND -74.00876732500001 AND 
+            Start_Lat BETWEEN 40.725593812 AND 40.726474188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99267567499997 AND -73.99155832499999 AND 
+            Start_Lat BETWEEN 40.724907812 AND 40.725788187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98670167499999 AND -73.985584325 AND 
+            Start_Lat BETWEEN 40.756769812 AND 40.757650188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.004283675 AND -74.00316632500001 AND 
+            Start_Lat BETWEEN 40.747934812000004 AND 40.748815188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99585567499997 AND -73.99473832499999 AND 
+            Start_Lat BETWEEN 40.744269812 AND 40.745150188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99038367499998 AND -73.98926632499999 AND 
+            Start_Lat BETWEEN 40.686004812 AND 40.686885188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.93342167499999 AND -73.932304325 AND 
+            Start_Lat BETWEEN 40.763592812 AND 40.764473188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.005908675 AND -74.00479132500001 AND 
+            Start_Lat BETWEEN 40.746269812 AND 40.747150188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.965226675 AND -73.96410932500001 AND 
+            Start_Lat BETWEEN 40.755617812000004 AND 40.756498188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96839367499997 AND -73.96727632499999 AND 
+            Start_Lat BETWEEN 40.770956812 AND 40.771837188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.997648675 AND -73.996531325 AND 
+            Start_Lat BETWEEN 40.753148812 AND 40.754029188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002379675 AND -74.00126232500001 AND 
+            Start_Lat BETWEEN 40.745524812 AND 40.746405188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96482867499999 AND -73.963711325 AND 
+            Start_Lat BETWEEN 40.772098812 AND 40.772979188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982838675 AND -73.98172132500001 AND 
+            Start_Lat BETWEEN 40.774736812 AND 40.775617188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98713567499998 AND -73.98601832499999 AND 
+            Start_Lat BETWEEN 40.761304812 AND 40.762185188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98884667499998 AND -73.98772932499999 AND 
+            Start_Lat BETWEEN 40.734007812 AND 40.734888188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97863067499998 AND -73.97751332499999 AND 
+            Start_Lat BETWEEN 40.758496812000004 AND 40.759377188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00262067499997 AND -74.00150332499999 AND 
+            Start_Lat BETWEEN 40.750217812 AND 40.751098188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99963067499999 AND -73.998513325 AND 
+            Start_Lat BETWEEN 40.733821812 AND 40.734702188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.987830675 AND -73.98671332500001 AND 
+            Start_Lat BETWEEN 40.750135812 AND 40.751016188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98947167499998 AND -73.98835432499999 AND 
+            Start_Lat BETWEEN 40.726412812 AND 40.727293188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.999612675 AND -73.99849532500001 AND 
+            Start_Lat BETWEEN 40.724529812 AND 40.725410188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991996675 AND -73.99087932500001 AND 
+            Start_Lat BETWEEN 40.734630812 AND 40.735511188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980851675 AND -73.97973432500001 AND 
+            Start_Lat BETWEEN 40.748533812 AND 40.749414187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99765467499999 AND -73.996537325 AND 
+            Start_Lat BETWEEN 40.721871812 AND 40.722752188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.94643667499997 AND -73.94531932499999 AND 
+            Start_Lat BETWEEN 40.777417812 AND 40.778298188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99904667499997 AND -73.99792932499999 AND 
+            Start_Lat BETWEEN 40.716691812 AND 40.717572188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.988168675 AND -73.98705132500001 AND 
+            Start_Lat BETWEEN 40.732239812 AND 40.733120188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.987784675 AND -73.98666732500001 AND 
+            Start_Lat BETWEEN 40.728846812 AND 40.729727188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002013675 AND -74.00089632500001 AND 
+            Start_Lat BETWEEN 40.706899812 AND 40.707780188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983546675 AND -73.98242932500001 AND 
+            Start_Lat BETWEEN 40.771412812 AND 40.772293188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95361667499999 AND -73.952499325 AND 
+            Start_Lat BETWEEN 40.775572812 AND 40.776453188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97826067499997 AND -73.97714332499999 AND 
+            Start_Lat BETWEEN 40.752647812 AND 40.753528188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.005668675 AND -74.00455132500001 AND 
+            Start_Lat BETWEEN 40.717984812000005 AND 40.718865188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.975830675 AND -73.97471332500001 AND 
+            Start_Lat BETWEEN 40.752029812 AND 40.752910188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990088675 AND -73.98897132500001 AND 
+            Start_Lat BETWEEN 40.741172812 AND 40.742053188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.971067675 AND -73.96995032500001 AND 
+            Start_Lat BETWEEN 40.755626812 AND 40.756507188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99141867499999 AND -73.990301325 AND 
+            Start_Lat BETWEEN 40.734332812 AND 40.735213187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00077367499998 AND -73.99965632499999 AND 
+            Start_Lat BETWEEN 40.730149812 AND 40.731030188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96678867499998 AND -73.96567132499999 AND 
+            Start_Lat BETWEEN 40.789241812 AND 40.790122188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.963668675 AND -73.962551325 AND 
+            Start_Lat BETWEEN 40.762038812 AND 40.762919188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96888367499997 AND -73.96776632499999 AND 
+            Start_Lat BETWEEN 40.762379812 AND 40.763260188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95604367499998 AND -73.95492632499999 AND 
+            Start_Lat BETWEEN 40.772306812000004 AND 40.773187188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977959675 AND -73.976842325 AND 
+            Start_Lat BETWEEN 40.749762812 AND 40.750643188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00120067499999 AND -74.000083325 AND 
+            Start_Lat BETWEEN 40.737007812 AND 40.737888188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99553467499997 AND -73.99441732499999 AND 
+            Start_Lat BETWEEN 40.739720812 AND 40.740601188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994534675 AND -73.99341732500001 AND 
+            Start_Lat BETWEEN 40.756252812 AND 40.757133188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.93972067499998 AND -73.93860332499999 AND 
+            Start_Lat BETWEEN 40.751771812 AND 40.752652188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.999228675 AND -73.99811132500001 AND 
+            Start_Lat BETWEEN 40.722472812 AND 40.723353188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98085567499997 AND -73.97973832499999 AND 
+            Start_Lat BETWEEN 40.760692812 AND 40.761573188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99831367499999 AND -73.997196325 AND 
+            Start_Lat BETWEEN 40.750844812000004 AND 40.751725188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.951063675 AND -73.94994632500001 AND 
+            Start_Lat BETWEEN 40.779361812 AND 40.780242187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.999531675 AND -73.99841432500001 AND 
+            Start_Lat BETWEEN 40.754503812 AND 40.755384188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98857067499999 AND -73.987453325 AND 
+            Start_Lat BETWEEN 40.756956812 AND 40.757837187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974191675 AND -73.97307432500001 AND 
+            Start_Lat BETWEEN 40.764284812 AND 40.765165188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98144067499997 AND -73.98032332499999 AND 
+            Start_Lat BETWEEN 40.781442812 AND 40.782323188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.966778675 AND -73.96566132500001 AND 
+            Start_Lat BETWEEN 40.761709812 AND 40.762590188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.001661675 AND -74.000544325 AND 
+            Start_Lat BETWEEN 40.728689812 AND 40.729570188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982088675 AND -73.98097132500001 AND 
+            Start_Lat BETWEEN 40.732234812 AND 40.733115188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01218367499997 AND -74.01106632499999 AND 
+            Start_Lat BETWEEN 40.709171812 AND 40.710052188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969651675 AND -73.96853432500001 AND 
+            Start_Lat BETWEEN 40.763146812 AND 40.764027188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98267867499997 AND -73.98156132499999 AND 
+            Start_Lat BETWEEN 40.756801812 AND 40.757682188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95430467499997 AND -73.95318732499999 AND 
+            Start_Lat BETWEEN 40.770753812 AND 40.771634188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983351675 AND -73.98223432500001 AND 
+            Start_Lat BETWEEN 40.741281812000004 AND 40.742162188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01205967499997 AND -74.01094232499999 AND 
+            Start_Lat BETWEEN 40.702375812 AND 40.703256188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994331675 AND -73.99321432500001 AND 
+            Start_Lat BETWEEN 40.746004812 AND 40.746885188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99428467499997 AND -73.99316732499999 AND 
+            Start_Lat BETWEEN 40.723891812 AND 40.724772187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.94386267499999 AND -73.942745325 AND 
+            Start_Lat BETWEEN 40.749143812 AND 40.750024188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.863659675 AND -73.862542325 AND 
+            Start_Lat BETWEEN 40.768492812 AND 40.769373187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97930567499999 AND -73.978188325 AND 
+            Start_Lat BETWEEN 40.764047812 AND 40.764928188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98444467499999 AND -73.983327325 AND 
+            Start_Lat BETWEEN 40.740273812 AND 40.741154187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.966581675 AND -73.96546432500001 AND 
+            Start_Lat BETWEEN 40.769836812 AND 40.770717188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95368567499997 AND -73.95256832499999 AND 
+            Start_Lat BETWEEN 40.785619812 AND 40.786500188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981521675 AND -73.98040432500001 AND 
+            Start_Lat BETWEEN 40.781791812 AND 40.782672188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.954358675 AND -73.95324132500001 AND 
+            Start_Lat BETWEEN 40.743623812 AND 40.744504188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.035938675 AND -74.03482132500001 AND 
+            Start_Lat BETWEEN 40.783639812000004 AND 40.784520188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.976415675 AND -73.97529832500001 AND 
+            Start_Lat BETWEEN 40.763687812 AND 40.764568188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00178167499998 AND -74.00066432499999 AND 
+            Start_Lat BETWEEN 40.741064812 AND 40.741945187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97678967499999 AND -73.975672325 AND 
+            Start_Lat BETWEEN 40.739634812 AND 40.740515187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98620667499999 AND -73.985089325 AND 
+            Start_Lat BETWEEN 40.745744812 AND 40.746625187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98032067499997 AND -73.97920332499999 AND 
+            Start_Lat BETWEEN 40.780129812 AND 40.781010187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002003675 AND -74.00088632500001 AND 
+            Start_Lat BETWEEN 40.740910812 AND 40.741791188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969199675 AND -73.96808232500001 AND 
+            Start_Lat BETWEEN 40.764285812000004 AND 40.765166188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.875243675 AND -73.874126325 AND 
+            Start_Lat BETWEEN 40.773672812 AND 40.774553188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99180867499997 AND -73.99069132499999 AND 
+            Start_Lat BETWEEN 40.769896812 AND 40.770777188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.963239675 AND -73.96212232500001 AND 
+            Start_Lat BETWEEN 40.758383812 AND 40.759264187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00538467499997 AND -74.00426732499999 AND 
+            Start_Lat BETWEEN 40.734736812 AND 40.735617188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.972786675 AND -73.97166932500001 AND 
+            Start_Lat BETWEEN 40.748834812 AND 40.749715187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97734667499999 AND -73.976229325 AND 
+            Start_Lat BETWEEN 40.722243812 AND 40.723124188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.986598675 AND -73.98548132500001 AND 
+            Start_Lat BETWEEN 40.730511812 AND 40.731392188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.964523675 AND -73.96340632500001 AND 
+            Start_Lat BETWEEN 40.754150812 AND 40.755031188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97114967499999 AND -73.970032325 AND 
+            Start_Lat BETWEEN 40.756021812 AND 40.756902188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989968675 AND -73.98885132500001 AND 
+            Start_Lat BETWEEN 40.736342812000004 AND 40.737223188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.012743675 AND -74.01162632500001 AND 
+            Start_Lat BETWEEN 40.703146812 AND 40.704027188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990420675 AND -73.98930332500001 AND 
+            Start_Lat BETWEEN 40.734849812 AND 40.735730188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.984392675 AND -73.98327532500001 AND 
+            Start_Lat BETWEEN 40.767297812 AND 40.768178188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97505067499999 AND -73.973933325 AND 
+            Start_Lat BETWEEN 40.782762812 AND 40.783643188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.911597675 AND -73.91048032500001 AND 
+            Start_Lat BETWEEN 40.775500812000004 AND 40.776381188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993770675 AND -73.992653325 AND 
+            Start_Lat BETWEEN 40.727301812 AND 40.728182188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.863353675 AND -73.86223632500001 AND 
+            Start_Lat BETWEEN 40.768577812000004 AND 40.769458188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97181367499999 AND -73.970696325 AND 
+            Start_Lat BETWEEN 40.763489812 AND 40.764370188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00772567499997 AND -74.00660832499999 AND 
+            Start_Lat BETWEEN 40.715844812 AND 40.716725188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.941766675 AND -73.94064932500001 AND 
+            Start_Lat BETWEEN 40.813292812 AND 40.814173188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98212567499999 AND -73.981008325 AND 
+            Start_Lat BETWEEN 40.766571812 AND 40.767452188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973681675 AND -73.97256432500001 AND 
+            Start_Lat BETWEEN 40.784634812 AND 40.785515188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978723675 AND -73.97760632500001 AND 
+            Start_Lat BETWEEN 40.751944812 AND 40.752825187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979490675 AND -73.978373325 AND 
+            Start_Lat BETWEEN 40.762071812 AND 40.762952188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973720675 AND -73.97260332500001 AND 
+            Start_Lat BETWEEN 40.761262812 AND 40.762143187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.971406675 AND -73.97028932500001 AND 
+            Start_Lat BETWEEN 40.792081812 AND 40.792962188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992794675 AND -73.99167732500001 AND 
+            Start_Lat BETWEEN 40.741019812 AND 40.741900187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97361067499997 AND -73.97249332499999 AND 
+            Start_Lat BETWEEN 40.789837812 AND 40.790718188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97410667499997 AND -73.97298932499999 AND 
+            Start_Lat BETWEEN 40.779247812 AND 40.780128188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95969067499998 AND -73.95857332499999 AND 
+            Start_Lat BETWEEN 40.762946812 AND 40.763827188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.955850675 AND -73.954733325 AND 
+            Start_Lat BETWEEN 40.763707812 AND 40.764588188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97469567499999 AND -73.973578325 AND 
+            Start_Lat BETWEEN 40.750094812 AND 40.750975188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99148567499999 AND -73.990368325 AND 
+            Start_Lat BETWEEN 40.751409812 AND 40.752290187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.997102675 AND -73.995985325 AND 
+            Start_Lat BETWEEN 40.752777812 AND 40.753658187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.871329675 AND -73.87021232500001 AND 
+            Start_Lat BETWEEN 40.773239812 AND 40.774120188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983591675 AND -73.98247432500001 AND 
+            Start_Lat BETWEEN 40.761854812 AND 40.762735188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.94391367499998 AND -73.94279632499999 AND 
+            Start_Lat BETWEEN 40.789058812 AND 40.789939188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98948867499998 AND -73.98837132499999 AND 
+            Start_Lat BETWEEN 40.752884812 AND 40.753765187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.997331675 AND -73.99621432500001 AND 
+            Start_Lat BETWEEN 40.747191812000004 AND 40.748072188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99399167499998 AND -73.99287432499999 AND 
+            Start_Lat BETWEEN 40.727226812 AND 40.728107187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99880867499999 AND -73.997691325 AND 
+            Start_Lat BETWEEN 40.719763812000004 AND 40.720644188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98220067499997 AND -73.98108332499999 AND 
+            Start_Lat BETWEEN 40.758657812 AND 40.759538188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98266667499998 AND -73.98154932499999 AND 
+            Start_Lat BETWEEN 40.769365812000004 AND 40.770246188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.984373675 AND -73.98325632500001 AND 
+            Start_Lat BETWEEN 40.765110812 AND 40.765991188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.008776675 AND -74.007659325 AND 
+            Start_Lat BETWEEN 40.711898812 AND 40.712779188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98446167499999 AND -73.983344325 AND 
+            Start_Lat BETWEEN 40.761329812 AND 40.762210188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.878781675 AND -73.87766432500001 AND 
+            Start_Lat BETWEEN 40.762902812 AND 40.763783188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99061367499999 AND -73.989496325 AND 
+            Start_Lat BETWEEN 40.755744812 AND 40.756625188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.956413675 AND -73.955296325 AND 
+            Start_Lat BETWEEN 40.771679812 AND 40.772560188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.997068675 AND -73.99595132500001 AND 
+            Start_Lat BETWEEN 40.725058812 AND 40.725939188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99479067499998 AND -73.99367332499999 AND 
+            Start_Lat BETWEEN 40.750717812 AND 40.751598187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98254767499999 AND -73.981430325 AND 
+            Start_Lat BETWEEN 40.745866812 AND 40.746747188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.92495067499998 AND -73.92383332499999 AND 
+            Start_Lat BETWEEN 40.747564812 AND 40.748445188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98586467499997 AND -73.98474732499999 AND 
+            Start_Lat BETWEEN 40.767804812 AND 40.768685188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98271067499999 AND -73.981593325 AND 
+            Start_Lat BETWEEN 40.768159812 AND 40.769040188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.972621675 AND -73.97150432500001 AND 
+            Start_Lat BETWEEN 40.759129812 AND 40.760010187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.986811675 AND -73.98569432500001 AND 
+            Start_Lat BETWEEN 40.757866812 AND 40.758747188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98937167499997 AND -73.98825432499999 AND 
+            Start_Lat BETWEEN 40.734392812 AND 40.735273188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.008652675 AND -74.007535325 AND 
+            Start_Lat BETWEEN 40.730493812 AND 40.731374188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.949551675 AND -73.94843432500001 AND 
+            Start_Lat BETWEEN 40.710819812000004 AND 40.711700188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98177267499997 AND -73.98065532499999 AND 
+            Start_Lat BETWEEN 40.778706812 AND 40.779587188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00451167499997 AND -74.00339432499999 AND 
+            Start_Lat BETWEEN 40.731098812 AND 40.731979188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002019675 AND -74.00090232500001 AND 
+            Start_Lat BETWEEN 40.716968812000005 AND 40.717849188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.863614675 AND -73.862497325 AND 
+            Start_Lat BETWEEN 40.769613812 AND 40.770494188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.92128767499997 AND -73.92017032499999 AND 
+            Start_Lat BETWEEN 40.756388812000004 AND 40.757269188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983434675 AND -73.98231732500001 AND 
+            Start_Lat BETWEEN 40.767439812 AND 40.768320188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.988601675 AND -73.98748432500001 AND 
+            Start_Lat BETWEEN 40.754501812 AND 40.755382188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.970714675 AND -73.96959732500001 AND 
+            Start_Lat BETWEEN 40.748638812 AND 40.749519188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969261675 AND -73.96814432500001 AND 
+            Start_Lat BETWEEN 40.754037812 AND 40.754918188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981863675 AND -73.98074632500001 AND 
+            Start_Lat BETWEEN 40.743212812 AND 40.744093188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.000090675 AND -73.99897332500001 AND 
+            Start_Lat BETWEEN 40.728272812 AND 40.729153188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.016519675 AND -74.01540232500001 AND 
+            Start_Lat BETWEEN 40.714630812 AND 40.715511188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.984561675 AND -73.98344432500001 AND 
+            Start_Lat BETWEEN 40.779037812 AND 40.779918187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978261675 AND -73.97714432500001 AND 
+            Start_Lat BETWEEN 40.745764812000004 AND 40.746645188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97828167499998 AND -73.97716432499999 AND 
+            Start_Lat BETWEEN 40.741891812 AND 40.742772187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97845667499998 AND -73.97733932499999 AND 
+            Start_Lat BETWEEN 40.737469812 AND 40.738350188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977395675 AND -73.97627832500001 AND 
+            Start_Lat BETWEEN 40.784724812 AND 40.785605188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989513675 AND -73.98839632500001 AND 
+            Start_Lat BETWEEN 40.740805812 AND 40.741686187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002967675 AND -74.001850325 AND 
+            Start_Lat BETWEEN 40.744556812 AND 40.745437188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.014628675 AND -74.01351132500001 AND 
+            Start_Lat BETWEEN 40.704331812 AND 40.705212188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.008464675 AND -74.00734732500001 AND 
+            Start_Lat BETWEEN 40.746897812 AND 40.747778188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.986858675 AND -73.985741325 AND 
+            Start_Lat BETWEEN 40.730182812 AND 40.731063188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.871330675 AND -73.87021332500001 AND 
+            Start_Lat BETWEEN 40.773191812 AND 40.774072188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969053675 AND -73.96793632500001 AND 
+            Start_Lat BETWEEN 40.761714812 AND 40.762595188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97935267499997 AND -73.97823532499999 AND 
+            Start_Lat BETWEEN 40.753762812 AND 40.754643187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989346675 AND -73.988229325 AND 
+            Start_Lat BETWEEN 40.733609812000005 AND 40.734490188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00072867499998 AND -73.99961132499999 AND 
+            Start_Lat BETWEEN 40.734207812 AND 40.735088188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.957989675 AND -73.956872325 AND 
+            Start_Lat BETWEEN 40.779110812 AND 40.779991188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00548067499997 AND -74.00436332499999 AND 
+            Start_Lat BETWEEN 40.716312812 AND 40.717193187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.988203675 AND -73.987086325 AND 
+            Start_Lat BETWEEN 40.701849812 AND 40.702730188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97347067499997 AND -73.97235332499999 AND 
+            Start_Lat BETWEEN 40.794639812 AND 40.795520188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96130567499999 AND -73.960188325 AND 
+            Start_Lat BETWEEN 40.766052812 AND 40.766933187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969111675 AND -73.967994325 AND 
+            Start_Lat BETWEEN 40.760931812 AND 40.761812188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98433367499997 AND -73.98321632499999 AND 
+            Start_Lat BETWEEN 40.757517812 AND 40.758398188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.907511675 AND -73.90639432500001 AND 
+            Start_Lat BETWEEN 40.772994812 AND 40.773875188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982730675 AND -73.98161332500001 AND 
+            Start_Lat BETWEEN 40.778149812 AND 40.779030188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.004091675 AND -74.00297432500001 AND 
+            Start_Lat BETWEEN 40.732136812 AND 40.733017188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002476675 AND -74.00135932500001 AND 
+            Start_Lat BETWEEN 40.740174812 AND 40.741055188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.004232675 AND -74.00311532500001 AND 
+            Start_Lat BETWEEN 40.725928812 AND 40.726809188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.953305675 AND -73.95218832500001 AND 
+            Start_Lat BETWEEN 40.786431812000004 AND 40.787312188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00361567499999 AND -74.002498325 AND 
+            Start_Lat BETWEEN 40.749386812000004 AND 40.750267188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990915675 AND -73.98979832500001 AND 
+            Start_Lat BETWEEN 40.719179812 AND 40.720060188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00069567499997 AND -73.99957832499999 AND 
+            Start_Lat BETWEEN 40.717326812 AND 40.718207188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.971057675 AND -73.96994032500001 AND 
+            Start_Lat BETWEEN 40.751635812 AND 40.752516188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.984965675 AND -73.98384832500001 AND 
+            Start_Lat BETWEEN 40.758659812 AND 40.759540187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98898667499999 AND -73.987869325 AND 
+            Start_Lat BETWEEN 40.758991812 AND 40.759872187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.871846675 AND -73.87072932500001 AND 
+            Start_Lat BETWEEN 40.773518812 AND 40.774399188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96689667499997 AND -73.96577932499999 AND 
+            Start_Lat BETWEEN 40.761575812000004 AND 40.762456188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01194667499998 AND -74.01082932499999 AND 
+            Start_Lat BETWEEN 40.678199812 AND 40.679080188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993905675 AND -73.992788325 AND 
+            Start_Lat BETWEEN 40.749421812 AND 40.750302188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00598067499998 AND -74.00486332499999 AND 
+            Start_Lat BETWEEN 40.747716812 AND 40.748597188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98960767499997 AND -73.98849032499999 AND 
+            Start_Lat BETWEEN 40.757919812000004 AND 40.758800188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989250675 AND -73.988133325 AND 
+            Start_Lat BETWEEN 40.693726812 AND 40.694607188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980676675 AND -73.97955932500001 AND 
+            Start_Lat BETWEEN 40.753938812 AND 40.754819188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98968567499998 AND -73.98856832499999 AND 
+            Start_Lat BETWEEN 40.747387812 AND 40.748268188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989447675 AND -73.988330325 AND 
+            Start_Lat BETWEEN 40.740665812 AND 40.741546188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.958663675 AND -73.95754632500001 AND 
+            Start_Lat BETWEEN 40.760337812 AND 40.761218188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.962101675 AND -73.96098432500001 AND 
+            Start_Lat BETWEEN 40.810752812000004 AND 40.811633188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99935567499998 AND -73.99823832499999 AND 
+            Start_Lat BETWEEN 40.734224812 AND 40.735105188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.958060675 AND -73.95694332500001 AND 
+            Start_Lat BETWEEN 40.769921812 AND 40.770802188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.001498675 AND -74.000381325 AND 
+            Start_Lat BETWEEN 40.731421812 AND 40.732302188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.960706675 AND -73.95958932500001 AND 
+            Start_Lat BETWEEN 40.778011812 AND 40.778892188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.008970675 AND -74.00785332500001 AND 
+            Start_Lat BETWEEN 40.734358812 AND 40.735239188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98253667499999 AND -73.981419325 AND 
+            Start_Lat BETWEEN 40.764042812 AND 40.764923188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981263675 AND -73.980146325 AND 
+            Start_Lat BETWEEN 40.750457812 AND 40.751338188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00254667499998 AND -74.00142932499999 AND 
+            Start_Lat BETWEEN 40.737671812 AND 40.738552188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96703567499999 AND -73.965918325 AND 
+            Start_Lat BETWEEN 40.756064812 AND 40.756945187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.985670675 AND -73.98455332500001 AND 
+            Start_Lat BETWEEN 40.757416812 AND 40.758297188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00697067499998 AND -74.00585332499999 AND 
+            Start_Lat BETWEEN 40.744126812000005 AND 40.745007188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.967566675 AND -73.96644932500001 AND 
+            Start_Lat BETWEEN 40.788353812000004 AND 40.789234188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97646367499998 AND -73.97534632499999 AND 
+            Start_Lat BETWEEN 40.744156812 AND 40.745037188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00058167499999 AND -73.999464325 AND 
+            Start_Lat BETWEEN 40.721222812 AND 40.722103188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95589767499997 AND -73.95478032499999 AND 
+            Start_Lat BETWEEN 40.782190812 AND 40.783071188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97941867499998 AND -73.97830132499999 AND 
+            Start_Lat BETWEEN 40.749801812 AND 40.750682188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990088675 AND -73.98897132500001 AND 
+            Start_Lat BETWEEN 40.735406812 AND 40.736287188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95573867499999 AND -73.954621325 AND 
+            Start_Lat BETWEEN 40.788324812 AND 40.789205188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993137675 AND -73.99202032500001 AND 
+            Start_Lat BETWEEN 40.737550812 AND 40.738431188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95458567499998 AND -73.95346832499999 AND 
+            Start_Lat BETWEEN 40.774349812000004 AND 40.775230188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.986338675 AND -73.98522132500001 AND 
+            Start_Lat BETWEEN 40.730654812000004 AND 40.731535188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981314675 AND -73.980197325 AND 
+            Start_Lat BETWEEN 40.782300812 AND 40.783181188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00547367499998 AND -74.00435632499999 AND 
+            Start_Lat BETWEEN 40.719417812 AND 40.720298188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982231675 AND -73.98111432500001 AND 
+            Start_Lat BETWEEN 40.740275812 AND 40.741156188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.954170675 AND -73.95305332500001 AND 
+            Start_Lat BETWEEN 40.790299812 AND 40.791180188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969684675 AND -73.96856732500001 AND 
+            Start_Lat BETWEEN 40.757406812 AND 40.758287188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.875123675 AND -73.87400632500001 AND 
+            Start_Lat BETWEEN 40.773557812 AND 40.774438188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00622167499999 AND -74.005104325 AND 
+            Start_Lat BETWEEN 40.742756812 AND 40.743637188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.91042367499998 AND -73.90930632499999 AND 
+            Start_Lat BETWEEN 40.743172812000005 AND 40.744053188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98294167499999 AND -73.981824325 AND 
+            Start_Lat BETWEEN 40.758136812000004 AND 40.759017188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97937367499998 AND -73.97825632499999 AND 
+            Start_Lat BETWEEN 40.750045812 AND 40.750926188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969514675 AND -73.96839732500001 AND 
+            Start_Lat BETWEEN 40.784031812 AND 40.784912188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992514675 AND -73.99139732500001 AND 
+            Start_Lat BETWEEN 40.749478812 AND 40.750359188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994331675 AND -73.99321432500001 AND 
+            Start_Lat BETWEEN 40.734806812 AND 40.735687188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991111675 AND -73.98999432500001 AND 
+            Start_Lat BETWEEN 40.760894812000004 AND 40.761775188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979088675 AND -73.97797132500001 AND 
+            Start_Lat BETWEEN 40.772619812 AND 40.773500188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99013167499997 AND -73.98901432499999 AND 
+            Start_Lat BETWEEN 40.735291812 AND 40.736172188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.970826675 AND -73.96970932500001 AND 
+            Start_Lat BETWEEN 40.793774812 AND 40.794655188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.972077675 AND -73.97096032500001 AND 
+            Start_Lat BETWEEN 40.765741812 AND 40.766622188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96501467499999 AND -73.963897325 AND 
+            Start_Lat BETWEEN 40.760168812 AND 40.761049188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97745367499999 AND -73.976336325 AND 
+            Start_Lat BETWEEN 40.747361812 AND 40.748242188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.962495675 AND -73.96137832500001 AND 
+            Start_Lat BETWEEN 40.761750812 AND 40.762631188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.009095675 AND -74.00797832500001 AND 
+            Start_Lat BETWEEN 40.711392812 AND 40.712273188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.955186675 AND -73.954069325 AND 
+            Start_Lat BETWEEN 40.820369812 AND 40.821250188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974801675 AND -73.97368432500001 AND 
+            Start_Lat BETWEEN 40.756226812 AND 40.757107188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.010891675 AND -74.00977432500001 AND 
+            Start_Lat BETWEEN 40.709714812 AND 40.710595188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98738867499999 AND -73.986271325 AND 
+            Start_Lat BETWEEN 40.761119812000004 AND 40.762000188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99128867499999 AND -73.990171325 AND 
+            Start_Lat BETWEEN 40.744825812 AND 40.745706188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.997603675 AND -73.996486325 AND 
+            Start_Lat BETWEEN 40.723053812 AND 40.723934188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98646067499998 AND -73.98534332499999 AND 
+            Start_Lat BETWEEN 40.745904812 AND 40.746785188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98597167499997 AND -73.98485432499999 AND 
+            Start_Lat BETWEEN 40.762462812 AND 40.763343188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97920567499997 AND -73.97808832499999 AND 
+            Start_Lat BETWEEN 40.750409812 AND 40.751290188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95781667499998 AND -73.95669932499999 AND 
+            Start_Lat BETWEEN 40.782544812 AND 40.783425187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.968670675 AND -73.96755332500001 AND 
+            Start_Lat BETWEEN 40.754999812 AND 40.755880188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98924067499998 AND -73.98812332499999 AND 
+            Start_Lat BETWEEN 40.721881812 AND 40.722762188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99694167499997 AND -73.99582432499999 AND 
+            Start_Lat BETWEEN 40.723346812 AND 40.724227188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98187367499997 AND -73.98075632499999 AND 
+            Start_Lat BETWEEN 40.740755812 AND 40.741636188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980857675 AND -73.97974032500001 AND 
+            Start_Lat BETWEEN 40.769777812 AND 40.770658188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97277167499998 AND -73.97165432499999 AND 
+            Start_Lat BETWEEN 40.749276812 AND 40.750157187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97522667499997 AND -73.97410932499999 AND 
+            Start_Lat BETWEEN 40.755752812000004 AND 40.756633188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.950636675 AND -73.94951932500001 AND 
+            Start_Lat BETWEEN 40.775732812 AND 40.776613188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.146978675 AND -74.14586132500001 AND 
+            Start_Lat BETWEEN 40.811701812 AND 40.812582188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.965840675 AND -73.96472332500001 AND 
+            Start_Lat BETWEEN 40.791586812 AND 40.792467187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978550675 AND -73.977433325 AND 
+            Start_Lat BETWEEN 40.772783812 AND 40.773664188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00295867499997 AND -74.00184132499999 AND 
+            Start_Lat BETWEEN 40.739384812000004 AND 40.740265188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00643067499998 AND -74.00531332499999 AND 
+            Start_Lat BETWEEN 40.724912812 AND 40.725793188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97440867499999 AND -73.973291325 AND 
+            Start_Lat BETWEEN 40.762946812 AND 40.763827188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00235067499997 AND -74.00123332499999 AND 
+            Start_Lat BETWEEN 40.735135812 AND 40.736016188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00721967499997 AND -74.00610232499999 AND 
+            Start_Lat BETWEEN 40.743588812 AND 40.744469188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.950092675 AND -73.948975325 AND 
+            Start_Lat BETWEEN 40.784790812000004 AND 40.785671188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989930675 AND -73.98881332500001 AND 
+            Start_Lat BETWEEN 40.702257812 AND 40.703138188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.988326675 AND -73.98720932500001 AND 
+            Start_Lat BETWEEN 40.758477812 AND 40.759358188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989512675 AND -73.98839532500001 AND 
+            Start_Lat BETWEEN 40.726214812 AND 40.727095188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98261667499997 AND -73.98149932499999 AND 
+            Start_Lat BETWEEN 40.727349812 AND 40.728230188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01628667499998 AND -74.01516932499999 AND 
+            Start_Lat BETWEEN 40.714152812 AND 40.715033188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978480675 AND -73.97736332500001 AND 
+            Start_Lat BETWEEN 40.736086812 AND 40.736967188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.959513675 AND -73.95839632500001 AND 
+            Start_Lat BETWEEN 40.774451812 AND 40.775332188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97843367499998 AND -73.97731632499999 AND 
+            Start_Lat BETWEEN 40.783411812000004 AND 40.784292188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990516675 AND -73.98939932500001 AND 
+            Start_Lat BETWEEN 40.755967812 AND 40.756848188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.975238675 AND -73.97412132500001 AND 
+            Start_Lat BETWEEN 40.750529812 AND 40.751410188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.934230675 AND -73.93311332500001 AND 
+            Start_Lat BETWEEN 40.751923812 AND 40.752804188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961501675 AND -73.960384325 AND 
+            Start_Lat BETWEEN 40.771561812 AND 40.772442188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98570567499999 AND -73.984588325 AND 
+            Start_Lat BETWEEN 40.727278812 AND 40.728159188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982336675 AND -73.98121932500001 AND 
+            Start_Lat BETWEEN 40.761459812 AND 40.762340187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00186167499997 AND -74.00074432499999 AND 
+            Start_Lat BETWEEN 40.730582812 AND 40.731463188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99481867499998 AND -73.99370132499999 AND 
+            Start_Lat BETWEEN 40.745740812 AND 40.746621188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98955067499998 AND -73.98843332499999 AND 
+            Start_Lat BETWEEN 40.747526812000004 AND 40.748407188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.953846675 AND -73.952729325 AND 
+            Start_Lat BETWEEN 40.766972812 AND 40.767853188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.985591675 AND -73.98447432500001 AND 
+            Start_Lat BETWEEN 40.778686812000004 AND 40.779567188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.836746675 AND -73.83562932500001 AND 
+            Start_Lat BETWEEN 40.791959812 AND 40.792840188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.970915675 AND -73.96979832500001 AND 
+            Start_Lat BETWEEN 40.755047812 AND 40.755928188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.995856675 AND -73.99473932500001 AND 
+            Start_Lat BETWEEN 40.754228812 AND 40.755109188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97717967499997 AND -73.97606232499999 AND 
+            Start_Lat BETWEEN 40.763537812 AND 40.764418188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.995975675 AND -73.99485832500001 AND 
+            Start_Lat BETWEEN 40.694759812 AND 40.695640188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97968467499997 AND -73.97856732499999 AND 
+            Start_Lat BETWEEN 40.784916812 AND 40.785797188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.79014567499998 AND -73.78902832499999 AND 
+            Start_Lat BETWEEN 40.646406812 AND 40.647287188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99431867499997 AND -73.99320132499999 AND 
+            Start_Lat BETWEEN 40.735494812 AND 40.736375188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961977675 AND -73.96086032500001 AND 
+            Start_Lat BETWEEN 40.759955812 AND 40.760836188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00853467499999 AND -74.007417325 AND 
+            Start_Lat BETWEEN 40.731139812 AND 40.732020188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97966667499998 AND -73.97854932499999 AND 
+            Start_Lat BETWEEN 40.787148812 AND 40.788029187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96270867499997 AND -73.96159132499999 AND 
+            Start_Lat BETWEEN 40.769480812 AND 40.770361187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.975317675 AND -73.97420032500001 AND 
+            Start_Lat BETWEEN 40.755666812 AND 40.756547188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00575667499997 AND -74.00463932499999 AND 
+            Start_Lat BETWEEN 40.719216812 AND 40.720097188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.985775675 AND -73.98465832500001 AND 
+            Start_Lat BETWEEN 40.751794812 AND 40.752675188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98262767499997 AND -73.98151032499999 AND 
+            Start_Lat BETWEEN 40.778115812 AND 40.778996188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95476567499998 AND -73.95364832499999 AND 
+            Start_Lat BETWEEN 40.766053812 AND 40.766934188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994651675 AND -73.99353432500001 AND 
+            Start_Lat BETWEEN 40.724093812 AND 40.724974188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982253675 AND -73.98113632500001 AND 
+            Start_Lat BETWEEN 40.766507812 AND 40.767388188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969531675 AND -73.96841432500001 AND 
+            Start_Lat BETWEEN 40.754197812 AND 40.755078188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978030675 AND -73.97691332500001 AND 
+            Start_Lat BETWEEN 40.742351812 AND 40.743232188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96491367499999 AND -73.963796325 AND 
+            Start_Lat BETWEEN 40.772619812 AND 40.773500188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969363675 AND -73.96824632500001 AND 
+            Start_Lat BETWEEN 40.759239812000004 AND 40.760120188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991528675 AND -73.99041132500001 AND 
+            Start_Lat BETWEEN 40.741823812 AND 40.742704188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99058167499997 AND -73.98946432499999 AND 
+            Start_Lat BETWEEN 40.732042812 AND 40.732923188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.976364675 AND -73.97524732500001 AND 
+            Start_Lat BETWEEN 40.748538812 AND 40.749419188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991270675 AND -73.99015332500001 AND 
+            Start_Lat BETWEEN 40.736016812 AND 40.736897188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99312567499997 AND -73.99200832499999 AND 
+            Start_Lat BETWEEN 40.727162812 AND 40.728043188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98310067499997 AND -73.98198332499999 AND 
+            Start_Lat BETWEEN 40.764284812 AND 40.765165188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98804867499997 AND -73.98693132499999 AND 
+            Start_Lat BETWEEN 40.755156812 AND 40.756037188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.954823675 AND -73.95370632500001 AND 
+            Start_Lat BETWEEN 40.786489812 AND 40.787370188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974630675 AND -73.97351332500001 AND 
+            Start_Lat BETWEEN 40.756937812000004 AND 40.757818188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981965675 AND -73.98084832500001 AND 
+            Start_Lat BETWEEN 40.780538812 AND 40.781419188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.998385675 AND -73.99726832500001 AND 
+            Start_Lat BETWEEN 40.716496812 AND 40.717377188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.954823675 AND -73.95370632500001 AND 
+            Start_Lat BETWEEN 40.766692812 AND 40.767573188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98950467499999 AND -73.988387325 AND 
+            Start_Lat BETWEEN 40.721239812 AND 40.722120188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992946675 AND -73.99182932500001 AND 
+            Start_Lat BETWEEN 40.690692812 AND 40.691573188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980265675 AND -73.97914832500001 AND 
+            Start_Lat BETWEEN 40.744197812 AND 40.745078188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.976524675 AND -73.975407325 AND 
+            Start_Lat BETWEEN 40.780002812 AND 40.780883188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.964405675 AND -73.96328832500001 AND 
+            Start_Lat BETWEEN 40.760919812000004 AND 40.761800188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99748667499998 AND -73.99636932499999 AND 
+            Start_Lat BETWEEN 40.741966812 AND 40.742847188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00884067499997 AND -74.00772332499999 AND 
+            Start_Lat BETWEEN 40.735661812000004 AND 40.736542188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95959567499997 AND -73.95847832499999 AND 
+            Start_Lat BETWEEN 40.772049812 AND 40.772930188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98729367499998 AND -73.98617632499999 AND 
+            Start_Lat BETWEEN 40.721866812 AND 40.722747188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.008036675 AND -74.00691932500001 AND 
+            Start_Lat BETWEEN 40.742493812 AND 40.743374188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.985510675 AND -73.98439332500001 AND 
+            Start_Lat BETWEEN 40.768681812000004 AND 40.769562188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982096675 AND -73.980979325 AND 
+            Start_Lat BETWEEN 40.780341812 AND 40.781222188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.962686675 AND -73.96156932500001 AND 
+            Start_Lat BETWEEN 40.776556812 AND 40.777437188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.970636675 AND -73.96951932500001 AND 
+            Start_Lat BETWEEN 40.799152812 AND 40.800033188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00818067499999 AND -74.007063325 AND 
+            Start_Lat BETWEEN 40.725322812 AND 40.726203188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.006828675 AND -74.00571132500001 AND 
+            Start_Lat BETWEEN 40.743390812 AND 40.744271188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992664675 AND -73.99154732500001 AND 
+            Start_Lat BETWEEN 40.748986812 AND 40.749867187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98015667499998 AND -73.97903932499999 AND 
+            Start_Lat BETWEEN 40.784034812 AND 40.784915188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98228367499998 AND -73.98116632499999 AND 
+            Start_Lat BETWEEN 40.779662812 AND 40.780543187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.009663675 AND -74.00854632500001 AND 
+            Start_Lat BETWEEN 40.725406812 AND 40.726287188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.011093675 AND -74.00997632500001 AND 
+            Start_Lat BETWEEN 40.710540812 AND 40.711421187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.94735367499997 AND -73.94623632499999 AND 
+            Start_Lat BETWEEN 40.771960812 AND 40.772841188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.923468675 AND -73.92235132500001 AND 
+            Start_Lat BETWEEN 40.826222812000005 AND 40.827103188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.964285675 AND -73.96316832500001 AND 
+            Start_Lat BETWEEN 40.773586812 AND 40.774467187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.959568675 AND -73.95845132500001 AND 
+            Start_Lat BETWEEN 40.774614812 AND 40.775495188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99921967499999 AND -73.998102325 AND 
+            Start_Lat BETWEEN 40.749273812 AND 40.750154187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.947523675 AND -73.94640632500001 AND 
+            Start_Lat BETWEEN 40.775724812 AND 40.776605188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.960998675 AND -73.95988132500001 AND 
+            Start_Lat BETWEEN 40.775124812 AND 40.776005188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98323567499997 AND -73.98211832499999 AND 
+            Start_Lat BETWEEN 40.773651812000004 AND 40.774532188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98855567499997 AND -73.98743832499999 AND 
+            Start_Lat BETWEEN 40.733237812 AND 40.734118188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978430675 AND -73.97731332500001 AND 
+            Start_Lat BETWEEN 40.773216812 AND 40.774097188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.998873675 AND -73.99775632500001 AND 
+            Start_Lat BETWEEN 40.739931812 AND 40.740812188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.784131675 AND -73.78301432500001 AND 
+            Start_Lat BETWEEN 40.648157812 AND 40.649038188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994675675 AND -73.99355832500001 AND 
+            Start_Lat BETWEEN 40.750648812 AND 40.751529188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981808675 AND -73.98069132500001 AND 
+            Start_Lat BETWEEN 40.773424812 AND 40.774305188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.960707675 AND -73.95959032500001 AND 
+            Start_Lat BETWEEN 40.778594812 AND 40.779475188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.996944675 AND -73.99582732500001 AND 
+            Start_Lat BETWEEN 40.752765812 AND 40.753646188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973167675 AND -73.97205032500001 AND 
+            Start_Lat BETWEEN 40.677109812 AND 40.677990187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96865267499997 AND -73.96753532499999 AND 
+            Start_Lat BETWEEN 40.759228812 AND 40.760109188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.955949675 AND -73.95483232500001 AND 
+            Start_Lat BETWEEN 40.782581812000004 AND 40.783462188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.985206675 AND -73.98408932500001 AND 
+            Start_Lat BETWEEN 40.753587812 AND 40.754468188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.970580675 AND -73.969463325 AND 
+            Start_Lat BETWEEN 40.757897812 AND 40.758778188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973353675 AND -73.97223632500001 AND 
+            Start_Lat BETWEEN 40.795399812 AND 40.796280188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96281567499997 AND -73.96169832499999 AND 
+            Start_Lat BETWEEN 40.767323812 AND 40.768204188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969431675 AND -73.96831432500001 AND 
+            Start_Lat BETWEEN 40.785247812 AND 40.786128188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983941675 AND -73.98282432500001 AND 
+            Start_Lat BETWEEN 40.761960812 AND 40.762841187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.956586675 AND -73.95546932500001 AND 
+            Start_Lat BETWEEN 40.784277812 AND 40.785158188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97148167499999 AND -73.970364325 AND 
+            Start_Lat BETWEEN 40.760602812 AND 40.761483188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97634567499998 AND -73.97522832499999 AND 
+            Start_Lat BETWEEN 40.758997812000004 AND 40.759878188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99203367499997 AND -73.99091632499999 AND 
+            Start_Lat BETWEEN 40.764471812000004 AND 40.765352188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989709675 AND -73.98859232500001 AND 
+            Start_Lat BETWEEN 40.739288812 AND 40.740169187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973518675 AND -73.972401325 AND 
+            Start_Lat BETWEEN 40.749449812 AND 40.750330188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.946803675 AND -73.94568632500001 AND 
+            Start_Lat BETWEEN 40.776761812000004 AND 40.777642188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003961675 AND -74.00284432500001 AND 
+            Start_Lat BETWEEN 40.721357812 AND 40.722238188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97216467499997 AND -73.97104732499999 AND 
+            Start_Lat BETWEEN 40.761008812 AND 40.761889188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983073675 AND -73.98195632500001 AND 
+            Start_Lat BETWEEN 40.774728812 AND 40.775609188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981239675 AND -73.98012232500001 AND 
+            Start_Lat BETWEEN 40.758003812 AND 40.758884187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.957966675 AND -73.95684932500001 AND 
+            Start_Lat BETWEEN 40.773886812 AND 40.774767188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01768367499997 AND -74.01656632499999 AND 
+            Start_Lat BETWEEN 40.766877812000004 AND 40.767758188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00118567499997 AND -74.00006832499999 AND 
+            Start_Lat BETWEEN 40.735446812 AND 40.736327188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99017567499997 AND -73.98905832499999 AND 
+            Start_Lat BETWEEN 40.725524812 AND 40.726405188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980761675 AND -73.97964432500001 AND 
+            Start_Lat BETWEEN 40.765355812 AND 40.766236188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.949938675 AND -73.94882132500001 AND 
+            Start_Lat BETWEEN 40.781339812 AND 40.782220188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97912667499997 AND -73.97800932499999 AND 
+            Start_Lat BETWEEN 40.746987812 AND 40.747868188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977051675 AND -73.97593432500001 AND 
+            Start_Lat BETWEEN 40.747588812000004 AND 40.748469188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98882567499997 AND -73.98770832499999 AND 
+            Start_Lat BETWEEN 40.736807812 AND 40.737688188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.987651675 AND -73.98653432500001 AND 
+            Start_Lat BETWEEN 40.721794812 AND 40.722675188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.987842675 AND -73.98672532500001 AND 
+            Start_Lat BETWEEN 40.751928812 AND 40.752809188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993891675 AND -73.99277432500001 AND 
+            Start_Lat BETWEEN 40.736066812000004 AND 40.736947188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.010655675 AND -74.00953832500001 AND 
+            Start_Lat BETWEEN 40.703161812 AND 40.704042187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97961167499997 AND -73.97849432499999 AND 
+            Start_Lat BETWEEN 40.777082812 AND 40.777963188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993396675 AND -73.99227932500001 AND 
+            Start_Lat BETWEEN 40.719702812 AND 40.720583188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.965856675 AND -73.96473932500001 AND 
+            Start_Lat BETWEEN 40.754762812 AND 40.755643188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98889167499998 AND -73.98777432499999 AND 
+            Start_Lat BETWEEN 40.758751812 AND 40.759632188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.985282675 AND -73.984165325 AND 
+            Start_Lat BETWEEN 40.736483812 AND 40.737364188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95872867499997 AND -73.95761132499999 AND 
+            Start_Lat BETWEEN 40.764344812000004 AND 40.765225188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95837867499999 AND -73.957261325 AND 
+            Start_Lat BETWEEN 40.775965812 AND 40.776846188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98957867499998 AND -73.98846132499999 AND 
+            Start_Lat BETWEEN 40.736544812 AND 40.737425187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980778675 AND -73.97966132500001 AND 
+            Start_Lat BETWEEN 40.729864812 AND 40.730745188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97319867499999 AND -73.972081325 AND 
+            Start_Lat BETWEEN 40.753409812 AND 40.754290188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991516675 AND -73.99039932500001 AND 
+            Start_Lat BETWEEN 40.749591812 AND 40.750472187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.86455067499998 AND -73.86343332499999 AND 
+            Start_Lat BETWEEN 40.768152812000004 AND 40.769033188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990621675 AND -73.98950432500001 AND 
+            Start_Lat BETWEEN 40.718777812 AND 40.719658188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97718567499997 AND -73.97606832499999 AND 
+            Start_Lat BETWEEN 40.774850812000004 AND 40.775731188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95499167499997 AND -73.95387432499999 AND 
+            Start_Lat BETWEEN 40.766070812 AND 40.766951188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.93728367499997 AND -73.93616632499999 AND 
+            Start_Lat BETWEEN 40.798329812 AND 40.799210187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99007867499999 AND -73.988961325 AND 
+            Start_Lat BETWEEN 40.735204812 AND 40.736085188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00727567499997 AND -74.00615832499999 AND 
+            Start_Lat BETWEEN 40.705612812 AND 40.706493187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.87261167499997 AND -73.87149432499999 AND 
+            Start_Lat BETWEEN 40.773467812 AND 40.774348188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979601675 AND -73.97848432500001 AND 
+            Start_Lat BETWEEN 40.735801812 AND 40.736682187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99148067499999 AND -73.990363325 AND 
+            Start_Lat BETWEEN 40.749059812 AND 40.749940188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00532167499998 AND -74.00420432499999 AND 
+            Start_Lat BETWEEN 40.704342812 AND 40.705223188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.78953167499999 AND -73.788414325 AND 
+            Start_Lat BETWEEN 40.646942812 AND 40.647823188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97323367499997 AND -73.97211632499999 AND 
+            Start_Lat BETWEEN 40.795634812 AND 40.796515188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96930567499997 AND -73.96818832499999 AND 
+            Start_Lat BETWEEN 40.754225812 AND 40.755106188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97345267499998 AND -73.97233532499999 AND 
+            Start_Lat BETWEEN 40.753891812 AND 40.754772188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98360567499999 AND -73.982488325 AND 
+            Start_Lat BETWEEN 40.762061812 AND 40.762942188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978880675 AND -73.97776332500001 AND 
+            Start_Lat BETWEEN 40.724416812 AND 40.725297188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98795867499997 AND -73.98684132499999 AND 
+            Start_Lat BETWEEN 40.718005812 AND 40.718886188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00290067499999 AND -74.001783325 AND 
+            Start_Lat BETWEEN 40.726056812 AND 40.726937188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99005167499998 AND -73.98893432499999 AND 
+            Start_Lat BETWEEN 40.756496812 AND 40.757377188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99886567499998 AND -73.99774832499999 AND 
+            Start_Lat BETWEEN 40.722427812 AND 40.723308188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978122675 AND -73.97700532500001 AND 
+            Start_Lat BETWEEN 40.763940812 AND 40.764821188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.94939067499998 AND -73.94827332499999 AND 
+            Start_Lat BETWEEN 40.770364812000004 AND 40.771245188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.000257675 AND -73.99914032500001 AND 
+            Start_Lat BETWEEN 40.738241812 AND 40.739122187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95209167499999 AND -73.950974325 AND 
+            Start_Lat BETWEEN 40.783727812 AND 40.784608188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95143967499997 AND -73.95032232499999 AND 
+            Start_Lat BETWEEN 40.785304812 AND 40.786185188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99611967499997 AND -73.99500232499999 AND 
+            Start_Lat BETWEEN 40.754234812 AND 40.755115188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.004998675 AND -74.00388132500001 AND 
+            Start_Lat BETWEEN 40.733616812 AND 40.734497188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98252067499998 AND -73.98140332499999 AND 
+            Start_Lat BETWEEN 40.757582812 AND 40.758463188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.970439675 AND -73.96932232500001 AND 
+            Start_Lat BETWEEN 40.756445812 AND 40.757326188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97846867499997 AND -73.97735132499999 AND 
+            Start_Lat BETWEEN 40.751605812 AND 40.752486188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.001340675 AND -74.00022332500001 AND 
+            Start_Lat BETWEEN 40.730456812 AND 40.731337188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003105675 AND -74.00198832500001 AND 
+            Start_Lat BETWEEN 40.739144812 AND 40.740025188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993110675 AND -73.99199332500001 AND 
+            Start_Lat BETWEEN 40.758829812 AND 40.759710188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.996196675 AND -73.995079325 AND 
+            Start_Lat BETWEEN 40.726061812000005 AND 40.726942188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.968118675 AND -73.96700132500001 AND 
+            Start_Lat BETWEEN 40.759749812 AND 40.760630188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00982367499999 AND -74.008706325 AND 
+            Start_Lat BETWEEN 40.713484812000004 AND 40.714365188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.995558675 AND -73.99444132500001 AND 
+            Start_Lat BETWEEN 40.743339812 AND 40.744220188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97626667499998 AND -73.97514932499999 AND 
+            Start_Lat BETWEEN 40.751290812 AND 40.752171188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.998158675 AND -73.99704132500001 AND 
+            Start_Lat BETWEEN 40.723737812 AND 40.724618188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.949326675 AND -73.94820932500001 AND 
+            Start_Lat BETWEEN 40.785494812 AND 40.786375188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992119675 AND -73.99100232500001 AND 
+            Start_Lat BETWEEN 40.744199812 AND 40.745080187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002655675 AND -74.00153832500001 AND 
+            Start_Lat BETWEEN 40.729521812 AND 40.730402188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.967628675 AND -73.96651132500001 AND 
+            Start_Lat BETWEEN 40.788282812 AND 40.789163187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99925967499998 AND -73.99814232499999 AND 
+            Start_Lat BETWEEN 40.734266812 AND 40.735147188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973270675 AND -73.97215332500001 AND 
+            Start_Lat BETWEEN 40.795434812 AND 40.796315188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003366675 AND -74.00224932500001 AND 
+            Start_Lat BETWEEN 40.726332812 AND 40.727213188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.972407675 AND -73.97129032500001 AND 
+            Start_Lat BETWEEN 40.675968812 AND 40.676849188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97850067499999 AND -73.977383325 AND 
+            Start_Lat BETWEEN 40.724984812 AND 40.725865188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.781638675 AND -73.78052132500001 AND 
+            Start_Lat BETWEEN 40.644572812 AND 40.645453188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99529667499999 AND -73.994179325 AND 
+            Start_Lat BETWEEN 40.731074812 AND 40.731955188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98511567499997 AND -73.98399832499999 AND 
+            Start_Lat BETWEEN 40.769378812 AND 40.770259188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.960458675 AND -73.95934132500001 AND 
+            Start_Lat BETWEEN 40.773194812 AND 40.774075188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992023675 AND -73.99090632500001 AND 
+            Start_Lat BETWEEN 40.754835812 AND 40.755716188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99650667499999 AND -73.995389325 AND 
+            Start_Lat BETWEEN 40.755242812 AND 40.756123188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.972071675 AND -73.97095432500001 AND 
+            Start_Lat BETWEEN 40.753357812000004 AND 40.754238188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969150675 AND -73.96803332500001 AND 
+            Start_Lat BETWEEN 40.760464812 AND 40.761345188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.995086675 AND -73.99396932500001 AND 
+            Start_Lat BETWEEN 40.755310812 AND 40.756191187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00876067499998 AND -74.00764332499999 AND 
+            Start_Lat BETWEEN 40.745362812 AND 40.746243188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.006771675 AND -74.00565432500001 AND 
+            Start_Lat BETWEEN 40.718842812 AND 40.719723187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.955584675 AND -73.95446732500001 AND 
+            Start_Lat BETWEEN 40.780028812 AND 40.780909187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979600675 AND -73.97848332500001 AND 
+            Start_Lat BETWEEN 40.776980812 AND 40.777861187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.996807675 AND -73.99569032500001 AND 
+            Start_Lat BETWEEN 40.759565812 AND 40.760446187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96873167499997 AND -73.96761432499999 AND 
+            Start_Lat BETWEEN 40.754931812 AND 40.755812188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.987655675 AND -73.98653832500001 AND 
+            Start_Lat BETWEEN 40.729034812 AND 40.729915188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.77733667499997 AND -73.77621932499999 AND 
+            Start_Lat BETWEEN 40.645470812 AND 40.646351188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994754675 AND -73.99363732500001 AND 
+            Start_Lat BETWEEN 40.750490812 AND 40.751371188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969875675 AND -73.96875832500001 AND 
+            Start_Lat BETWEEN 40.757521812 AND 40.758402188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98006067499998 AND -73.97894332499999 AND 
+            Start_Lat BETWEEN 40.776412812000004 AND 40.777293188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95210867499998 AND -73.95099132499999 AND 
+            Start_Lat BETWEEN 40.777094812 AND 40.777975188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003038675 AND -74.00192132500001 AND 
+            Start_Lat BETWEEN 40.728807812 AND 40.729688188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.988342675 AND -73.98722532500001 AND 
+            Start_Lat BETWEEN 40.737941812 AND 40.738822188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.94323367499997 AND -73.94211632499999 AND 
+            Start_Lat BETWEEN 40.801166812 AND 40.802047187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99176267499998 AND -73.99064532499999 AND 
+            Start_Lat BETWEEN 40.736986812 AND 40.737867187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.984093675 AND -73.98297632500001 AND 
+            Start_Lat BETWEEN 40.767671812 AND 40.768552188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96638367499997 AND -73.96526632499999 AND 
+            Start_Lat BETWEEN 40.761684812 AND 40.762565187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.964788675 AND -73.963671325 AND 
+            Start_Lat BETWEEN 40.802737812000004 AND 40.803618188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002503675 AND -74.00138632500001 AND 
+            Start_Lat BETWEEN 40.745042812 AND 40.745923188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992840675 AND -73.99172332500001 AND 
+            Start_Lat BETWEEN 40.749084812 AND 40.749965188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99349667499997 AND -73.99237932499999 AND 
+            Start_Lat BETWEEN 40.737805812 AND 40.738686187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96094167499997 AND -73.95982432499999 AND 
+            Start_Lat BETWEEN 40.781032812 AND 40.781913188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.971861675 AND -73.97074432500001 AND 
+            Start_Lat BETWEEN 40.762689812 AND 40.763570187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96168367499997 AND -73.96056632499999 AND 
+            Start_Lat BETWEEN 40.779664812 AND 40.780545188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97716867499997 AND -73.97605132499999 AND 
+            Start_Lat BETWEEN 40.739119812 AND 40.740000187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99471867499997 AND -73.99360132499999 AND 
+            Start_Lat BETWEEN 40.750797812 AND 40.751678188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99400767499999 AND -73.992890325 AND 
+            Start_Lat BETWEEN 40.751835812 AND 40.752716188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977913675 AND -73.97679632500001 AND 
+            Start_Lat BETWEEN 40.750581812 AND 40.751462188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989391675 AND -73.988274325 AND 
+            Start_Lat BETWEEN 40.747366812 AND 40.748247188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977706675 AND -73.976589325 AND 
+            Start_Lat BETWEEN 40.753778812 AND 40.754659188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95797467499997 AND -73.95685732499999 AND 
+            Start_Lat BETWEEN 40.765414812 AND 40.766295188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961601675 AND -73.96048432500001 AND 
+            Start_Lat BETWEEN 40.769554812 AND 40.770435188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97252967499998 AND -73.97141232499999 AND 
+            Start_Lat BETWEEN 40.745505812000005 AND 40.746386188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96887567499999 AND -73.967758325 AND 
+            Start_Lat BETWEEN 40.759361812 AND 40.760242188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993858675 AND -73.99274132500001 AND 
+            Start_Lat BETWEEN 40.751961812 AND 40.752842187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99502167499998 AND -73.99390432499999 AND 
+            Start_Lat BETWEEN 40.725819812000005 AND 40.726700188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.971828675 AND -73.97071132500001 AND 
+            Start_Lat BETWEEN 40.750829812 AND 40.751710188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96570667499999 AND -73.964589325 AND 
+            Start_Lat BETWEEN 40.806006812 AND 40.806887188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.953925675 AND -73.952808325 AND 
+            Start_Lat BETWEEN 40.774669812 AND 40.775550188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96392267499999 AND -73.962805325 AND 
+            Start_Lat BETWEEN 40.798306812 AND 40.799187188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977762675 AND -73.976645325 AND 
+            Start_Lat BETWEEN 40.783841812 AND 40.784722187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.88613667499997 AND -73.88501932499999 AND 
+            Start_Lat BETWEEN 40.772702812 AND 40.773583187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.965238675 AND -73.96412132500001 AND 
+            Start_Lat BETWEEN 40.766930812 AND 40.767811187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982253675 AND -73.98113632500001 AND 
+            Start_Lat BETWEEN 40.779412812000004 AND 40.780293188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98006667499997 AND -73.97894932499999 AND 
+            Start_Lat BETWEEN 40.734984812 AND 40.735865188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.008488675 AND -74.00737132500001 AND 
+            Start_Lat BETWEEN 40.739907812 AND 40.740788187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.988878675 AND -73.98776132500001 AND 
+            Start_Lat BETWEEN 40.721289812 AND 40.722170188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003173675 AND -74.00205632500001 AND 
+            Start_Lat BETWEEN 40.744204812 AND 40.745085188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00215367499997 AND -74.00103632499999 AND 
+            Start_Lat BETWEEN 40.731827812 AND 40.732708188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974236675 AND -73.97311932500001 AND 
+            Start_Lat BETWEEN 40.799160812000004 AND 40.800041188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979319675 AND -73.97820232500001 AND 
+            Start_Lat BETWEEN 40.785239812 AND 40.786120188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969116675 AND -73.96799932500001 AND 
+            Start_Lat BETWEEN 40.763840812 AND 40.764721187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.952984675 AND -73.95186732500001 AND 
+            Start_Lat BETWEEN 40.776576812 AND 40.777457188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961715675 AND -73.960598325 AND 
+            Start_Lat BETWEEN 40.771318812000004 AND 40.772199188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98776567499999 AND -73.986648325 AND 
+            Start_Lat BETWEEN 40.724699812000004 AND 40.725580188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.963938675 AND -73.96282132500001 AND 
+            Start_Lat BETWEEN 40.757336812 AND 40.758217187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.998166675 AND -73.997049325 AND 
+            Start_Lat BETWEEN 40.725159812 AND 40.726040188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01781167499998 AND -74.01669432499999 AND 
+            Start_Lat BETWEEN 40.704894812 AND 40.705775188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99674367499998 AND -73.99562632499999 AND 
+            Start_Lat BETWEEN 40.702536812 AND 40.703417187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982360675 AND -73.98124332500001 AND 
+            Start_Lat BETWEEN 40.755167812 AND 40.756048188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95845367499997 AND -73.95733632499999 AND 
+            Start_Lat BETWEEN 40.764907812000004 AND 40.765788188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.777231675 AND -73.77611432500001 AND 
+            Start_Lat BETWEEN 40.644931812 AND 40.645812188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.001355675 AND -74.00023832500001 AND 
+            Start_Lat BETWEEN 40.725356812 AND 40.726237188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973687675 AND -73.972570325 AND 
+            Start_Lat BETWEEN 40.758030812 AND 40.758911188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.959323675 AND -73.958206325 AND 
+            Start_Lat BETWEEN 40.763442812 AND 40.764323188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98448567499997 AND -73.98336832499999 AND 
+            Start_Lat BETWEEN 40.740287812 AND 40.741168187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978763675 AND -73.97764632500001 AND 
+            Start_Lat BETWEEN 40.752677812 AND 40.753558188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.998902675 AND -73.99778532500001 AND 
+            Start_Lat BETWEEN 40.744946812 AND 40.745827188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961133675 AND -73.96001632500001 AND 
+            Start_Lat BETWEEN 40.765236812 AND 40.766117187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994820675 AND -73.99370332500001 AND 
+            Start_Lat BETWEEN 40.760711812000004 AND 40.761592188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96275267499998 AND -73.96163532499999 AND 
+            Start_Lat BETWEEN 40.778319812 AND 40.779200188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99154867499998 AND -73.99043132499999 AND 
+            Start_Lat BETWEEN 40.727511812 AND 40.728392188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.960351675 AND -73.95923432500001 AND 
+            Start_Lat BETWEEN 40.762181812 AND 40.763062188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99195367499998 AND -73.99083632499999 AND 
+            Start_Lat BETWEEN 40.744304812 AND 40.745185188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.987300675 AND -73.98618332500001 AND 
+            Start_Lat BETWEEN 40.762191812000005 AND 40.763072188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003899675 AND -74.00278232500001 AND 
+            Start_Lat BETWEEN 40.732249812 AND 40.733130188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97421867499997 AND -73.97310132499999 AND 
+            Start_Lat BETWEEN 40.757111812 AND 40.757992187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99895067499997 AND -73.99783332499999 AND 
+            Start_Lat BETWEEN 40.739929812 AND 40.740810188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.994133675 AND -73.99301632500001 AND 
+            Start_Lat BETWEEN 40.761533812 AND 40.762414188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97031667499999 AND -73.969199325 AND 
+            Start_Lat BETWEEN 40.757377812 AND 40.758258188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982461675 AND -73.98134432500001 AND 
+            Start_Lat BETWEEN 40.768352812 AND 40.769233188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00452167499999 AND -74.003404325 AND 
+            Start_Lat BETWEEN 40.712726812 AND 40.713607188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99858467499998 AND -73.99746732499999 AND 
+            Start_Lat BETWEEN 40.750565812 AND 40.751446187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.996711675 AND -73.99559432500001 AND 
+            Start_Lat BETWEEN 40.741518812 AND 40.742399188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97475367499997 AND -73.97363632499999 AND 
+            Start_Lat BETWEEN 40.782882812000004 AND 40.783763188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.968360675 AND -73.96724332500001 AND 
+            Start_Lat BETWEEN 40.762169812 AND 40.763050188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.968193675 AND -73.96707632500001 AND 
+            Start_Lat BETWEEN 40.802090812 AND 40.802971188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.966871675 AND -73.965754325 AND 
+            Start_Lat BETWEEN 40.764480812 AND 40.765361188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.997709675 AND -73.99659232500001 AND 
+            Start_Lat BETWEEN 40.723765812 AND 40.724646188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01235867499997 AND -74.01124132499999 AND 
+            Start_Lat BETWEEN 40.715059812 AND 40.715940188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00253067499997 AND -74.00141332499999 AND 
+            Start_Lat BETWEEN 40.719122812 AND 40.720003188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.967336675 AND -73.96621932500001 AND 
+            Start_Lat BETWEEN 40.765354812 AND 40.766235187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97200667499997 AND -73.97088932499999 AND 
+            Start_Lat BETWEEN 40.758763812 AND 40.759644187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00687467499999 AND -74.005757325 AND 
+            Start_Lat BETWEEN 40.709656812 AND 40.710537187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97695467499997 AND -73.97583732499999 AND 
+            Start_Lat BETWEEN 40.791181812 AND 40.792062187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982310675 AND -73.981193325 AND 
+            Start_Lat BETWEEN 40.748734812 AND 40.749615188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977450675 AND -73.97633332500001 AND 
+            Start_Lat BETWEEN 40.741677812 AND 40.742558188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002680675 AND -74.001563325 AND 
+            Start_Lat BETWEEN 40.721287812 AND 40.722168188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979932675 AND -73.97881532500001 AND 
+            Start_Lat BETWEEN 40.766411812 AND 40.767292188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99185167499999 AND -73.990734325 AND 
+            Start_Lat BETWEEN 40.749957812 AND 40.750838187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97223267499997 AND -73.97111532499999 AND 
+            Start_Lat BETWEEN 40.753637812 AND 40.754518188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.006500675 AND -74.00538332500001 AND 
+            Start_Lat BETWEEN 40.732718812 AND 40.733599188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.954718675 AND -73.95360132500001 AND 
+            Start_Lat BETWEEN 40.783652812 AND 40.784533188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98733267499998 AND -73.98621532499999 AND 
+            Start_Lat BETWEEN 40.750894812 AND 40.751775187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973912675 AND -73.972795325 AND 
+            Start_Lat BETWEEN 40.792281812 AND 40.793162188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99442067499997 AND -73.99330332499999 AND 
+            Start_Lat BETWEEN 40.735674812 AND 40.736555188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.963070675 AND -73.96195332500001 AND 
+            Start_Lat BETWEEN 40.709621812 AND 40.710502188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95771567499997 AND -73.95659832499999 AND 
+            Start_Lat BETWEEN 40.774043812 AND 40.774924188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97002467499998 AND -73.96890732499999 AND 
+            Start_Lat BETWEEN 40.757653812 AND 40.758534188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97210667499999 AND -73.970989325 AND 
+            Start_Lat BETWEEN 40.745921812 AND 40.746802188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003398675 AND -74.00228132500001 AND 
+            Start_Lat BETWEEN 40.723802812 AND 40.724683188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974248675 AND -73.97313132500001 AND 
+            Start_Lat BETWEEN 40.762851812 AND 40.763732188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96568067499997 AND -73.96456332499999 AND 
+            Start_Lat BETWEEN 40.771824812 AND 40.772705187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.949961675 AND -73.94884432500001 AND 
+            Start_Lat BETWEEN 40.812234812 AND 40.813115188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977903675 AND -73.976786325 AND 
+            Start_Lat BETWEEN 40.763724812 AND 40.764605188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98828367499999 AND -73.987166325 AND 
+            Start_Lat BETWEEN 40.752991812 AND 40.753872187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98677567499998 AND -73.98565832499999 AND 
+            Start_Lat BETWEEN 40.746994812000004 AND 40.747875188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95919067499997 AND -73.95807332499999 AND 
+            Start_Lat BETWEEN 40.777831812 AND 40.778712188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99184067499999 AND -73.990723325 AND 
+            Start_Lat BETWEEN 40.759870812 AND 40.760751188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978691675 AND -73.977574325 AND 
+            Start_Lat BETWEEN 40.745349812 AND 40.746230188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.977940675 AND -73.97682332500001 AND 
+            Start_Lat BETWEEN 40.754412812 AND 40.755293187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99427367499997 AND -73.99315632499999 AND 
+            Start_Lat BETWEEN 40.720465812 AND 40.721346188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98645567499997 AND -73.98533832499999 AND 
+            Start_Lat BETWEEN 40.733220812 AND 40.734101188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99227567499997 AND -73.99115832499999 AND 
+            Start_Lat BETWEEN 40.729692812 AND 40.730573188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990341675 AND -73.98922432500001 AND 
+            Start_Lat BETWEEN 40.729183812 AND 40.730064188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.960425675 AND -73.95930832500001 AND 
+            Start_Lat BETWEEN 40.762331812 AND 40.763212188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.988366675 AND -73.98724932500001 AND 
+            Start_Lat BETWEEN 40.743512812 AND 40.744393188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95604367499998 AND -73.95492632499999 AND 
+            Start_Lat BETWEEN 40.776149812 AND 40.777030188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.78238367499999 AND -73.781266325 AND 
+            Start_Lat BETWEEN 40.644316812 AND 40.645197188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980874675 AND -73.97975732500001 AND 
+            Start_Lat BETWEEN 40.783141812000004 AND 40.784022188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.950023675 AND -73.94890632500001 AND 
+            Start_Lat BETWEEN 40.772286812000004 AND 40.773167188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003101675 AND -74.00198432500001 AND 
+            Start_Lat BETWEEN 40.729736812 AND 40.730617188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99152067499998 AND -73.99040332499999 AND 
+            Start_Lat BETWEEN 40.733516812 AND 40.734397187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.986446675 AND -73.98532932500001 AND 
+            Start_Lat BETWEEN 40.760262812 AND 40.761143188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.948188675 AND -73.94707132500001 AND 
+            Start_Lat BETWEEN 40.778892812 AND 40.779773188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00806767499999 AND -74.006950325 AND 
+            Start_Lat BETWEEN 40.732579812000004 AND 40.733460188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.88708267499997 AND -73.88596532499999 AND 
+            Start_Lat BETWEEN 40.766849812000004 AND 40.767730188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98903367499997 AND -73.98791632499999 AND 
+            Start_Lat BETWEEN 40.774186812 AND 40.775067188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.972836675 AND -73.97171932500001 AND 
+            Start_Lat BETWEEN 40.758642812 AND 40.759523187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991940675 AND -73.99082332500001 AND 
+            Start_Lat BETWEEN 40.749144812000004 AND 40.750025188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98477167499998 AND -73.98365432499999 AND 
+            Start_Lat BETWEEN 40.761377812 AND 40.762258188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.005072675 AND -74.003955325 AND 
+            Start_Lat BETWEEN 40.705592812 AND 40.706473188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98696167499998 AND -73.98584432499999 AND 
+            Start_Lat BETWEEN 40.761364812000004 AND 40.762245188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96955667499999 AND -73.968439325 AND 
+            Start_Lat BETWEEN 40.790401812 AND 40.791282188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99671567499998 AND -73.99559832499999 AND 
+            Start_Lat BETWEEN 40.738407812 AND 40.739288187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98068067499997 AND -73.97956332499999 AND 
+            Start_Lat BETWEEN 40.726148812 AND 40.727029187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.78216567499997 AND -73.78104832499999 AND 
+            Start_Lat BETWEEN 40.644404812 AND 40.645285187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.966880675 AND -73.96576332500001 AND 
+            Start_Lat BETWEEN 40.772875812 AND 40.773756188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98826067499999 AND -73.987143325 AND 
+            Start_Lat BETWEEN 40.760491812 AND 40.761372187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978278675 AND -73.97716132500001 AND 
+            Start_Lat BETWEEN 40.755831812000004 AND 40.756712188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.995625675 AND -73.99450832500001 AND 
+            Start_Lat BETWEEN 40.739573812 AND 40.740454188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992828675 AND -73.99171132500001 AND 
+            Start_Lat BETWEEN 40.748269812000004 AND 40.749150188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95317367499997 AND -73.95205632499999 AND 
+            Start_Lat BETWEEN 40.771948812 AND 40.772829187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97218667499997 AND -73.97106932499999 AND 
+            Start_Lat BETWEEN 40.794088812 AND 40.794969187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.947818675 AND -73.946701325 AND 
+            Start_Lat BETWEEN 40.771228812000004 AND 40.772109188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981223675 AND -73.98010632500001 AND 
+            Start_Lat BETWEEN 40.779537812 AND 40.780418188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97789467499997 AND -73.97677732499999 AND 
+            Start_Lat BETWEEN 40.746491812 AND 40.747372188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978463675 AND -73.97734632500001 AND 
+            Start_Lat BETWEEN 40.786477812 AND 40.787358188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.967510675 AND -73.96639332500001 AND 
+            Start_Lat BETWEEN 40.803662812 AND 40.804543188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.959851675 AND -73.95873432500001 AND 
+            Start_Lat BETWEEN 40.814236812000004 AND 40.815117188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97568067499999 AND -73.974563325 AND 
+            Start_Lat BETWEEN 40.758134812 AND 40.759015188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95988667499999 AND -73.958769325 AND 
+            Start_Lat BETWEEN 40.771127812 AND 40.772008188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980360675 AND -73.97924332500001 AND 
+            Start_Lat BETWEEN 40.745866812 AND 40.746747188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.993026675 AND -73.99190932500001 AND 
+            Start_Lat BETWEEN 40.733915812 AND 40.734796188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961326675 AND -73.96020932500001 AND 
+            Start_Lat BETWEEN 40.768434812 AND 40.769315188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990261675 AND -73.98914432500001 AND 
+            Start_Lat BETWEEN 40.754752812 AND 40.755633188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99977267499997 AND -73.99865532499999 AND 
+            Start_Lat BETWEEN 40.729212812 AND 40.730093188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98402867499998 AND -73.98291132499999 AND 
+            Start_Lat BETWEEN 40.747902812 AND 40.748783188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98811567499997 AND -73.98699832499999 AND 
+            Start_Lat BETWEEN 40.750251812 AND 40.751132188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97966067499998 AND -73.97854332499999 AND 
+            Start_Lat BETWEEN 40.784369812 AND 40.785250188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961512675 AND -73.96039532500001 AND 
+            Start_Lat BETWEEN 40.774882812 AND 40.775763188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98191867499997 AND -73.98080132499999 AND 
+            Start_Lat BETWEEN 40.740911812 AND 40.741792188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99529167499998 AND -73.99417432499999 AND 
+            Start_Lat BETWEEN 40.718006812 AND 40.718887188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00187667499999 AND -74.000759325 AND 
+            Start_Lat BETWEEN 40.725582812 AND 40.726463188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.997488675 AND -73.99637132500001 AND 
+            Start_Lat BETWEEN 40.741828812 AND 40.742709188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99368867499997 AND -73.99257132499999 AND 
+            Start_Lat BETWEEN 40.751591812 AND 40.752472188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.000163675 AND -73.99904632500001 AND 
+            Start_Lat BETWEEN 40.678883812 AND 40.679764188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97071667499999 AND -73.969599325 AND 
+            Start_Lat BETWEEN 40.756042812000004 AND 40.756923188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98119167499998 AND -73.98007432499999 AND 
+            Start_Lat BETWEEN 40.730142812000004 AND 40.731023188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.995710675 AND -73.99459332500001 AND 
+            Start_Lat BETWEEN 40.744234812 AND 40.745115188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99591067499998 AND -73.99479332499999 AND 
+            Start_Lat BETWEEN 40.722914812 AND 40.723795188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.963228675 AND -73.96211132500001 AND 
+            Start_Lat BETWEEN 40.780616812 AND 40.781497187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.966571675 AND -73.96545432500001 AND 
+            Start_Lat BETWEEN 40.789559812 AND 40.790440188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.89538867499999 AND -73.894271325 AND 
+            Start_Lat BETWEEN 40.732881812 AND 40.733762188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00934667499997 AND -74.00822932499999 AND 
+            Start_Lat BETWEEN 40.713682812 AND 40.714563188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992238675 AND -73.99112132500001 AND 
+            Start_Lat BETWEEN 40.749477812 AND 40.750358188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99239867499998 AND -73.99128132499999 AND 
+            Start_Lat BETWEEN 40.747281812000004 AND 40.748162188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979786675 AND -73.97866932500001 AND 
+            Start_Lat BETWEEN 40.777844812 AND 40.778725187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974930675 AND -73.97381332500001 AND 
+            Start_Lat BETWEEN 40.756839812 AND 40.757720188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99328367499997 AND -73.99216632499999 AND 
+            Start_Lat BETWEEN 40.767992812 AND 40.768873188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978921675 AND -73.97780432500001 AND 
+            Start_Lat BETWEEN 40.756841812 AND 40.757722187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.000151675 AND -73.99903432500001 AND 
+            Start_Lat BETWEEN 40.727955812 AND 40.728836187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.972336675 AND -73.971219325 AND 
+            Start_Lat BETWEEN 40.762366812 AND 40.763247188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96546667499997 AND -73.96434932499999 AND 
+            Start_Lat BETWEEN 40.805609812 AND 40.806490188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99251067499999 AND -73.991393325 AND 
+            Start_Lat BETWEEN 40.749703812 AND 40.750584188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97537267499997 AND -73.97425532499999 AND 
+            Start_Lat BETWEEN 40.752265812000005 AND 40.753146188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97843467499997 AND -73.97731732499999 AND 
+            Start_Lat BETWEEN 40.754835812 AND 40.755716188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.957441675 AND -73.95632432500001 AND 
+            Start_Lat BETWEEN 40.766172812 AND 40.767053188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00858767499997 AND -74.00747032499999 AND 
+            Start_Lat BETWEEN 40.738472812 AND 40.739353187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961033675 AND -73.95991632500001 AND 
+            Start_Lat BETWEEN 40.708882812 AND 40.709763188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.93834767499997 AND -73.93723032499999 AND 
+            Start_Lat BETWEEN 40.812250812 AND 40.813131188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97104967499997 AND -73.96993232499999 AND 
+            Start_Lat BETWEEN 40.785439812 AND 40.786320188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.958208675 AND -73.95709132500001 AND 
+            Start_Lat BETWEEN 40.784832812 AND 40.785713187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.912931675 AND -73.91181432500001 AND 
+            Start_Lat BETWEEN 40.745719812000004 AND 40.746600188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978656675 AND -73.97753932500001 AND 
+            Start_Lat BETWEEN 40.741361812 AND 40.742242188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99484667499998 AND -73.99372932499999 AND 
+            Start_Lat BETWEEN 40.732526812 AND 40.733407188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00249167499997 AND -74.00137432499999 AND 
+            Start_Lat BETWEEN 40.735902812 AND 40.736783188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98253867499997 AND -73.98142132499999 AND 
+            Start_Lat BETWEEN 40.756041812 AND 40.756922188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96233667499997 AND -73.96121932499999 AND 
+            Start_Lat BETWEEN 40.763887812 AND 40.764768188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.962710675 AND -73.96159332500001 AND 
+            Start_Lat BETWEEN 40.774950812 AND 40.775831188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.967611675 AND -73.96649432500001 AND 
+            Start_Lat BETWEEN 40.673328812 AND 40.674209188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.777316675 AND -73.77619932500001 AND 
+            Start_Lat BETWEEN 40.644796812 AND 40.645677188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97519167499998 AND -73.97407432499999 AND 
+            Start_Lat BETWEEN 40.751922812000004 AND 40.752803188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.058330675 AND -74.057213325 AND 
+            Start_Lat BETWEEN 40.675811812 AND 40.676692188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.955985675 AND -73.954868325 AND 
+            Start_Lat BETWEEN 40.776641812 AND 40.777522188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983007675 AND -73.98189032500001 AND 
+            Start_Lat BETWEEN 40.765178812 AND 40.766059188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.94752267499997 AND -73.94640532499999 AND 
+            Start_Lat BETWEEN 40.780341812 AND 40.781222188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95463067499998 AND -73.95351332499999 AND 
+            Start_Lat BETWEEN 40.781361812 AND 40.782242188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98399567499997 AND -73.98287832499999 AND 
+            Start_Lat BETWEEN 40.743954812 AND 40.744835187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002149675 AND -74.00103232500001 AND 
+            Start_Lat BETWEEN 40.718607812 AND 40.719488188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983591675 AND -73.98247432500001 AND 
+            Start_Lat BETWEEN 40.762886812 AND 40.763767187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99148167499997 AND -73.99036432499999 AND 
+            Start_Lat BETWEEN 40.723594812 AND 40.724475188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.958049675 AND -73.95693232500001 AND 
+            Start_Lat BETWEEN 40.714028812 AND 40.714909188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99422867499997 AND -73.99311132499999 AND 
+            Start_Lat BETWEEN 40.735399812000004 AND 40.736280188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99091867499997 AND -73.98980132499999 AND 
+            Start_Lat BETWEEN 40.718479812 AND 40.719360187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99297867499997 AND -73.99186132499999 AND 
+            Start_Lat BETWEEN 40.758117812 AND 40.758998188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.970794675 AND -73.969677325 AND 
+            Start_Lat BETWEEN 40.748976812 AND 40.749857188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981718675 AND -73.98060132500001 AND 
+            Start_Lat BETWEEN 40.764011812 AND 40.764892188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98944267499999 AND -73.988325325 AND 
+            Start_Lat BETWEEN 40.758018812 AND 40.758899188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.980084675 AND -73.97896732500001 AND 
+            Start_Lat BETWEEN 40.748843812000004 AND 40.749724188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.975139675 AND -73.974022325 AND 
+            Start_Lat BETWEEN 40.741431812 AND 40.742312188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.970303675 AND -73.96918632500001 AND 
+            Start_Lat BETWEEN 40.748647812 AND 40.749528188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97440867499999 AND -73.973291325 AND 
+            Start_Lat BETWEEN 40.778376812 AND 40.779257187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981471675 AND -73.98035432500001 AND 
+            Start_Lat BETWEEN 40.733451812 AND 40.734332187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00064467499998 AND -73.99952732499999 AND 
+            Start_Lat BETWEEN 40.716922812 AND 40.717803188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.946820675 AND -73.94570332500001 AND 
+            Start_Lat BETWEEN 40.772717812 AND 40.773598188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.947790675 AND -73.946673325 AND 
+            Start_Lat BETWEEN 40.783781812 AND 40.784662188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.954773675 AND -73.95365632500001 AND 
+            Start_Lat BETWEEN 40.778362812000005 AND 40.779243188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991866675 AND -73.99074932500001 AND 
+            Start_Lat BETWEEN 40.749479812000004 AND 40.750360188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961055675 AND -73.95993832500001 AND 
+            Start_Lat BETWEEN 40.761984812 AND 40.762865188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983653675 AND -73.98253632500001 AND 
+            Start_Lat BETWEEN 40.749779812 AND 40.750660188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96244367499997 AND -73.96132632499999 AND 
+            Start_Lat BETWEEN 40.778234812 AND 40.779115188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98431667499997 AND -73.98319932499999 AND 
+            Start_Lat BETWEEN 40.749384812 AND 40.750265188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.937028675 AND -73.935911325 AND 
+            Start_Lat BETWEEN 40.796489812000004 AND 40.797370188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97569867499998 AND -73.97458132499999 AND 
+            Start_Lat BETWEEN 40.752182812 AND 40.753063188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99223567499998 AND -73.99111832499999 AND 
+            Start_Lat BETWEEN 40.749884812 AND 40.750765187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.982488675 AND -73.98137132500001 AND 
+            Start_Lat BETWEEN 40.774136812 AND 40.775017188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98139367499999 AND -73.980276325 AND 
+            Start_Lat BETWEEN 40.762984812 AND 40.763865188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.986643675 AND -73.98552632500001 AND 
+            Start_Lat BETWEEN 40.745542812000004 AND 40.746423188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98866167499997 AND -73.98754432499999 AND 
+            Start_Lat BETWEEN 40.748817812 AND 40.749698187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.988382675 AND -73.98726532500001 AND 
+            Start_Lat BETWEEN 40.751759812 AND 40.752640188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97446667499997 AND -73.97334932499999 AND 
+            Start_Lat BETWEEN 40.749937812 AND 40.750818188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.971513675 AND -73.97039632500001 AND 
+            Start_Lat BETWEEN 40.751197812 AND 40.752078188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98176667499997 AND -73.98064932499999 AND 
+            Start_Lat BETWEEN 40.758476812 AND 40.759357187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98546867499999 AND -73.984351325 AND 
+            Start_Lat BETWEEN 40.727744812000005 AND 40.728625188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.998475675 AND -73.99735832500001 AND 
+            Start_Lat BETWEEN 40.763526812 AND 40.764407188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00792867499997 AND -74.00681132499999 AND 
+            Start_Lat BETWEEN 40.708592812 AND 40.709473188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96363067499998 AND -73.96251332499999 AND 
+            Start_Lat BETWEEN 40.797981812 AND 40.798862188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00617067499999 AND -74.005053325 AND 
+            Start_Lat BETWEEN 40.750274812 AND 40.751155188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96778567499997 AND -73.96666832499999 AND 
+            Start_Lat BETWEEN 40.756262812 AND 40.757143188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96280867499998 AND -73.96169132499999 AND 
+            Start_Lat BETWEEN 40.775542812 AND 40.776423187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003095675 AND -74.00197832500001 AND 
+            Start_Lat BETWEEN 40.733645812 AND 40.734526188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978246675 AND -73.977129325 AND 
+            Start_Lat BETWEEN 40.783717812 AND 40.784598188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991038675 AND -73.98992132500001 AND 
+            Start_Lat BETWEEN 40.754934812 AND 40.755815188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974986675 AND -73.97386932500001 AND 
+            Start_Lat BETWEEN 40.793149812 AND 40.794030188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.002120675 AND -74.00100332500001 AND 
+            Start_Lat BETWEEN 40.746129812 AND 40.747010188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991828675 AND -73.990711325 AND 
+            Start_Lat BETWEEN 40.749847812 AND 40.750728188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989036675 AND -73.98791932500001 AND 
+            Start_Lat BETWEEN 40.718352812 AND 40.719233188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.953693675 AND -73.95257632500001 AND 
+            Start_Lat BETWEEN 40.775467812 AND 40.776348188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961241675 AND -73.96012432500001 AND 
+            Start_Lat BETWEEN 40.780916812 AND 40.781797188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.003871675 AND -74.00275432500001 AND 
+            Start_Lat BETWEEN 40.733781812000004 AND 40.734662188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974970675 AND -73.97385332500001 AND 
+            Start_Lat BETWEEN 40.755959812 AND 40.756840188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.985140675 AND -73.98402332500001 AND 
+            Start_Lat BETWEEN 40.719651812 AND 40.720532188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.998727675 AND -73.99761032500001 AND 
+            Start_Lat BETWEEN 40.734995812 AND 40.735876188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99189667499999 AND -73.990779325 AND 
+            Start_Lat BETWEEN 40.749457812 AND 40.750338188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978375675 AND -73.97725832500001 AND 
+            Start_Lat BETWEEN 40.771291812 AND 40.772172188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.004515675 AND -74.003398325 AND 
+            Start_Lat BETWEEN 40.750586812 AND 40.751467188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992491675 AND -73.99137432500001 AND 
+            Start_Lat BETWEEN 40.749652812 AND 40.750533188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.975092675 AND -73.97397532500001 AND 
+            Start_Lat BETWEEN 40.752626812 AND 40.753507188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989852675 AND -73.98873532500001 AND 
+            Start_Lat BETWEEN 40.757610812 AND 40.758491188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96576367499998 AND -73.96464632499999 AND 
+            Start_Lat BETWEEN 40.765922812 AND 40.766803188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991855675 AND -73.99073832500001 AND 
+            Start_Lat BETWEEN 40.723181812 AND 40.724062188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98752967499998 AND -73.98641232499999 AND 
+            Start_Lat BETWEEN 40.755772812000004 AND 40.756653188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98777167499998 AND -73.98665432499999 AND 
+            Start_Lat BETWEEN 40.738805812 AND 40.739686188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98628067499997 AND -73.98516332499999 AND 
+            Start_Lat BETWEEN 40.758367812 AND 40.759248188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95093167499999 AND -73.949814325 AND 
+            Start_Lat BETWEEN 40.826264812 AND 40.827145187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.008498675 AND -74.00738132500001 AND 
+            Start_Lat BETWEEN 40.707704812 AND 40.708585188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992965675 AND -73.991848325 AND 
+            Start_Lat BETWEEN 40.743128812 AND 40.744009188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.987970675 AND -73.98685332500001 AND 
+            Start_Lat BETWEEN 40.749664812 AND 40.750545188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98619667499997 AND -73.98507932499999 AND 
+            Start_Lat BETWEEN 40.752653812 AND 40.753534187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98353367499998 AND -73.98241632499999 AND 
+            Start_Lat BETWEEN 40.722193812 AND 40.723074188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991805675 AND -73.99068832500001 AND 
+            Start_Lat BETWEEN 40.723549812 AND 40.724430188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978870675 AND -73.97775332500001 AND 
+            Start_Lat BETWEEN 40.753504812 AND 40.754385188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97522067499997 AND -73.97410332499999 AND 
+            Start_Lat BETWEEN 40.741636812 AND 40.742517188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.78625567499999 AND -73.785138325 AND 
+            Start_Lat BETWEEN 40.644019812 AND 40.644900188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.007802675 AND -74.006685325 AND 
+            Start_Lat BETWEEN 40.715320812 AND 40.716201188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.960195675 AND -73.95907832500001 AND 
+            Start_Lat BETWEEN 40.776554812 AND 40.777435188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01040567499997 AND -74.00928832499999 AND 
+            Start_Lat BETWEEN 40.712171812 AND 40.713052188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990325675 AND -73.989208325 AND 
+            Start_Lat BETWEEN 40.733912812 AND 40.734793188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.997056675 AND -73.99593932500001 AND 
+            Start_Lat BETWEEN 40.742397812 AND 40.743278188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.007468675 AND -74.00635132500001 AND 
+            Start_Lat BETWEEN 40.740969812 AND 40.741850188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981921675 AND -73.98080432500001 AND 
+            Start_Lat BETWEEN 40.740838812 AND 40.741719188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96293367499997 AND -73.96181632499999 AND 
+            Start_Lat BETWEEN 40.770231812 AND 40.771112188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.953244675 AND -73.952127325 AND 
+            Start_Lat BETWEEN 40.783015812 AND 40.783896188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.990786675 AND -73.98966932500001 AND 
+            Start_Lat BETWEEN 40.688629812 AND 40.689510188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.978166675 AND -73.97704932500001 AND 
+            Start_Lat BETWEEN 40.776437812000005 AND 40.777318188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97610867499999 AND -73.974991325 AND 
+            Start_Lat BETWEEN 40.788987812 AND 40.789868188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973427675 AND -73.97231032500001 AND 
+            Start_Lat BETWEEN 40.764467812 AND 40.765348188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00460067499999 AND -74.003483325 AND 
+            Start_Lat BETWEEN 40.721590812 AND 40.722471188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96600567499999 AND -73.964888325 AND 
+            Start_Lat BETWEEN 40.771200812000004 AND 40.772081188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98398367499998 AND -73.98286632499999 AND 
+            Start_Lat BETWEEN 40.760417812 AND 40.761298188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00612067499999 AND -74.005003325 AND 
+            Start_Lat BETWEEN 40.740247812 AND 40.741128188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.952388675 AND -73.95127132500001 AND 
+            Start_Lat BETWEEN 40.777541812 AND 40.778422188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.987718675 AND -73.98660132500001 AND 
+            Start_Lat BETWEEN 40.775429812 AND 40.776310188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.981171675 AND -73.98005432500001 AND 
+            Start_Lat BETWEEN 40.741809812 AND 40.742690188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96925367499998 AND -73.96813632499999 AND 
+            Start_Lat BETWEEN 40.790876812 AND 40.791757188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973246675 AND -73.97212932500001 AND 
+            Start_Lat BETWEEN 40.762259812 AND 40.763140188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95549167499998 AND -73.95437432499999 AND 
+            Start_Lat BETWEEN 40.782921812 AND 40.783802187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989289675 AND -73.98817232500001 AND 
+            Start_Lat BETWEEN 40.731806812 AND 40.732687188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99681167499998 AND -73.99569432499999 AND 
+            Start_Lat BETWEEN 40.723311812 AND 40.724192187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98409667499998 AND -73.98297932499999 AND 
+            Start_Lat BETWEEN 40.673986812 AND 40.674867188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979325675 AND -73.97820832500001 AND 
+            Start_Lat BETWEEN 40.749776812 AND 40.750657188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96712667499997 AND -73.96600932499999 AND 
+            Start_Lat BETWEEN 40.769903812 AND 40.770784188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.962643675 AND -73.96152632500001 AND 
+            Start_Lat BETWEEN 40.773318812 AND 40.774199188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974547675 AND -73.97343032500001 AND 
+            Start_Lat BETWEEN 40.754779812 AND 40.755660188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.995036675 AND -73.99391932500001 AND 
+            Start_Lat BETWEEN 40.734189812000004 AND 40.735070188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96258467499997 AND -73.96146732499999 AND 
+            Start_Lat BETWEEN 40.778675812 AND 40.779556188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983958675 AND -73.98284132500001 AND 
+            Start_Lat BETWEEN 40.762080812 AND 40.762961188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96778367499999 AND -73.966666325 AND 
+            Start_Lat BETWEEN 40.766346812 AND 40.767227188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.969705675 AND -73.96858832500001 AND 
+            Start_Lat BETWEEN 40.790267812 AND 40.791148188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99079467499998 AND -73.98967732499999 AND 
+            Start_Lat BETWEEN 40.756068812 AND 40.756949188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96877467499999 AND -73.967657325 AND 
+            Start_Lat BETWEEN 40.761663812 AND 40.762544188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.983762675 AND -73.98264532500001 AND 
+            Start_Lat BETWEEN 40.738189812 AND 40.739070188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.961853675 AND -73.96073632500001 AND 
+            Start_Lat BETWEEN 40.764606812000004 AND 40.765487188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99236967499999 AND -73.991252325 AND 
+            Start_Lat BETWEEN 40.749919812 AND 40.750800188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98615567499999 AND -73.985038325 AND 
+            Start_Lat BETWEEN 40.717609812 AND 40.718490188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.006348675 AND -74.00523132500001 AND 
+            Start_Lat BETWEEN 40.734155812000004 AND 40.735036188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98799067499999 AND -73.986873325 AND 
+            Start_Lat BETWEEN 40.732424812 AND 40.733305187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.996325675 AND -73.99520832500001 AND 
+            Start_Lat BETWEEN 40.758563812 AND 40.759444187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.985416675 AND -73.98429932500001 AND 
+            Start_Lat BETWEEN 40.753074812 AND 40.753955188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989785675 AND -73.988668325 AND 
+            Start_Lat BETWEEN 40.758239812 AND 40.759120188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.95835667499998 AND -73.95723932499999 AND 
+            Start_Lat BETWEEN 40.764881812 AND 40.765762188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.989948675 AND -73.988831325 AND 
+            Start_Lat BETWEEN 40.762520812 AND 40.763401187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.947536675 AND -73.94641932500001 AND 
+            Start_Lat BETWEEN 40.784074812 AND 40.784955188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991460675 AND -73.99034332500001 AND 
+            Start_Lat BETWEEN 40.749742812 AND 40.750623188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.014290675 AND -74.01317332500001 AND 
+            Start_Lat BETWEEN 40.706276812 AND 40.707157188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97248567499997 AND -73.97136832499999 AND 
+            Start_Lat BETWEEN 40.762276812 AND 40.763157188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98861667499997 AND -73.98749932499999 AND 
+            Start_Lat BETWEEN 40.755835812 AND 40.756716188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.991979675 AND -73.99086232500001 AND 
+            Start_Lat BETWEEN 40.749836812 AND 40.750717187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.87673167499997 AND -73.87561432499999 AND 
+            Start_Lat BETWEEN 40.797201812000004 AND 40.798082188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98439567499997 AND -73.98327832499999 AND 
+            Start_Lat BETWEEN 40.737817812 AND 40.738698188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97191167499997 AND -73.97079432499999 AND 
+            Start_Lat BETWEEN 40.765116812 AND 40.765997188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.957775675 AND -73.956658325 AND 
+            Start_Lat BETWEEN 40.761284812 AND 40.762165188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97329967499999 AND -73.972182325 AND 
+            Start_Lat BETWEEN 40.755431812 AND 40.756312187999995;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01003267499998 AND -74.00891532499999 AND 
+            Start_Lat BETWEEN 40.709542812 AND 40.710423188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96326467499998 AND -73.96214732499999 AND 
+            Start_Lat BETWEEN 40.762505812 AND 40.763386188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.975813675 AND -73.97469632500001 AND 
+            Start_Lat BETWEEN 40.752112812 AND 40.752993188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97571567499998 AND -73.97459832499999 AND 
+            Start_Lat BETWEEN 40.745099812 AND 40.745980188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97938667499997 AND -73.97826932499999 AND 
+            Start_Lat BETWEEN 40.723079812 AND 40.723960188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.94058767499997 AND -73.93947032499999 AND 
+            Start_Lat BETWEEN 40.733685812000004 AND 40.734566188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99940067499998 AND -73.99828332499999 AND 
+            Start_Lat BETWEEN 40.754387812000004 AND 40.755268188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98241467499997 AND -73.98129732499999 AND 
+            Start_Lat BETWEEN 40.774197812000004 AND 40.775078188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.959002675 AND -73.957885325 AND 
+            Start_Lat BETWEEN 40.768496812 AND 40.769377188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.979113675 AND -73.977996325 AND 
+            Start_Lat BETWEEN 40.740626812 AND 40.741507188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.01320767499998 AND -74.01209032499999 AND 
+            Start_Lat BETWEEN 40.706059812 AND 40.706940188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98856667499997 AND -73.98744932499999 AND 
+            Start_Lat BETWEEN 40.748617812 AND 40.749498188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97872567499999 AND -73.977608325 AND 
+            Start_Lat BETWEEN 40.753561812 AND 40.754442188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.87358367499999 AND -73.872466325 AND 
+            Start_Lat BETWEEN 40.773696812000004 AND 40.774577188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.005751675 AND -74.00463432500001 AND 
+            Start_Lat BETWEEN 40.728088812 AND 40.728969188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.952917675 AND -73.95180032500001 AND 
+            Start_Lat BETWEEN 40.771764812 AND 40.772645188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.97752867499997 AND -73.97641132499999 AND 
+            Start_Lat BETWEEN 40.789700812 AND 40.790581188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00634167499997 AND -74.00522432499999 AND 
+            Start_Lat BETWEEN 40.739892812 AND 40.740773188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992485675 AND -73.99136832500001 AND 
+            Start_Lat BETWEEN 40.725337812 AND 40.726218188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.973991675 AND -73.972874325 AND 
+            Start_Lat BETWEEN 40.757996812 AND 40.758877188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98156367499998 AND -73.98044632499999 AND 
+            Start_Lat BETWEEN 40.741464812000004 AND 40.742345188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00479167499999 AND -74.003674325 AND 
+            Start_Lat BETWEEN 40.712421812 AND 40.713302188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.976623675 AND -73.97550632500001 AND 
+            Start_Lat BETWEEN 40.748294812000005 AND 40.749175188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.98015567499999 AND -73.979038325 AND 
+            Start_Lat BETWEEN 40.719751812 AND 40.720632187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.00486567499998 AND -74.00374832499999 AND 
+            Start_Lat BETWEEN 40.730530812 AND 40.731411187999996;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.974745675 AND -73.973628325 AND 
+            Start_Lat BETWEEN 40.753543812000004 AND 40.754424188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.992288675 AND -73.99117132500001 AND 
+            Start_Lat BETWEEN 40.725728812 AND 40.726609188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.971091675 AND -73.96997432500001 AND 
+            Start_Lat BETWEEN 40.764539812 AND 40.765420188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.956351675 AND -73.955234325 AND 
+            Start_Lat BETWEEN 40.779326812 AND 40.780207188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.86497367499997 AND -73.86385632499999 AND 
+            Start_Lat BETWEEN 40.770549812 AND 40.771430188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.96035567499997 AND -73.95923832499999 AND 
+            Start_Lat BETWEEN 40.762241812 AND 40.763122188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.975131675 AND -73.97401432500001 AND 
+            Start_Lat BETWEEN 40.761674812 AND 40.762555188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -74.004356675 AND -74.00323932500001 AND 
+            Start_Lat BETWEEN 40.742432812000004 AND 40.743313188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.99626067499997 AND -73.99514332499999 AND 
+            Start_Lat BETWEEN 40.726181812 AND 40.727062188;
+        
+
+
+        SELECT * FROM nyc_taxi_data
+        WHERE Start_Lon BETWEEN -73.984606675 AND -73.98348932500001 AND 
+            Start_Lat BETWEEN 40.764587812 AND 40.765468188;
+        
+

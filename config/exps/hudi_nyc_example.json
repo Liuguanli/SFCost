@@ -1,0 +1,47 @@
+{
+  "experiments": [
+    {
+      "available": true,
+      "dataset": {
+        "name": "/media/liuguanli/T7/Ubuntu_Datasets/yellow_taxi/2009/NYC_2009_cleaned.csv"
+      },
+      "script_path": "./scala/run_hudi_exp_nyc.scala",
+      "workloads": ["workload1.json"],
+      "baselines": [
+        {
+          "name": "hc",
+          "available": true,
+          "config": {
+            "is_rank_space": false,
+            "fill_factor": 1.0,
+            "page_size": 100,
+            "bit_num": 32,
+            "parameter_m": 10
+          }
+        },
+        {
+          "name": "lc",
+          "available": true,
+          "config": {
+            "is_rank_space": false,
+            "fill_factor": 1.0,
+            "page_size": 100,
+            "bit_num": 32,
+            "parameter_m": 10
+          }
+        },
+        {
+          "name": "zc",
+          "available": true,
+          "config": {
+            "is_rank_space": false,
+            "fill_factor": 1.0,
+            "page_size": 100,
+            "bit_num": 32,
+            "parameter_m": 10
+          }
+        } 
+      ]
+    }
+  ]
+}

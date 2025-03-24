@@ -1,0 +1,32 @@
+Mar 19, 2025 2:25:40 PM $line63.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: SFC Type: hc
+Mar 19, 2025 2:25:40 PM $line64.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Data file: /media/liuguanli/T7/Ubuntu_Datasets/amazon_review/2023/amazon_review_all.csv
+Mar 19, 2025 2:25:40 PM $line65.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Query file: ./data/query/amazon_range_1000_2_uniform_1_0.001x0.001.sql
+Mar 19, 2025 2:25:40 PM $line66.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Dimension: 2
+Mar 19, 2025 2:25:40 PM $line67.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Table name: hc_amazon_review
+Mar 19, 2025 2:25:41 PM $line68.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Output path: file:///media/liuguanli/DATA/hudi_files/hc_amazon_review
+Mar 19, 2025 2:33:30 PM $line108.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: === Performance Metrics Summary ===
+Mar 19, 2025 2:33:30 PM $line108.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Average Bytes Read: 254474460
+Mar 19, 2025 2:33:30 PM $line108.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Average Elapsed Time: 311 ms
+Mar 19, 2025 2:33:30 PM $line108.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Average Executor Run Time: 3363 ms
+Mar 19, 2025 2:33:30 PM $line108.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Average Executor CPU Time: 2493 ms
+Mar 19, 2025 2:33:30 PM $line108.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Average Bytes Read DataSkipping: 254474460
+Mar 19, 2025 2:33:30 PM $line108.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Average Elapsed Time DataSkipping: 326 ms
+Mar 19, 2025 2:33:30 PM $line108.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Average Executor Run Time DataSkipping: 3570 ms
+Mar 19, 2025 2:33:30 PM $line108.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: Average Executor CPU Time DataSkipping: 2500 ms
+Mar 19, 2025 2:33:30 PM $line108.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw <init>
+INFO: ===================================
