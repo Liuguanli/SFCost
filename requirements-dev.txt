@@ -1,0 +1,4 @@
+-r parquet_layout_pilot/requirements.txt
+-e ./sfc_crossings_lib[plot]
+pandas>=2,<3
+hilbertcurve>=2,<3

@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An illustrated explanation of exact Hilbert query crossing costs using analytical patterns, prefix counts, and rotation.">
+  <title>Hilbert query cost: patterns and rotation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172b43;
+      --muted: #52657a;
+      --blue: #1767ab;
+      --teal: #087c79;
+      --red: #cb482f;
+      --line: #d9e2ec;
+      --paper: #ffffff;
+      --background: #f4f7fb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--background); font: 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main, header, footer { width: min(1120px, calc(100% - 40px)); margin: auto; }
+    header { padding: 52px 0 22px; }
+    h1 { font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.12; letter-spacing: -.04em; margin: 12px 0 18px; max-width: 840px; }
+    h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.3; letter-spacing: -.025em; margin: 0 0 12px; }
+    h3 { font-size: 1.1rem; line-height: 1.4; margin: 0 0 10px; }
+    p { margin: 0 0 16px; }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:focus-visible, summary:focus-visible, .table-scroll:focus-visible { outline: 3px solid var(--teal); outline-offset: 5px; }
+    .eyebrow { color: var(--teal); font-size: .8rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .lead { max-width: 810px; font-size: 1.16rem; color: var(--muted); }
+    nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    nav a { text-decoration: none; padding: 7px 15px; background: white; border: 1px solid var(--line); border-radius: 30px; font-size: .9rem; }
+    .skip { position: absolute; left: 20px; top: -80px; background: white; padding: 8px; }
+    .skip:focus { top: 10px; }
+    section { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 30px; margin: 22px 0; scroll-margin-top: 20px; }
+    .section-label { font-size: .8rem; font-weight: 750; color: var(--teal); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 9px; }
+    .split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfe; min-width: 0; }
+    figure { margin: 0; min-width: 0; }
+    figcaption { color: var(--muted); font-size: .88rem; margin-top: 8px; }
+    svg.diagram { display: block; width: 100%; height: auto; max-width: 540px; margin: auto; }
+    svg.pattern { max-width: 280px; }
+    svg.worked-grid, svg.pattern-strip { max-width: 780px; }
+    .worked-grid .axis { font-size: .3px; }
+    .worked-grid .svg-label { font-size: .4px; }
+    .worked-grid .q-label { font-size: .65px; }
+    .pattern-strip .svg-label { font-size: .35px; }
+    .excluded-crossing { fill: white; stroke: #71849a; stroke-width: .06; }
+    .worked-step { margin-top: 30px; }
+    .table-scroll { overflow-x: auto; margin: 16px 0; }
+    .table-scroll table { margin: 0; }
+    .worked-table { min-width: 620px; font-size: .88rem; }
+    .definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .grid-frame { fill: url(#cell-grid); stroke: #aabacd; stroke-width: .022; }
+    .curve { fill: none; stroke: #71849a; stroke-width: .06; stroke-linecap: round; stroke-linejoin: round; }
+    .faint { opacity: .42; }
+    .query-box { fill: var(--blue); fill-opacity: .08; stroke: var(--blue); stroke-width: .045; stroke-dasharray: .13 .08; }
+    .crossing { fill: var(--red); stroke: white; stroke-width: .035; }
+    .selected-crossing { fill: var(--teal); stroke: white; stroke-width: .035; }
+    .boundary { fill: none; stroke: var(--blue); stroke-width: .037; stroke-dasharray: .12 .08; }
+    .selected-side { fill: none; stroke: var(--teal); stroke-width: .085; }
+    .tile { fill: var(--teal); fill-opacity: .045; stroke: var(--teal); stroke-width: .045; }
+    .axis { fill: var(--muted); font: .21px system-ui, sans-serif; text-anchor: middle; }
+    .svg-label { fill: var(--ink); font: .24px system-ui, sans-serif; text-anchor: middle; paint-order: stroke; stroke: white; stroke-width: .07; stroke-linejoin: round; }
+    .q-label { fill: var(--blue); font-size: .43px; font-weight: 750; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: .86rem; margin: 6px 0 14px; }
+    .legend span { display: inline-flex; gap: 7px; align-items: center; }
+    .dot { display: inline-block; width: 10px; height: 10px; background: var(--red); border-radius: 50%; }
+    .stroke { width: 24px; border-top: 3px solid #71849a; }
+    .outline { width: 16px; height: 12px; border: 2px dashed var(--blue); background: #edf5fc; }
+    .equation { background: #edf5fc; border-left: 4px solid var(--blue); padding: 16px 18px; border-radius: 0 10px 10px 0; margin: 16px 0; font-size: 1.15rem; }
+    .equation strong { color: var(--blue); }
+    .note { padding: 14px 17px; background: #eef8f6; border-radius: 10px; color: #195552; }
+    .muted { color: var(--muted); }
+    .small { font-size: .88rem; }
+    code { font: .92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #edf1f6; border-radius: 4px; padding: 2px 5px; overflow-wrap: anywhere; }
+    .costs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 20px 0; }
+    .costs div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 6px; text-align: center; }
+    dt { color: var(--muted); font-size: .8rem; }
+    dd { font-size: 1.6rem; font-weight: 750; margin: 0; }
+    .bits { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0 24px; }
+    .bits > span { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .bits .arrow { padding: 0; border: 0; color: var(--teal); font-size: 1.5rem; }
+    .states { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 16px 0; }
+    .state { text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 2px; font-size: .76rem; color: var(--muted); }
+    .state b { display: block; font-size: 1.2rem; color: var(--ink); }
+    .state.active { background: #eef8f6; border-color: #8cc7bc; }
+    .prefixes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+    .prefixes div { border: 1px solid var(--line); border-radius: 9px; padding: 12px 8px; text-align: center; }
+    .prefixes strong { display: block; color: var(--blue); font-size: 1.6rem; }
+    .rotation-pair { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: 10px; }
+    .rotation-arrow { text-align: center; color: var(--teal); font-size: 2rem; }
+    details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+    summary { cursor: pointer; font-weight: 650; }
+    details p { margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+    th, td { padding: 8px 12px; border: 1px solid var(--line); text-align: center; }
+    th { background: #f3f6fa; font-weight: 650; }
+    footer { padding: 12px 0 38px; color: var(--muted); font-size: .88rem; }
+    @media (max-width: 760px) {
+      header { padding-top: 30px; }
+      section { padding: 22px 18px; }
+      .split, .cards { grid-template-columns: 1fr; gap: 22px; }
+      .cards .card { max-width: 460px; width: 100%; margin: auto; }
+      .states { grid-template-columns: repeat(4, 1fr); }
+      .rotation-pair { grid-template-columns: 1fr; }
+      .rotation-arrow { transform: rotate(90deg); }
+    }
+    @media print {
+      body { background: white; font-size: 10pt; }
+      main, header, footer { width: 100%; }
+      header { padding: 0 0 8px; }
+      h1 { font-size: 25pt; }
+      nav, .skip, .print-tip { display: none; }
+      section { padding: 16px; margin: 12px 0; border-radius: 8px; }
+      figure, .card, .equation { break-inside: avoid; }
+      .split { gap: 18px; }
+      .cards { gap: 10px; }
+      .card { padding: 10px; }
+      svg.worked-grid { max-width: 470px; }
+      .table-scroll { overflow: visible; }
+      .worked-table { min-width: 0; font-size: 8.5pt; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#cost">Skip to the diagrams</a>
+  <svg class="definitions" width="0" height="0" aria-hidden="true">
+    <defs>
+      <pattern id="cell-grid" width="1" height="1" patternUnits="userSpaceOnUse">
+        <path d="M 1,0 H 0 V 1" fill="none" stroke="#d9e2ec" stroke-width=".016"/>
+      </pattern>
+      <rect id="grid-8" width="8" height="8" class="grid-frame"/>
+      <rect id="grid-4" width="4" height="4" class="grid-frame"/>
+      <path id="curve-4" d="M 0.5,3.5 L 1.5,3.5 L 1.5,2.5 L 0.5,2.5 L 0.5,1.5 L 0.5,0.5 L 1.5,0.5 L 1.5,1.5 L 2.5,1.5 L 2.5,0.5 L 3.5,0.5 L 3.5,1.5 L 3.5,2.5 L 2.5,2.5 L 2.5,3.5 L 3.5,3.5"/>
+      <path id="curve-8" d="M 0.5,7.5 L 0.5,6.5 L 1.5,6.5 L 1.5,7.5 L 2.5,7.5 L 3.5,7.5 L 3.5,6.5 L 2.5,6.5 L 2.5,5.5 L 3.5,5.5 L 3.5,4.5 L 2.5,4.5 L 1.5,4.5 L 1.5,5.5 L 0.5,5.5 L 0.5,4.5 L 0.5,3.5 L 1.5,3.5 L 1.5,2.5 L 0.5,2.5 L 0.5,1.5 L 0.5,0.5 L 1.5,0.5 L 1.5,1.5 L 2.5,1.5 L 2.5,0.5 L 3.5,0.5 L 3.5,1.5 L 3.5,2.5 L 2.5,2.5 L 2.5,3.5 L 3.5,3.5 L 4.5,3.5 L 5.5,3.5 L 5.5,2.5 L 4.5,2.5 L 4.5,1.5 L 4.5,0.5 L 5.5,0.5 L 5.5,1.5 L 6.5,1.5 L 6.5,0.5 L 7.5,0.5 L 7.5,1.5 L 7.5,2.5 L 6.5,2.5 L 6.5,3.5 L 7.5,3.5 L 7.5,4.5 L 7.5,5.5 L 6.5,5.5 L 6.5,4.5 L 5.5,4.5 L 4.5,4.5 L 4.5,5.5 L 5.5,5.5 L 5.5,6.5 L 4.5,6.5 L 4.5,7.5 L 5.5,7.5 L 6.5,7.5 L 6.5,6.5 L 7.5,6.5 L 7.5,7.5"/>
+      <path id="curve-16" d="M 0.5,15.5 L 1.5,15.5 L 1.5,14.5 L 0.5,14.5 L 0.5,13.5 L 0.5,12.5 L 1.5,12.5 L 1.5,13.5 L 2.5,13.5 L 2.5,12.5 L 3.5,12.5 L 3.5,13.5 L 3.5,14.5 L 2.5,14.5 L 2.5,15.5 L 3.5,15.5
+        L 4.5,15.5 L 4.5,14.5 L 5.5,14.5 L 5.5,15.5 L 6.5,15.5 L 7.5,15.5 L 7.5,14.5 L 6.5,14.5 L 6.5,13.5 L 7.5,13.5 L 7.5,12.5 L 6.5,12.5 L 5.5,12.5 L 5.5,13.5 L 4.5,13.5 L 4.5,12.5
+        L 4.5,11.5 L 4.5,10.5 L 5.5,10.5 L 5.5,11.5 L 6.5,11.5 L 7.5,11.5 L 7.5,10.5 L 6.5,10.5 L 6.5,9.5 L 7.5,9.5 L 7.5,8.5 L 6.5,8.5 L 5.5,8.5 L 5.5,9.5 L 4.5,9.5 L 4.5,8.5
+        L 3.5,8.5 L 2.5,8.5 L 2.5,9.5 L 3.5,9.5 L 3.5,10.5 L 3.5,11.5 L 2.5,11.5 L 2.5,10.5 L 1.5,10.5 L 1.5,11.5 L 0.5,11.5 L 0.5,10.5 L 0.5,9.5 L 1.5,9.5 L 1.5,8.5 L 0.5,8.5
+        L 0.5,7.5 L 0.5,6.5 L 1.5,6.5 L 1.5,7.5 L 2.5,7.5 L 3.5,7.5 L 3.5,6.5 L 2.5,6.5 L 2.5,5.5 L 3.5,5.5 L 3.5,4.5 L 2.5,4.5 L 1.5,4.5 L 1.5,5.5 L 0.5,5.5 L 0.5,4.5
+        L 0.5,3.5 L 1.5,3.5 L 1.5,2.5 L 0.5,2.5 L 0.5,1.5 L 0.5,0.5 L 1.5,0.5 L 1.5,1.5 L 2.5,1.5 L 2.5,0.5 L 3.5,0.5 L 3.5,1.5 L 3.5,2.5 L 2.5,2.5 L 2.5,3.5 L 3.5,3.5
+        L 4.5,3.5 L 5.5,3.5 L 5.5,2.5 L 4.5,2.5 L 4.5,1.5 L 4.5,0.5 L 5.5,0.5 L 5.5,1.5 L 6.5,1.5 L 6.5,0.5 L 7.5,0.5 L 7.5,1.5 L 7.5,2.5 L 6.5,2.5 L 6.5,3.5 L 7.5,3.5
+        L 7.5,4.5 L 7.5,5.5 L 6.5,5.5 L 6.5,4.5 L 5.5,4.5 L 4.5,4.5 L 4.5,5.5 L 5.5,5.5 L 5.5,6.5 L 4.5,6.5 L 4.5,7.5 L 5.5,7.5 L 6.5,7.5 L 6.5,6.5 L 7.5,6.5 L 7.5,7.5
+        L 8.5,7.5 L 8.5,6.5 L 9.5,6.5 L 9.5,7.5 L 10.5,7.5 L 11.5,7.5 L 11.5,6.5 L 10.5,6.5 L 10.5,5.5 L 11.5,5.5 L 11.5,4.5 L 10.5,4.5 L 9.5,4.5 L 9.5,5.5 L 8.5,5.5 L 8.5,4.5
+        L 8.5,3.5 L 9.5,3.5 L 9.5,2.5 L 8.5,2.5 L 8.5,1.5 L 8.5,0.5 L 9.5,0.5 L 9.5,1.5 L 10.5,1.5 L 10.5,0.5 L 11.5,0.5 L 11.5,1.5 L 11.5,2.5 L 10.5,2.5 L 10.5,3.5 L 11.5,3.5
+        L 12.5,3.5 L 13.5,3.5 L 13.5,2.5 L 12.5,2.5 L 12.5,1.5 L 12.5,0.5 L 13.5,0.5 L 13.5,1.5 L 14.5,1.5 L 14.5,0.5 L 15.5,0.5 L 15.5,1.5 L 15.5,2.5 L 14.5,2.5 L 14.5,3.5 L 15.5,3.5
+        L 15.5,4.5 L 15.5,5.5 L 14.5,5.5 L 14.5,4.5 L 13.5,4.5 L 12.5,4.5 L 12.5,5.5 L 13.5,5.5 L 13.5,6.5 L 12.5,6.5 L 12.5,7.5 L 13.5,7.5 L 14.5,7.5 L 14.5,6.5 L 15.5,6.5 L 15.5,7.5
+        L 15.5,8.5 L 14.5,8.5 L 14.5,9.5 L 15.5,9.5 L 15.5,10.5 L 15.5,11.5 L 14.5,11.5 L 14.5,10.5 L 13.5,10.5 L 13.5,11.5 L 12.5,11.5 L 12.5,10.5 L 12.5,9.5 L 13.5,9.5 L 13.5,8.5 L 12.5,8.5
+        L 11.5,8.5 L 11.5,9.5 L 10.5,9.5 L 10.5,8.5 L 9.5,8.5 L 8.5,8.5 L 8.5,9.5 L 9.5,9.5 L 9.5,10.5 L 8.5,10.5 L 8.5,11.5 L 9.5,11.5 L 10.5,11.5 L 10.5,10.5 L 11.5,10.5 L 11.5,11.5
+        L 11.5,12.5 L 11.5,13.5 L 10.5,13.5 L 10.5,12.5 L 9.5,12.5 L 8.5,12.5 L 8.5,13.5 L 9.5,13.5 L 9.5,14.5 L 8.5,14.5 L 8.5,15.5 L 9.5,15.5 L 10.5,15.5 L 10.5,14.5 L 11.5,14.5 L 11.5,15.5
+        L 12.5,15.5 L 13.5,15.5 L 13.5,14.5 L 12.5,14.5 L 12.5,13.5 L 12.5,12.5 L 13.5,12.5 L 13.5,13.5 L 14.5,13.5 L 14.5,12.5 L 15.5,12.5 L 15.5,13.5 L 15.5,14.5 L 14.5,14.5 L 14.5,15.5 L 15.5,15.5"/>
+      <g id="axes-8" class="axis">
+        <text x=".5" y="8.35">0</text><text x="1.5" y="8.35">1</text>
+        <text x="2.5" y="8.35">2</text><text x="3.5" y="8.35">3</text>
+        <text x="4.5" y="8.35">4</text><text x="5.5" y="8.35">5</text>
+        <text x="6.5" y="8.35">6</text><text x="7.5" y="8.35">7</text>
+        <text x="4" y="8.75">cell x</text>
+        <text x="-.25" y="7.57">0</text><text x="-.25" y="6.57">1</text>
+        <text x="-.25" y="5.57">2</text><text x="-.25" y="4.57">3</text>
+        <text x="-.25" y="3.57">4</text><text x="-.25" y="2.57">5</text>
+        <text x="-.25" y="1.57">6</text><text x="-.25" y=".57">7</text>
+        <text x="-.25" y="-.08">y</text>
+      </g>
+      <g id="axes-4" class="axis">
+        <text x=".5" y="4.32">0</text><text x="1.5" y="4.32">1</text>
+        <text x="2.5" y="4.32">2</text><text x="3.5" y="4.32">3</text>
+        <text x="2" y="4.7">cell column</text>
+      </g>
+      <rect id="example-query" x="1" y="2" width="5" height="4" class="query-box"/>
+      <g id="example-crossings" class="crossing">
+        <circle data-side="bottom" cx="2.5" cy="6" r=".115"/>
+        <circle data-side="bottom" cx="5.5" cy="6" r=".115"/>
+        <circle data-side="top" cx="3.5" cy="2" r=".115"/>
+        <circle data-side="top" cx="4.5" cy="2" r=".115"/>
+        <circle data-side="left" cx="1" cy="5.5" r=".115"/>
+        <circle data-side="left" cx="1" cy="3.5" r=".115"/>
+        <circle data-side="left" cx="1" cy="2.5" r=".115"/>
+        <circle data-side="right" cx="6" cy="4.5" r=".115"/>
+      </g>
+      <g id="left-crossings" class="selected-crossing">
+        <circle cx="1" cy="5.5" r=".125"/>
+        <circle cx="1" cy="3.5" r=".125"/>
+        <circle cx="1" cy="2.5" r=".125"/>
+      </g>
+      <path id="left-boundary" d="M 1,2 V 6" class="selected-side"/>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="eyebrow">An illustrated explanation</div>
+    <h1>Hilbert query cost:<br>count patterns, then rotate.</h1>
+    <p class="lead">We want the number of times the Hilbert curve enters or leaves a
+      query rectangle. Instead of walking the curve, the calculation counts
+      known connector patterns using coordinate bits.</p>
+    <nav aria-label="Guide sections">
+      <a href="#cost">1. The cost</a>
+      <a href="#patterns">2. Three patterns</a>
+      <a href="#counting">3. Count with bits</a>
+      <a href="#rotation">4. Rotate the sides</a>
+      <a href="#worked-4-bit">5. Full 4+4-bit example</a>
+      <a href="hilbert-nd-crossings.html">Higher dimensions: 3D&ndash;6D</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="cost" aria-labelledby="cost-heading">
+      <div class="section-label">01 &middot; What are we calculating?</div>
+      <h2 id="cost-heading">A crossing is one change between inside and outside.</h2>
+      <div class="split">
+        <figure>
+          <svg class="diagram" viewBox="-.65 -.35 9.05 9.35" role="img" aria-labelledby="cost-title cost-description">
+            <title id="cost-title">Eight crossings of a query on an 8 by 8 Hilbert grid</title>
+            <desc id="cost-description">The query contains cell columns 1 through 5 and rows 2 through 5. Red dots mark two bottom, two top, three left, and one right crossing, for a total of eight.</desc>
+            <use href="#grid-8"/>
+            <use href="#example-query"/>
+            <use href="#curve-8" class="curve"/>
+            <use href="#example-crossings"/>
+            <use href="#axes-8"/>
+            <text x="3.5" y="4.13" class="svg-label q-label">Q</text>
+          </svg>
+          <figcaption>The curve joins cell centers; numbers label cell indices.
+            The rectangle includes whole cells. These small curves are drawn for
+            explanation only: the analytical counter does not walk them.</figcaption>
+        </figure>
+        <div>
+          <div class="legend">
+            <span><i class="stroke" aria-hidden="true"></i> Hilbert curve</span>
+            <span><i class="outline" aria-hidden="true"></i> Query</span>
+            <span><i class="dot" aria-hidden="true"></i> Crossing</span>
+          </div>
+          <p>Our example uses <strong>3 bits per coordinate</strong>, an
+            <strong>8 &times; 8 grid</strong>, and the half-open rectangle
+            <code>Q = [1,6) &times; [2,6)</code>.</p>
+          <dl class="costs" aria-label="Crossings by query side">
+            <div><dt>Bottom</dt><dd>2</dd></div>
+            <div><dt>Top</dt><dd>2</dd></div>
+            <div><dt>Left</dt><dd>3</dd></div>
+            <div><dt>Right</dt><dd>1</dd></div>
+          </dl>
+          <div class="equation">C(Q) = 2 + 2 + 3 + 1 = <strong>8</strong></div>
+          <p class="note"><strong>This is the calculated crossing cost.</strong>
+            It is not execution time, the number of cells in the query, or a
+            disk-page access count.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="patterns" aria-labelledby="patterns-heading">
+      <div class="section-label">02 &middot; Derive the patterns</div>
+      <h2 id="patterns-heading">The boundary bits choose a tile size. Orientation chooses the crossings.</h2>
+      <p>For an interior horizontal boundary <code>y=b</code>, count the trailing zero bits
+        of <code>b</code>. If there are <code>k</code>, the relevant tile side is
+        <code>S = 2<sup>k+1</sup></code>. The boundary runs through the middle of
+        these tiles. Only their child-connecting edges can cross it.
+        Grid-edge sides contribute zero crossings.</p>
+      <div class="bits" aria-label="Boundary two selects tiles of side four">
+        <span><code>b = 2 = 010<sub>2</sub></code></span>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <span>one trailing zero</span>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <span><strong>S = 4</strong></span>
+      </div>
+      <p>Eight Hilbert orientations produce just <strong>three horizontal
+        midpoint crossing patterns</strong>. Below are representative 4 &times; 4
+        curves. The dashed line is <code>y=2</code>; the dots are its crossings.</p>
+      <div class="cards">
+        <figure class="card">
+          <h3>Pattern A &middot; two crossings</h3>
+          <svg class="diagram pattern" viewBox="-.3 -.3 4.6 5.2" role="img" aria-labelledby="pattern-a-title pattern-a-description">
+            <title id="pattern-a-title">Pattern A crosses at the two outside columns</title>
+            <desc id="pattern-a-description">A canonical four by four Hilbert curve crosses its horizontal midpoint at cell columns zero and three.</desc>
+            <use href="#grid-4"/>
+            <use href="#curve-4" class="curve"/>
+            <path d="M 0,2 H 4" class="boundary"/>
+            <g id="pattern-a-crossings" class="crossing">
+              <circle cx=".5" cy="2" r=".13"/><circle cx="3.5" cy="2" r=".13"/>
+            </g>
+            <use href="#axes-4"/>
+          </svg>
+          <figcaption>Offsets <strong>0</strong> and <strong>S&minus;1</strong>.<br>
+            Orientations: <code>I</code>, <code>R180</code>, <code>MX</code>, <code>MY</code>.</figcaption>
+        </figure>
+        <figure class="card">
+          <h3>Pattern B &middot; one crossing</h3>
+          <svg class="diagram pattern" viewBox="-.3 -.3 4.6 5.2" role="img" aria-labelledby="pattern-b-title pattern-b-description">
+            <title id="pattern-b-title">Pattern B crosses just right of the center</title>
+            <desc id="pattern-b-description">The curve rotated ninety degrees clockwise crosses its horizontal midpoint at cell column two.</desc>
+            <use href="#grid-4"/>
+            <use href="#curve-4" transform="rotate(90 2 2)" class="curve"/>
+            <path d="M 0,2 H 4" class="boundary"/>
+            <g id="pattern-b-crossings" class="crossing">
+              <circle cx="2.5" cy="2" r=".13"/>
+            </g>
+            <use href="#axes-4"/>
+          </svg>
+          <figcaption>Offset <strong>S/2</strong>.<br>
+            Orientations: <code>R90</code>, <code>MD</code>.</figcaption>
+        </figure>
+        <figure class="card">
+          <h3>Pattern C &middot; one crossing</h3>
+          <svg class="diagram pattern" viewBox="-.3 -.3 4.6 5.2" role="img" aria-labelledby="pattern-c-title pattern-c-description">
+            <title id="pattern-c-title">Pattern C crosses just left of the center</title>
+            <desc id="pattern-c-description">The curve rotated ninety degrees counterclockwise crosses its horizontal midpoint at cell column one.</desc>
+            <use href="#grid-4"/>
+            <use href="#curve-4" transform="rotate(270 2 2)" class="curve"/>
+            <path d="M 0,2 H 4" class="boundary"/>
+            <g id="pattern-c-crossings" class="crossing">
+              <circle cx="1.5" cy="2" r=".13"/>
+            </g>
+            <use href="#axes-4"/>
+          </svg>
+          <figcaption>Offset <strong>S/2&minus;1</strong>.<br>
+            Orientations: <code>R270</code>, <code>MA</code>.</figcaption>
+        </figure>
+      </div>
+      <p class="muted small" style="margin-top: 18px">Offsets are cell-column indices,
+        so their drawn centers are half a cell to the right. I is the canonical
+        orientation; R denotes rotation, MX/MY axis reflection, and MD/MA diagonal
+        reflection. We retain all eight orientations when updating the state,
+        even when their immediate crossing patterns match.</p>
+    </section>
+
+    <section id="counting" aria-labelledby="counting-heading">
+      <div class="section-label">03 &middot; Count patterns, not individual tiles</div>
+      <h2 id="counting-heading">Coordinate bits update a small set of orientation counts.</h2>
+      <div class="split">
+        <figure>
+          <svg class="diagram" viewBox="-.65 -.35 9.05 9.35" role="img" aria-labelledby="tiles-title tiles-description">
+            <title id="tiles-title">Two four by four tiles explain the bottom boundary's two crossings</title>
+            <desc id="tiles-description">At boundary y equals two, the bottom left tile has orientation MD and crosses at column two. The bottom right tile has orientation MA and crosses at column five. Both crossings fall in the query's column range one through five.</desc>
+            <use href="#grid-8"/>
+            <use href="#curve-8" class="curve faint"/>
+            <rect x="0" y="4" width="4" height="4" class="tile"/>
+            <rect x="4" y="4" width="4" height="4" class="tile"/>
+            <path d="M 0,6 H 8" class="boundary"/>
+            <path d="M 1,6 H 6" class="selected-side"/>
+            <g id="bottom-crossings" class="crossing">
+              <circle cx="2.5" cy="6" r=".13"/><circle cx="5.5" cy="6" r=".13"/>
+            </g>
+            <text x="2" y="3.9" class="svg-label">MD &middot; pattern B</text>
+            <text x="6" y="3.9" class="svg-label">MA &middot; pattern C</text>
+            <text x="2.5" y="6.43" class="svg-label">column 2</text>
+            <text x="5.5" y="6.43" class="svg-label">column 5</text>
+            <use href="#axes-8"/>
+          </svg>
+          <figcaption>The green segment is the bottom query side,
+            <code>y=2, x in [1,6)</code>. The relevant tiles are the two lower
+            4 &times; 4 tiles, not every cell along the line.</figcaption>
+        </figure>
+        <div>
+          <p>Instead of enumerating tiles, keep a count for each orientation.
+            For each coordinate-bit position, a fixed transition table moves
+            and combines those counts. Many equivalent column prefixes are
+            represented by a single integer.</p>
+          <p class="small muted">For the whole horizontal line in this example,
+            the tile counts are:</p>
+          <div class="states" aria-label="One MD tile, one MA tile, zero tiles of other orientations">
+            <div class="state">I<b>0</b></div>
+            <div class="state">R90<b>0</b></div>
+            <div class="state">R180<b>0</b></div>
+            <div class="state">R270<b>0</b></div>
+            <div class="state">MX<b>0</b></div>
+            <div class="state">MY<b>0</b></div>
+            <div class="state active">MD<b>1</b></div>
+            <div class="state active">MA<b>1</b></div>
+          </div>
+          <p>For complete tiles, add <strong>2 &times; A + B + C</strong>.
+            If a range ends inside a tile, check its one or two connector
+            offsets directly.</p>
+          <p>Let <code>F(a)</code> count crossings before the boundary
+            coordinate <code>x=a</code>. Subtract two prefixes to get the query side:</p>
+          <div class="prefixes" aria-label="Prefix subtraction gives two crossings">
+            <div>F(6)<strong>2</strong></div>
+            <div>F(1)<strong>0</strong></div>
+            <div>F(6) &minus; F(1)<strong>2</strong></div>
+          </div>
+          <p class="note"><strong>The BMC-like idea:</strong> derive the pattern
+            rules, then count occurrences from bits. There is no recursive
+            query traversal and no discovered boundary bitmap.</p>
+        </div>
+      </div>
+      <details>
+        <summary>What does one bit update look like?</summary>
+        <p>For a canonical parent with orientation I, the next x/y bits choose
+          the following child orientation. The bottom tile row in our example
+          has y-bit 0. Allowing both column bits moves one parent count to one
+          MD count and one MA count.</p>
+        <table>
+          <caption>Child orientations for parent I</caption>
+          <thead><tr><th scope="col"></th><th scope="col">x-bit 0</th><th scope="col">x-bit 1</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">y-bit 1</th><td>I</td><td>I</td></tr>
+            <tr><th scope="row">y-bit 0</th><td>MD</td><td>MA</td></tr>
+          </tbody>
+        </table>
+        <p>The implementation also follows the column prefix still equal to
+          the range limit. Other prefixes are combined into the eight
+          already-smaller orientation counts. This is a fixed-state loop over
+          coordinate bits, not a recursive walk through individual subcurves.
+          Its O(p) evaluation work is separate from the crossing-cost value C(Q).</p>
+      </details>
+    </section>
+
+    <section id="rotation" aria-labelledby="rotation-heading">
+      <div class="section-label">04 &middot; Reuse the same horizontal rule</div>
+      <h2 id="rotation-heading">Rotate the curve and query together.</h2>
+      <p>Our left side is vertical: <code>x=1, y in [2,6)</code>.
+        A 90-degree clockwise rotation maps it to the horizontal side
+        <code>y'=8&minus;1=7, x' in [2,6)</code>.
+        The same three crossings are preserved.</p>
+      <div class="rotation-pair">
+        <figure class="card">
+          <h3>Before: left side &middot; 3 crossings</h3>
+          <svg class="diagram" viewBox="-.65 -.35 9.05 9.35" role="img" aria-labelledby="before-title before-description">
+            <title id="before-title">The original left query boundary has three crossings</title>
+            <desc id="before-description">The left boundary at x equals one is highlighted in green. Its crossings are in cell rows two, four, and five. Other sides are not highlighted here.</desc>
+            <use href="#grid-8"/>
+            <use href="#example-query"/>
+            <use href="#curve-8" class="curve faint"/>
+            <use href="#left-boundary"/>
+            <use href="#left-crossings"/>
+            <use href="#axes-8"/>
+            <text x="3.5" y="4.13" class="svg-label q-label">Q</text>
+          </svg>
+          <figcaption>Original orientation I.<br><code>Q = [1,6) &times; [2,6)</code></figcaption>
+        </figure>
+        <div class="rotation-arrow" aria-hidden="true">&rarr;</div>
+        <figure class="card">
+          <h3>After: top side &middot; 3 crossings</h3>
+          <svg class="diagram" viewBox="-.65 -.35 9.05 9.35" role="img" aria-labelledby="after-title after-description">
+            <title id="after-title">The rotated top query boundary preserves the same three crossings</title>
+            <desc id="after-description">The entire curve and query have been rotated ninety degrees clockwise. The selected side is now at y equals seven, with crossings in columns two, four, and five.</desc>
+            <use href="#grid-8"/>
+            <use href="#example-query" transform="rotate(90 4 4)"/>
+            <use href="#curve-8" transform="rotate(90 4 4)" class="curve faint"/>
+            <use href="#left-boundary" transform="rotate(90 4 4)"/>
+            <use href="#left-crossings" transform="rotate(90 4 4)"/>
+            <use href="#axes-8"/>
+            <text x="4" y="3.63" class="svg-label q-label">Q'</text>
+          </svg>
+          <figcaption>Rotated orientation R90.<br><code>Q' = [2,6) &times; [2,7)</code></figcaption>
+        </figure>
+      </div>
+      <p class="small muted" style="margin-top: 16px">Only the selected side's
+        three crossings are highlighted in this pair. The total query cost
+        remains eight after rotating the entire curve and query.</p>
+      <div class="equation"><strong>Important:</strong> rotating only the
+        rectangle while leaving the curve unchanged does not generally
+        preserve the crossing count.</div>
+      <p>Count bottom and top in the original orientation. Count left and
+        right using the rotated horizontal rule. Add the four values:
+        <strong>C(Q) = 8</strong>.</p>
+    </section>
+
+    <section id="worked-4-bit" aria-labelledby="worked-heading">
+      <div class="section-label">05 &middot; From a query to its crossing cost</div>
+      <h2 id="worked-heading">Four bits for x, four bits for y: a complete calculation.</h2>
+      <p><strong>4+4 bits means a 16 &times; 16 grid, not a 4 &times; 4 grid.</strong>
+        Here <code>p=4</code>, <code>N=2<sup>4</sup>=16</code>, and each cell's
+        Hilbert key has 8 bits. Choose
+        <code>Q = [3,13) &times; [4,10)</code>: columns 3 through 12,
+        rows 4 through 9.</p>
+      <div class="bits" aria-label="The four query bounds in binary">
+        <span>Left: <code>3 = 0011<sub>2</sub></code></span>
+        <span>Right: <code>13 = 1101<sub>2</sub></code></span>
+        <span>Bottom: <code>4 = 0100<sub>2</sub></code></span>
+        <span>Top: <code>10 = 1010<sub>2</sub></code></span>
+      </div>
+      <p class="note"><strong>Table-based or computed directly? Both, in different senses.</strong>
+        The implementation has two small, fixed rule tables: 8 orientations
+        &times; 4 next-bit pairs, plus the three connector formulas assigned
+        to those orientations. It calculates this query's tile sizes,
+        orientation counts, and crossings directly from its bits.
+        There is <strong>no table of query answers, boundary bitmap, or
+        first-query scan</strong>. The non-recursive calculation takes O(p)
+        word operations, not one O(1) lookup independent of p.</p>
+      <details>
+        <summary>Show the fixed rules used below</summary>
+        <p>The three <a href="#patterns">geometric connector formulas</a> are
+          A: <code>{0, S&minus;1}</code>, B: <code>{S/2}</code>, and
+          C: <code>{S/2&minus;1}</code>. These are formulas in S, not scanned
+          lists for each grid size.</p>
+        <p>Read tile-coordinate bits from most significant to least significant.
+          Each bit pair selects the next orientation from this table.
+          Its 32 transition entries are derived from the canonical child
+          orientations and square symmetries; they do not grow with p.
+          Keep all eight states during the updates, even if some share a pattern.</p>
+        <div class="table-scroll" role="region" aria-label="Fixed orientation rules, horizontally scrollable" tabindex="0">
+          <table id="worked-rules" class="worked-table">
+            <caption>Next state for (x-bit, y-bit); pattern of the final state</caption>
+            <thead><tr><th scope="col">Current state</th><th scope="col">(0,0)</th><th scope="col">(1,0)</th><th scope="col">(0,1)</th><th scope="col">(1,1)</th><th scope="col">Pattern</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">I</th><td>MD</td><td>MA</td><td>I</td><td>I</td><td>A</td></tr>
+              <tr><th scope="row">R90</th><td>MX</td><td>R90</td><td>MY</td><td>R90</td><td>B</td></tr>
+              <tr><th scope="row">R180</th><td>R180</td><td>R180</td><td>MD</td><td>MA</td><td>A</td></tr>
+              <tr><th scope="row">R270</th><td>R270</td><td>MX</td><td>R270</td><td>MY</td><td>C</td></tr>
+              <tr><th scope="row">MX</th><td>R90</td><td>R270</td><td>MX</td><td>MX</td><td>A</td></tr>
+              <tr><th scope="row">MY</th><td>MY</td><td>MY</td><td>R90</td><td>R270</td><td>A</td></tr>
+              <tr><th scope="row">MD</th><td>I</td><td>MD</td><td>R180</td><td>MD</td><td>B</td></tr>
+              <tr><th scope="row">MA</th><td>MA</td><td>I</td><td>MA</td><td>R180</td><td>C</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <h3 class="worked-step">The query and all 14 crossings</h3>
+      <figure>
+        <svg id="worked-grid" class="diagram worked-grid" viewBox="-.7 -.4 17.15 17.35" role="img" aria-labelledby="worked-grid-title worked-grid-description">
+          <title id="worked-grid-title">Fourteen crossings on the 16 by 16 Hilbert curve</title>
+          <desc id="worked-grid-description">The query covers columns three through twelve and rows four through nine. Red dots mark bottom crossings at columns four and eleven, top crossings at columns five and ten, and five crossings on each vertical side at rows four, six, seven, eight, and nine.</desc>
+          <rect width="16" height="16" class="grid-frame"/>
+          <rect id="worked-query" x="3" y="6" width="10" height="6" class="query-box"/>
+          <use href="#curve-16" class="curve"/>
+          <g id="worked-crossings" class="crossing">
+            <circle data-side="bottom" cx="4.5" cy="12" r=".125"/>
+            <circle data-side="bottom" cx="11.5" cy="12" r=".125"/>
+            <circle data-side="top" cx="5.5" cy="6" r=".125"/>
+            <circle data-side="top" cx="10.5" cy="6" r=".125"/>
+            <circle data-side="left" cx="3" cy="11.5" r=".125"/>
+            <circle data-side="left" cx="3" cy="9.5" r=".125"/>
+            <circle data-side="left" cx="3" cy="8.5" r=".125"/>
+            <circle data-side="left" cx="3" cy="7.5" r=".125"/>
+            <circle data-side="left" cx="3" cy="6.5" r=".125"/>
+            <circle data-side="right" cx="13" cy="11.5" r=".125"/>
+            <circle data-side="right" cx="13" cy="9.5" r=".125"/>
+            <circle data-side="right" cx="13" cy="8.5" r=".125"/>
+            <circle data-side="right" cx="13" cy="7.5" r=".125"/>
+            <circle data-side="right" cx="13" cy="6.5" r=".125"/>
+          </g>
+          <g class="axis">
+            <text x=".5" y="16.4">0</text><text x="1.5" y="16.4">1</text>
+            <text x="2.5" y="16.4">2</text><text x="3.5" y="16.4">3</text>
+            <text x="4.5" y="16.4">4</text><text x="5.5" y="16.4">5</text>
+            <text x="6.5" y="16.4">6</text><text x="7.5" y="16.4">7</text>
+            <text x="8.5" y="16.4">8</text><text x="9.5" y="16.4">9</text>
+            <text x="10.5" y="16.4">10</text><text x="11.5" y="16.4">11</text>
+            <text x="12.5" y="16.4">12</text><text x="13.5" y="16.4">13</text>
+            <text x="14.5" y="16.4">14</text><text x="15.5" y="16.4">15</text>
+            <text x="8" y="16.85">cell x</text>
+            <text x="-.35" y="15.6">0</text><text x="-.35" y="14.6">1</text>
+            <text x="-.35" y="13.6">2</text><text x="-.35" y="12.6">3</text>
+            <text x="-.35" y="11.6">4</text><text x="-.35" y="10.6">5</text>
+            <text x="-.35" y="9.6">6</text><text x="-.35" y="8.6">7</text>
+            <text x="-.35" y="7.6">8</text><text x="-.35" y="6.6">9</text>
+            <text x="-.35" y="5.6">10</text><text x="-.35" y="4.6">11</text>
+            <text x="-.35" y="3.6">12</text><text x="-.35" y="2.6">13</text>
+            <text x="-.35" y="1.6">14</text><text x="-.35" y=".6">15</text>
+            <text x="-.35" y="-.08">y</text>
+          </g>
+          <text x="8" y="9.3" class="svg-label q-label">Q</text>
+          <text x="8" y="5.55" class="svg-label">Top: 2</text>
+          <text x="8" y="12.75" class="svg-label">Bottom: 2</text>
+          <text x="1.5" y="9.15" class="svg-label">Left: 5</text>
+          <text x="14.5" y="9.15" class="svg-label">Right: 5</text>
+        </svg>
+        <figcaption>The 256-cell path is drawn only to illustrate the answer.
+          The analytical calculation below does not enumerate these cells.
+          Red dots are membership-changing edges; grid labels are cell indices.</figcaption>
+      </figure>
+
+      <h3 class="worked-step">Step 1. The boundary bits decide the scale, not the whole pattern.</h3>
+      <p>For each interior horizontal boundary b, use
+        <code>k = trailing zeros of b</code>,
+        <code>S = 2<sup>k+1</sup></code>, and
+        <code>tile row = floor(b/S)</code>. Its row and column bits then decide
+        the orientation. A vertical side is first rotated together with the
+        curve: <code>x=b</code> becomes <code>y'=16&minus;b</code>,
+        with root orientation R90.</p>
+      <div class="table-scroll" role="region" aria-label="Boundary bit calculations, horizontally scrollable" tabindex="0">
+        <table id="worked-scales" class="worked-table">
+          <caption>The four horizontal counting problems for this query</caption>
+          <thead><tr><th scope="col">Query side</th><th scope="col">Horizontal b</th><th scope="col">k &rarr; S</th><th scope="col">Root</th><th scope="col">Tile-row bits</th><th scope="col">Along-side range</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Bottom</th><td>4 = <code>0100<sub>2</sub></code></td><td>2 &rarr; 8</td><td>I</td><td><code>0<sub>2</sub></code></td><td>[3,13)</td></tr>
+            <tr><th scope="row">Top</th><td>10 = <code>1010<sub>2</sub></code></td><td>1 &rarr; 4</td><td>I</td><td><code>10<sub>2</sub></code></td><td>[3,13)</td></tr>
+            <tr><th scope="row">Left</th><td>16&minus;3 = 13 = <code>1101<sub>2</sub></code></td><td>0 &rarr; 2</td><td>R90</td><td><code>110<sub>2</sub></code></td><td>[4,10)</td></tr>
+            <tr><th scope="row">Right</th><td>16&minus;13 = 3 = <code>0011<sub>2</sub></code></td><td>0 &rarr; 2</td><td>R90</td><td><code>001<sub>2</sub></code></td><td>[4,10)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Tables can be scrolled horizontally on narrow screens.
+        Tile coordinates have <code>p&minus;log<sub>2</sub>(S)</code> bits:
+        one, two, or three bits in these rows.</p>
+
+      <h3 class="worked-step">Step 2. Derive the top-side patterns from its two tile-coordinate bits.</h3>
+      <p>The top boundary is <code>b=10=1010<sub>2</sub></code>.
+        One trailing zero gives <code>S=4</code>, and its tile row is
+        <code>floor(10/4)=2=10<sub>2</sub></code>. Let j be a tile's column.
+        For example, <code>j=1=01<sub>2</sub></code> gives bit pairs
+        <code>(x,y)=(0,1)</code> then <code>(1,0)</code>.
+        The rule table gives <code>I &rarr; I &rarr; MA</code>.
+        MA uses pattern C: offset <code>S/2&minus;1=1</code>.
+        Its crossing is therefore at column <code>j*S+1 = 1*4+1 = 5</code>.</p>
+      <div class="table-scroll" role="region" aria-label="Top-side pattern derivation, horizontally scrollable" tabindex="0">
+        <table id="worked-top-patterns" class="worked-table">
+          <caption>Explicit tile listing for explanation, not the query algorithm</caption>
+          <thead><tr><th scope="col">Tile j (bits)</th><th scope="col">Orientation path</th><th scope="col">Pattern</th><th scope="col">Crossing column</th><th scope="col">In [3,13)?</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0 (00)</th><td>I &rarr; I &rarr; MD</td><td>B</td><td>0*4+2 = 2</td><td>No: below 3</td></tr>
+            <tr><th scope="row">1 (01)</th><td>I &rarr; I &rarr; MA</td><td>C</td><td>1*4+1 = 5</td><td>Yes</td></tr>
+            <tr><th scope="row">2 (10)</th><td>I &rarr; I &rarr; MD</td><td>B</td><td>2*4+2 = 10</td><td>Yes</td></tr>
+            <tr><th scope="row">3 (11)</th><td>I &rarr; I &rarr; MA</td><td>C</td><td>3*4+1 = 13</td><td>No: upper bound excluded</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure>
+        <svg class="diagram pattern-strip" viewBox="-.6 -.85 17.2 3.5" role="img" aria-labelledby="strip-title strip-description">
+          <title id="strip-title">Top-side patterns have four possible crossings, but only two are in the query</title>
+          <desc id="strip-description">Four size-four tiles have patterns B, C, B, C. Their crossing columns are two, five, ten, and thirteen. The query interval three to thirteen includes only five and ten, shown as filled red dots.</desc>
+          <rect x="0" y="0" width="4" height="1.6" class="tile"/>
+          <rect x="4" y="0" width="4" height="1.6" class="tile"/>
+          <rect x="8" y="0" width="4" height="1.6" class="tile"/>
+          <rect x="12" y="0" width="4" height="1.6" class="tile"/>
+          <path d="M 0,.8 H 16" class="boundary"/>
+          <path d="M 3,.8 H 13" class="selected-side"/>
+          <g id="worked-top-strip">
+            <circle cx="2.5" cy=".8" r=".13" class="excluded-crossing"/>
+            <circle cx="5.5" cy=".8" r=".13" class="crossing"/>
+            <circle cx="10.5" cy=".8" r=".13" class="crossing"/>
+            <circle cx="13.5" cy=".8" r=".13" class="excluded-crossing"/>
+          </g>
+          <g class="svg-label">
+            <text x="2" y="-.3">j=0: MD / B</text><text x="6" y="-.3">j=1: MA / C</text>
+            <text x="10" y="-.3">j=2: MD / B</text><text x="14" y="-.3">j=3: MA / C</text>
+            <text x="2.5" y="2.2">column 2</text><text x="5.5" y="2.2">column 5</text>
+            <text x="10.5" y="2.2">column 10</text><text x="13.5" y="2.2">column 13</text>
+          </g>
+        </svg>
+        <figcaption>A one-dimensional strip of the templates along y=10.
+          Green is the query range [3,13). Filled dots count; hollow dots are
+          outside that range. Dots align with cell-column centers, half a cell
+          to the right of the column indices.</figcaption>
+      </figure>
+
+      <h3 class="worked-step">Step 3. Actually count with prefixes, without listing the tiles.</h3>
+      <p>For this top boundary, let <code>F(a)</code> count crossings in
+        <code>[0,a)</code>. For <code>a=13</code>, divide by S:
+        <code>13 = 3*4 + 1</code>. We need all tile columns
+        <code>j&lt;3</code> plus one column of tile 3.
+        The limit has bits <code>11<sub>2</sub></code>; the row has bits
+        <code>10<sub>2</sub></code>.</p>
+      <p>Maintain eight <strong>smaller-prefix orientation counts</strong>
+        and one <strong>tight orientation</strong> for the column prefix still
+        equal to the limit. Only nonzero counts are shown below.</p>
+      <div class="table-scroll" role="region" aria-label="Two bit updates for the top prefix, horizontally scrollable" tabindex="0">
+        <table id="worked-prefix-trace" class="worked-table">
+          <caption>Computing F(13) with two fixed-state updates</caption>
+          <thead><tr><th scope="col">Step</th><th scope="col">Row bit</th><th scope="col">Limit bit</th><th scope="col">Smaller-prefix counts</th><th scope="col">Tight state</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Start</th><td>&mdash;</td><td>&mdash;</td><td>All zero</td><td>I</td></tr>
+            <tr><th scope="row">High bit</th><td>1</td><td>1</td><td>I: 1</td><td>I</td></tr>
+            <tr><th scope="row">Low bit</th><td>0</td><td>1</td><td>MD: 2, MA: 1</td><td>MA</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>At the high bit, choosing x=0 makes one prefix smaller; x=1 stays
+        tight. Both have orientation I. At the low bit, the smaller I produces
+        one MD and one MA. The tight I contributes one more MD when choosing
+        0 below the limit's 1. The tight choice 1 becomes MA.</p>
+      <p>Thus the whole tiles contain <strong>2 MD + 1 MA</strong>, giving
+        <code>2*1 + 1*1 = 3</code> crossings. The partial tile is MA, with
+        offset 1; it does not fit its partial width 1 because
+        <code>1 &lt; 1</code> is false. Therefore <strong>F(13)=3</strong>.</p>
+      <p>For <code>a=3</code>, <code>3=0*4+3</code>: no whole tiles, and
+        the tight path for column <code>00<sub>2</sub></code> is
+        <code>I &rarr; I &rarr; MD</code>. Its offset 2 is below the
+        partial width 3. Therefore <strong>F(3)=1</strong>.</p>
+      <div class="equation">Top side = F(13) &minus; F(3) = 3 &minus; 1 = <strong>2</strong></div>
+      <p class="note">This is the actual counting mechanism. The bit loop
+        combines multiplicities in eight counters; it does not visit each
+        tile or recursively evaluate subcurves. Listing columns 2, 5, 10,
+        and 13 above was only a small-example explanation.</p>
+
+      <h3 class="worked-step">Step 4. Apply the same calculation to the other sides.</h3>
+      <p>The bottom uses two size-8 tiles: MD (B) crosses at
+        <code>0+4=4</code>, and MA (C) at <code>8+3=11</code>.
+        Both are in [3,13).</p>
+      <p>After rotating the left side, <code>b'=13</code> and the row bits
+        are <code>110</code>. The range [4,10) covers size-2 tile columns
+        <code>010</code>, <code>011</code>, and <code>100</code>.
+        Their orientations are R270, MX, and MY: patterns <strong>C, A, A</strong>.
+        They contribute at rows <strong>4; 6,7; 8,9</strong> of the original query.</p>
+      <p>For example, left-side tile <code>j=3=011<sub>2</sub></code> uses
+        bit pairs <code>(0,1), (1,1), (1,0)</code>, giving
+        <code>R90 &rarr; MY &rarr; R270 &rarr; MX</code>.
+        Pattern A at S=2 has offsets 0 and 1, so this tile contributes
+        at <code>3*2+0=6</code> and <code>3*2+1=7</code>.</p>
+      <p>The right side uses <code>b'=3</code>, row bits <code>001</code>,
+        and the same three tile columns. Its orientations are R270, MY, MX:
+        again C, A, A for this query. In both vertical calculations, the
+        prefix before 10 has <code>3A+B+C = 8</code> crossings; the prefix
+        before 4 has <code>A+B = 3</code>. Subtract to obtain 5.</p>
+      <div class="table-scroll" role="region" aria-label="Final crossing counts by side, horizontally scrollable" tabindex="0">
+        <table id="worked-side-results" class="worked-table">
+          <caption>Each row's F uses its own boundary and root orientation</caption>
+          <thead><tr><th scope="col">Side</th><th scope="col">Included patterns</th><th scope="col">Crossing cell indices</th><th scope="col">Prefix subtraction</th><th scope="col">Count</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Bottom</th><td>B+C</td><td>x: 4, 11</td><td>F(13)&minus;F(3) = 2&minus;0</td><td>2</td></tr>
+            <tr><th scope="row">Top</th><td>C+B</td><td>x: 5, 10</td><td>F(13)&minus;F(3) = 3&minus;1</td><td>2</td></tr>
+            <tr><th scope="row">Left</th><td>C+2A</td><td>y: 4, 6, 7, 8, 9</td><td>F(10)&minus;F(4) = 8&minus;3</td><td>5</td></tr>
+            <tr><th scope="row">Right</th><td>C+2A</td><td>y: 4, 6, 7, 8, 9</td><td>F(10)&minus;F(4) = 8&minus;3</td><td>5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="equation">C(Q) = 2 + 2 + 5 + 5 = <strong>14 crossings</strong></div>
+      <p>The direct call is
+        <code>HilbertAnalyticalPattern2D(4).count(((3, 4), (13, 10)))</code>,
+        which returns <strong>14</strong>. Only the fixed rules are reused;
+        this query's crossing cost is calculated, not retrieved from a cache.</p>
+    </section>
+
+    <section aria-labelledby="implementation-heading">
+      <div class="section-label">The implemented calculation</div>
+      <h2 id="implementation-heading">A small example of the general method.</h2>
+      <p><code>HilbertAnalyticalPattern2D.count(query)</code> implements these
+        steps in <a href="../tools/hilbert_cost_2d_reference.py">the standalone
+        Python reference</a>. The illustrated paths and crossing locations
+        use that reference's standard Hilbert orientation.</p>
+      <p>The larger verification uses 1,000 distinct queries at each of
+        4, 8, 16, 17, 18, 19, 20, and 32 bits per coordinate.
+        All 8,000 analytical crossing counts matched the structural exact
+        reference. See the <a href="../README.md#hilbert-boundary-crossing-reference">README</a>
+        for cost summaries and the explicit coverage of the other baselines.</p>
+      <p>The <a href="hilbert-nd-crossings.html">high-dimensional companion guide</a>
+        explains the implemented 2D&ndash;6D Skilling counter, with a 3D
+        diagram, worked examples, rotations, and the O(p&middot;F(d))
+        state-merging bound. It does not replace this optimized 2D method.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Self-contained:</strong> all figures are inline SVG. No network,
+      JavaScript, libraries, or build step is required.</p>
+    <p class="print-tip">To keep a PDF copy, use your browser's Print / Save as PDF command.</p>
+  </footer>
+</body>
+</html>

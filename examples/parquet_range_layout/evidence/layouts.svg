@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="330" viewBox="0 0 1120 330" role="img">
+<title>Same sixteen records, different row-group membership</title>
+<rect width="1120" height="330" fill="white"/>
+<text x="15" y="25" font-size="17" font-family="Arial,sans-serif" fill="#17202a">Physical layout: each cell shows id / row group; outlined cells satisfy Q_strip.</text>
+<text x="20" y="60" font-size="18" font-family="Arial,sans-serif" fill="#17202a">x_major</text>
+<rect x="20" y="226" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="24" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">0/g0</text>
+<rect x="20" y="179" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="24" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">1/g0</text>
+<rect x="20" y="132" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="24" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">2/g0</text>
+<rect x="20" y="85" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="24" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">3/g0</text>
+<rect x="67" y="226" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="71" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">4/g1</text>
+<rect x="67" y="179" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="3"/>
+<text x="71" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">5/g1</text>
+<rect x="67" y="132" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="3"/>
+<text x="71" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">6/g1</text>
+<rect x="67" y="85" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="71" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">7/g1</text>
+<rect x="114" y="226" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="118" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">8/g2</text>
+<rect x="114" y="179" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="118" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">9/g2</text>
+<rect x="114" y="132" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="118" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">10/g2</text>
+<rect x="114" y="85" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="118" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">11/g2</text>
+<rect x="161" y="226" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="165" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">12/g3</text>
+<rect x="161" y="179" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="165" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">13/g3</text>
+<rect x="161" y="132" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="165" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">14/g3</text>
+<rect x="161" y="85" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="165" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">15/g3</text>
+<text x="20" y="295" font-size="13" font-family="Arial,sans-serif" fill="#17202a">x: 0..3 right; y: 0..3 up</text>
+<text x="240" y="60" font-size="18" font-family="Arial,sans-serif" fill="#17202a">y_major</text>
+<rect x="240" y="226" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="244" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">0/g0</text>
+<rect x="240" y="179" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="244" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">1/g1</text>
+<rect x="240" y="132" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="244" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">2/g2</text>
+<rect x="240" y="85" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="244" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">3/g3</text>
+<rect x="287" y="226" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="291" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">4/g0</text>
+<rect x="287" y="179" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="3"/>
+<text x="291" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">5/g1</text>
+<rect x="287" y="132" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="3"/>
+<text x="291" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">6/g2</text>
+<rect x="287" y="85" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="291" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">7/g3</text>
+<rect x="334" y="226" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="338" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">8/g0</text>
+<rect x="334" y="179" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="338" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">9/g1</text>
+<rect x="334" y="132" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="338" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">10/g2</text>
+<rect x="334" y="85" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="338" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">11/g3</text>
+<rect x="381" y="226" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="385" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">12/g0</text>
+<rect x="381" y="179" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="385" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">13/g1</text>
+<rect x="381" y="132" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="385" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">14/g2</text>
+<rect x="381" y="85" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="385" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">15/g3</text>
+<text x="240" y="295" font-size="13" font-family="Arial,sans-serif" fill="#17202a">x: 0..3 right; y: 0..3 up</text>
+<text x="460" y="60" font-size="18" font-family="Arial,sans-serif" fill="#17202a">z_order</text>
+<rect x="460" y="226" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="464" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">0/g0</text>
+<rect x="460" y="179" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="464" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">1/g0</text>
+<rect x="460" y="132" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="464" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">2/g2</text>
+<rect x="460" y="85" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="464" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">3/g2</text>
+<rect x="507" y="226" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="511" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">4/g0</text>
+<rect x="507" y="179" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="3"/>
+<text x="511" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">5/g0</text>
+<rect x="507" y="132" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="3"/>
+<text x="511" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">6/g2</text>
+<rect x="507" y="85" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="511" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">7/g2</text>
+<rect x="554" y="226" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="558" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">8/g1</text>
+<rect x="554" y="179" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="558" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">9/g1</text>
+<rect x="554" y="132" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="558" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">10/g3</text>
+<rect x="554" y="85" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="558" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">11/g3</text>
+<rect x="601" y="226" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="605" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">12/g1</text>
+<rect x="601" y="179" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="605" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">13/g1</text>
+<rect x="601" y="132" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="605" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">14/g3</text>
+<rect x="601" y="85" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="605" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">15/g3</text>
+<text x="460" y="295" font-size="13" font-family="Arial,sans-serif" fill="#17202a">x: 0..3 right; y: 0..3 up</text>
+<text x="680" y="60" font-size="18" font-family="Arial,sans-serif" fill="#17202a">hilbert</text>
+<rect x="680" y="226" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="684" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">0/g0</text>
+<rect x="680" y="179" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="684" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">1/g0</text>
+<rect x="680" y="132" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="684" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">2/g1</text>
+<rect x="680" y="85" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="684" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">3/g1</text>
+<rect x="727" y="226" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="731" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">4/g0</text>
+<rect x="727" y="179" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="3"/>
+<text x="731" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">5/g0</text>
+<rect x="727" y="132" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="3"/>
+<text x="731" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">6/g1</text>
+<rect x="727" y="85" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="731" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">7/g1</text>
+<rect x="774" y="226" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="778" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">8/g3</text>
+<rect x="774" y="179" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="778" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">9/g3</text>
+<rect x="774" y="132" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="778" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">10/g2</text>
+<rect x="774" y="85" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="778" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">11/g2</text>
+<rect x="821" y="226" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="825" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">12/g3</text>
+<rect x="821" y="179" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="825" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">13/g3</text>
+<rect x="821" y="132" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="825" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">14/g2</text>
+<rect x="821" y="85" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="825" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">15/g2</text>
+<text x="680" y="295" font-size="13" font-family="Arial,sans-serif" fill="#17202a">x: 0..3 right; y: 0..3 up</text>
+<text x="900" y="60" font-size="18" font-family="Arial,sans-serif" fill="#17202a">mixed</text>
+<rect x="900" y="226" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="904" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">0/g0</text>
+<rect x="900" y="179" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="904" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">1/g2</text>
+<rect x="900" y="132" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="904" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">2/g2</text>
+<rect x="900" y="85" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="904" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">3/g1</text>
+<rect x="947" y="226" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="951" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">4/g2</text>
+<rect x="947" y="179" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="3"/>
+<text x="951" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">5/g0</text>
+<rect x="947" y="132" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="3"/>
+<text x="951" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">6/g1</text>
+<rect x="947" y="85" width="44" height="44" fill="#dcfce7" stroke="#17202a" stroke-width="1"/>
+<text x="951" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">7/g2</text>
+<rect x="994" y="226" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="998" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">8/g3</text>
+<rect x="994" y="179" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="998" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">9/g1</text>
+<rect x="994" y="132" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="998" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">10/g0</text>
+<rect x="994" y="85" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="998" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">11/g3</text>
+<rect x="1041" y="226" width="44" height="44" fill="#ffedd5" stroke="#17202a" stroke-width="1"/>
+<text x="1045" y="252" font-size="12" font-family="Arial,sans-serif" fill="#17202a">12/g1</text>
+<rect x="1041" y="179" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="1045" y="205" font-size="12" font-family="Arial,sans-serif" fill="#17202a">13/g3</text>
+<rect x="1041" y="132" width="44" height="44" fill="#f3e8ff" stroke="#17202a" stroke-width="1"/>
+<text x="1045" y="158" font-size="12" font-family="Arial,sans-serif" fill="#17202a">14/g3</text>
+<rect x="1041" y="85" width="44" height="44" fill="#dbeafe" stroke="#17202a" stroke-width="1"/>
+<text x="1045" y="111" font-size="12" font-family="Arial,sans-serif" fill="#17202a">15/g0</text>
+<text x="900" y="295" font-size="13" font-family="Arial,sans-serif" fill="#17202a">x: 0..3 right; y: 0..3 up</text>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="440" viewBox="0 0 1100 440" role="img">
+<title>Actual Parquet column-chunk offsets</title>
+<rect width="1100" height="440" fill="white"/>
+<text x="15" y="25" font-size="17" font-family="Arial,sans-serif" fill="#17202a">x_major.parquet: actual byte intervals [start,end); box widths are schematic.</text>
+<text x="15" y="55" font-size="15" font-family="Arial,sans-serif" fill="#17202a">PAR1 [0,4) -&gt; RG0 -&gt; RG1 -&gt; RG2 -&gt; RG3 -&gt; footer -&gt; length (4 B) -&gt; PAR1 (4 B)</text>
+<text x="15" y="105" font-size="17" font-family="Arial,sans-serif" fill="#17202a">RG0</text>
+<rect x="85" y="80" width="192" height="60" fill="#dbeafe" stroke="#17202a"/>
+<text x="92" y="103" font-size="15" font-family="Arial,sans-serif" fill="#17202a">id: 93 B</text>
+<text x="92" y="126" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[4,97)</text>
+<rect x="285" y="80" width="192" height="60" fill="#dbeafe" stroke="#17202a"/>
+<text x="292" y="103" font-size="15" font-family="Arial,sans-serif" fill="#17202a">x: 93 B</text>
+<text x="292" y="126" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[97,190)</text>
+<rect x="485" y="80" width="192" height="60" fill="#dbeafe" stroke="#17202a"/>
+<text x="492" y="103" font-size="15" font-family="Arial,sans-serif" fill="#17202a">y: 93 B</text>
+<text x="492" y="126" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[190,283)</text>
+<rect x="685" y="80" width="192" height="60" fill="#dbeafe" stroke="#17202a"/>
+<text x="692" y="103" font-size="15" font-family="Arial,sans-serif" fill="#17202a">value: 93 B</text>
+<text x="692" y="126" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[283,376)</text>
+<rect x="885" y="80" width="192" height="60" fill="#dbeafe" stroke="#17202a"/>
+<text x="892" y="103" font-size="15" font-family="Arial,sans-serif" fill="#17202a">payload: 16423 B</text>
+<text x="892" y="126" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[376,16799)</text>
+<text x="15" y="180" font-size="17" font-family="Arial,sans-serif" fill="#17202a">RG1</text>
+<rect x="85" y="155" width="192" height="60" fill="#ffedd5" stroke="#17202a"/>
+<text x="92" y="178" font-size="15" font-family="Arial,sans-serif" fill="#17202a">id: 93 B</text>
+<text x="92" y="201" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[16799,16892)</text>
+<rect x="285" y="155" width="192" height="60" fill="#ffedd5" stroke="#17202a"/>
+<text x="292" y="178" font-size="15" font-family="Arial,sans-serif" fill="#17202a">x: 93 B</text>
+<text x="292" y="201" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[16892,16985)</text>
+<rect x="485" y="155" width="192" height="60" fill="#ffedd5" stroke="#17202a"/>
+<text x="492" y="178" font-size="15" font-family="Arial,sans-serif" fill="#17202a">y: 93 B</text>
+<text x="492" y="201" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[16985,17078)</text>
+<rect x="685" y="155" width="192" height="60" fill="#ffedd5" stroke="#17202a"/>
+<text x="692" y="178" font-size="15" font-family="Arial,sans-serif" fill="#17202a">value: 93 B</text>
+<text x="692" y="201" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[17078,17171)</text>
+<rect x="885" y="155" width="192" height="60" fill="#ffedd5" stroke="#17202a"/>
+<text x="892" y="178" font-size="15" font-family="Arial,sans-serif" fill="#17202a">payload: 16423 B</text>
+<text x="892" y="201" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[17171,33594)</text>
+<text x="15" y="255" font-size="17" font-family="Arial,sans-serif" fill="#17202a">RG2</text>
+<rect x="85" y="230" width="192" height="60" fill="#dcfce7" stroke="#17202a"/>
+<text x="92" y="253" font-size="15" font-family="Arial,sans-serif" fill="#17202a">id: 93 B</text>
+<text x="92" y="276" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[33594,33687)</text>
+<rect x="285" y="230" width="192" height="60" fill="#dcfce7" stroke="#17202a"/>
+<text x="292" y="253" font-size="15" font-family="Arial,sans-serif" fill="#17202a">x: 93 B</text>
+<text x="292" y="276" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[33687,33780)</text>
+<rect x="485" y="230" width="192" height="60" fill="#dcfce7" stroke="#17202a"/>
+<text x="492" y="253" font-size="15" font-family="Arial,sans-serif" fill="#17202a">y: 93 B</text>
+<text x="492" y="276" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[33780,33873)</text>
+<rect x="685" y="230" width="192" height="60" fill="#dcfce7" stroke="#17202a"/>
+<text x="692" y="253" font-size="15" font-family="Arial,sans-serif" fill="#17202a">value: 93 B</text>
+<text x="692" y="276" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[33873,33966)</text>
+<rect x="885" y="230" width="192" height="60" fill="#dcfce7" stroke="#17202a"/>
+<text x="892" y="253" font-size="15" font-family="Arial,sans-serif" fill="#17202a">payload: 16423 B</text>
+<text x="892" y="276" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[33966,50389)</text>
+<text x="15" y="330" font-size="17" font-family="Arial,sans-serif" fill="#17202a">RG3</text>
+<rect x="85" y="305" width="192" height="60" fill="#f3e8ff" stroke="#17202a"/>
+<text x="92" y="328" font-size="15" font-family="Arial,sans-serif" fill="#17202a">id: 93 B</text>
+<text x="92" y="351" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[50389,50482)</text>
+<rect x="285" y="305" width="192" height="60" fill="#f3e8ff" stroke="#17202a"/>
+<text x="292" y="328" font-size="15" font-family="Arial,sans-serif" fill="#17202a">x: 93 B</text>
+<text x="292" y="351" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[50482,50575)</text>
+<rect x="485" y="305" width="192" height="60" fill="#f3e8ff" stroke="#17202a"/>
+<text x="492" y="328" font-size="15" font-family="Arial,sans-serif" fill="#17202a">y: 93 B</text>
+<text x="492" y="351" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[50575,50668)</text>
+<rect x="685" y="305" width="192" height="60" fill="#f3e8ff" stroke="#17202a"/>
+<text x="692" y="328" font-size="15" font-family="Arial,sans-serif" fill="#17202a">value: 93 B</text>
+<text x="692" y="351" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[50668,50761)</text>
+<rect x="885" y="305" width="192" height="60" fill="#f3e8ff" stroke="#17202a"/>
+<text x="892" y="328" font-size="15" font-family="Arial,sans-serif" fill="#17202a">payload: 16423 B</text>
+<text x="892" y="351" font-size="13" font-family="Arial,sans-serif" fill="#17202a">[50761,67184)</text>
+<text x="15" y="410" font-size="15" font-family="Arial,sans-serif" fill="#17202a">Footer + trailer: [67184,68932) = 1748 B; total file = 68932 B</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="332" viewBox="0 0 1100 332" role="img">
+<title>Measured read offsets for Q_strip, narrow projection</title>
+<rect width="1100" height="332" fill="white"/>
+<text x="15" y="25" font-size="17" font-family="Arial,sans-serif" fill="#17202a">Actual file-interface reads: Q_strip, x_major, SELECT id,value (query phase only)</text>
+<text x="310" y="60" font-size="14" font-family="Arial,sans-serif" fill="#17202a">File offset (bytes, linear scale)</text>
+<text x="15" y="110" font-size="14" font-family="Arial,sans-serif" fill="#17202a">#1: [52548,68932)</text>
+<line x1="310" y1="105" x2="1040" y2="105" stroke="#ccc"/>
+<rect x="866.491" y="95" width="173.509" height="22" fill="#1d4ed8"/>
+<text x="15" y="158" font-size="14" font-family="Arial,sans-serif" fill="#17202a">#2: [16892,17078)</text>
+<line x1="310" y1="153" x2="1040" y2="153" stroke="#ccc"/>
+<rect x="488.889" y="143" width="1.970" height="22" fill="#1d4ed8"/>
+<text x="15" y="206" font-size="14" font-family="Arial,sans-serif" fill="#17202a">#3: [16799,16892)</text>
+<line x1="310" y1="201" x2="1040" y2="201" stroke="#ccc"/>
+<rect x="487.904" y="191" width="0.985" height="22" fill="#1d4ed8"/>
+<text x="15" y="254" font-size="14" font-family="Arial,sans-serif" fill="#17202a">#4: [17078,17171)</text>
+<line x1="310" y1="249" x2="1040" y2="249" stroke="#ccc"/>
+<rect x="490.859" y="239" width="0.985" height="22" fill="#1d4ed8"/>
+<text x="310" y="317" font-size="13" font-family="Arial,sans-serif" fill="#17202a">0</text>
+<text x="1000" y="317" font-size="13" font-family="Arial,sans-serif" fill="#17202a">68932</text>
+</svg>

@@ -4,11 +4,41 @@ import datetime
 
 def convert_value(value, target_type):
     """Convert value to the specified target type."""
-    if target_type == datetime.date:
-        return datetime.datetime.strptime(value, "%Y-%m-%d").date()
-    elif target_type == datetime:
-        return datetime.datetime.strptime(value, "%Y-%m-%d %H:%M:%S.%f")
-    return target_type(value) 
+    try:
+        if target_type == datetime.date:
+            return datetime.datetime.strptime(value, "%Y-%m-%d").date()
+        elif target_type == datetime.datetime:
+            fmt = "%Y-%m-%d %H:%M:%S.%f" if "." in value else "%Y-%m-%d %H:%M:%S"
+            return datetime.datetime.strptime(value, fmt)        
+        val = target_type(value) 
+        return val
+    except ValueError as e:
+        raise ValueError(f"Failed to convert {value} to {target_type}: {e} fmt: {fmt}")
+    except TypeError as e:
+        raise TypeError(f"Failed to convert {value} to {target_type}: {e} fmt: {fmt}")
+    
+
+# def convert_value(value, target_type):
+#     """Convert value to the specified target type, ensuring correct parsing."""
+#     if value is None or value == "":  # 处理 None 或 空字符串
+#         return None
+
+#     if isinstance(value, str):
+#         value = value.strip("'\"")  # 去掉可能的引号
+
+#     try:
+#         if target_type == datetime.date:
+#             return datetime.datetime.strptime(value, "%Y-%m-%d").date()
+#         elif target_type == datetime.datetime:
+#             return datetime.datetime.strptime(value, "%Y-%m-%d %H:%M:%S.%f")
+#         elif target_type == int:
+#             return int(value)  # 确保转换为整数
+#         elif target_type == float:
+#             return float(value)  # 确保转换为浮点数
+#     except ValueError as e:
+#         raise ValueError(f"Failed to convert {value} to {target_type}: {e}")
+
+#     return target_type(value)
 
 def map_column_value_to_unsigned(value, n_bits=64):
     """Convert various data types to an unsigned n-bit integer while preserving order."""

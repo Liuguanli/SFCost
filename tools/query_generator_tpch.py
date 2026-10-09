@@ -44,9 +44,9 @@ def generate_range_queries(args):
     ship_range = int(query_range[0] * (max_ship - min_ship).days)
     receipt_range = int(query_range[0] * (max_receipt - min_receipt).days)
 
-    commit_dates = pd.date_range(start=min_commit, end=max_commit - pd.Timedelta(days=commit_range), periods=args.n_queries)
-    ship_dates = pd.date_range(start=min_ship, end=max_ship - pd.Timedelta(days=ship_range), periods=args.n_queries)
-    receipt_dates = pd.date_range(start=min_receipt, end=max_receipt - pd.Timedelta(days=receipt_range), periods=args.n_queries)
+    commit_dates = pd.date_range(start=min_commit, end=max_commit - pd.Timedelta(days=commit_range), periods=args.n_queries).round('S').to_pydatetime()
+    ship_dates = pd.date_range(start=min_ship, end=max_ship - pd.Timedelta(days=ship_range), periods=args.n_queries).round('S').to_pydatetime()
+    receipt_dates = pd.date_range(start=min_receipt, end=max_receipt - pd.Timedelta(days=receipt_range), periods=args.n_queries).round('S').to_pydatetime()
 
     queries = []
     for i in range(args.n_queries):
@@ -55,7 +55,7 @@ def generate_range_queries(args):
         start_receipt, end_receipt = max(start_ship, receipt_dates[i]), max(start_ship + pd.Timedelta(days=1), receipt_dates[i] + pd.Timedelta(days=receipt_range))
 
         query = f"""
-        SELECT * FROM your_table
+        SELECT * FROM tpch_lineitem
         WHERE l_commitdate BETWEEN '{start_commit}' AND '{end_commit}'
         AND l_shipdate BETWEEN '{start_ship}' AND '{end_ship}'
         AND l_receiptdate BETWEEN '{start_receipt}' AND '{end_receipt}';

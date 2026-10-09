@@ -1,22 +1,79 @@
-.DS_Store
+# Local manuscript and research-writing tools (not part of the source release).
+/paper/
+/.github/skills/
+/.github/instructions/paper.instructions.md
+/TODO.md
+/prompts.md
 
-TODO.md
-
+# Secrets, virtual environments, and machine-specific settings.
 .env
+.env.*
+!.env.example
+.venv/
+venv/
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
 
-prompts.md
-
-derby.log
-
-tools/__pycache__/
-
+# Python, native, and Scala build products.
 __pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+*.so
+*.dylib
+*.dll
+*.pyd
+*.o
+*.obj
+*.a
+*.class
+target/
 
-metastore_db/
-
-notebooks/.ipynb_checkpoints/
-
+# Test, notebook, and plotting caches.
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
 .ipynb_checkpoints/
+.matplotlib/
 
-.vscode
+# Generated datasets, workloads, indexes, logs, and experiment outputs.
+/data/
+/index/
+/json/
+/log/
+/logs/
+/result/
+/results/
+/artifacts/
+/metastore_db/
+/spark-warehouse/
+/parquet_layout_pilot/results/
+*.log
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
 
+# Generated galleries and figures. Keep only the curated README illustrations.
+/images/
+/images_with_fluctuation.md
+/images_with_worst_case.md
+*.png
+*.pdf
+!/docs/assets/crossings-2d.png
+!/docs/assets/crossings-3d.png

@@ -26,11 +26,9 @@ NC='\033[0m' # No Color
 
 export LD_LIBRARY_PATH=$TORCH_LIB_PATH:$LD_LIBRARY_PATH
 
-# python run_exp1_theory.py config/exps/build_spatialindex_example.json
+python run_exp1_theory.py config/exps/build_spatialindex_example.json
 
-# python run_exp2_application.py config/exps/build_spatialindex_example.json
-
-python run_exp2_application.py config/exps/hudi_amazon_example.json
+# python run_exp2_application.py config/exps/hudi_amazon_example.json
 # python run_exp2_application.py config/exps/hudi_nyc_example.json
 # python run_exp2_application.py config/exps/hudi_osm_example.json
 # python run_exp2_application.py config/exps/hudi_tpch_example.json

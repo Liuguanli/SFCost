@@ -1,34 +1,446 @@
-### Datasets
+# SFC_Bound
 
-| **Datasets**                | **Details** | **Size** | **Source** |
-|-----------------------------|------------|---------|------------|
-| Synthetic datasets (numeric data) |  |  |  |
-| OSM                         |  |  |  |
-| NYC                         |  |  |  |
-| TPCH                        |  |  |  |
-| Amazon Review               |  |  |  |
+**Exact space-filling-curve crossings, with a C core and a Python interface.**
 
-### Query Workloads
+[![Tests](https://github.com/Liuguanli/SFC_Bound/actions/workflows/tests.yml/badge.svg)](https://github.com/Liuguanli/SFC_Bound/actions/workflows/tests.yml)
+![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB)
+![C11 core](https://img.shields.io/badge/Core-C11-00599C)
+![2 to 6 dimensions](https://img.shields.io/badge/Dimensions-2--6-0F766E)
 
-| **Query Workloads**         | **Details** | **Query Type** | **Performance Metric** |
-|-----------------------------|------------|---------------|------------------------|
-| OSM and Synthetic           |  |  |  |
-| NYC                         |  |  |  |
-| TPCH                        |  |  |  |
-| Amazon Review               |  |  |  |
+Configure an SFC once, submit multidimensional query boxes, and obtain exact
+counts of where the curve enters or exits their finite boundaries. The
+[`sfc_crossings`](sfc_crossings_lib/README.md) package handles the counting in C;
+Python provides configuration, batching, independent references, and optional
+Matplotlib visualizations.
 
+The repository also includes analytical cost helpers, reproducible Parquet
+examples, and legacy layout experiments. **A geometric crossing count is not a
+disk-I/O count or a query-time prediction.**
 
-#### Amazon Review Query workloads Specification
+<p align="center">
+  <img src="docs/assets/crossings-2d.png" width="49%" alt="2D Z-order: six geometric crossings of a finite rectangle">
+  <img src="docs/assets/crossings-3d.png" width="49%" alt="3D Hilbert: twelve geometric crossings of a finite box">
+</p>
 
-| **Analysis Goal**          | **Recommended Queries** | **Purpose** |
-|---------------------------|----------------------|------------|
-| **Active User Analysis**   | Query 1             | Number of reviews submitted in the last `n` months |
-|                            | Query 2             | Monthly review trends per user |
-| **Fake/Spam Review Detection** | Query 3         | Count of 1-star & 5-star reviews in the past year |
-|                            | Query 4             | Percentage of `verified_purchase` reviews |
-| **Purchase Interest Shift** | Query 5             | Number of reviews per `product_category` in the last `n` months |
-|                            | Query 6             | Change in `product_category` purchases over the past year |
-| **Review Quality Analysis** | Query 7            | Count of `one-word reviews` in the last `n` months |
-|                            | Query 8            | Average review length per user in the last `n` months |
-| **Influential User Identification** | Query 9     | Users with the highest number of `helpful_votes` |
-|                            | Query 10             | Users who reviewed the most `product_id` |
+The markers show entries and exits independently located by exact segment
+clipping, then checked against the native count. Left: an 8-by-8 Z-order grid,
+MSB sequence `YXYXYX`, with 6 crossings. Right: a 4-by-4-by-4 Hilbert grid with
+12 crossings.
+
+**Contents:** [Quick start](#quick-start) · [Counting contract](#counting-contract) ·
+[Curve configuration](#curve-configuration) · [Batching and large grids](#batching-and-large-grids) ·
+[Visualization](#visualization) · [Verification](#verification) ·
+[Repository layout](#repository-layout) · [GitHub contents](#github-contents)
+
+## What is included
+
+| Component | Capabilities |
+|---|---|
+| C-backed Python package | BMC, Z-order, Linear, and Hilbert; 2-6 dimensions; 0-64 bits per axis |
+| Exact arithmetic | Python integer results backed by checked 416-bit C arithmetic; no floating-point crossing decisions |
+| Configurable ordering | Explicit MSB-first BMC sequences, axis order, unequal BMC/Z-order/Linear precision, Hilbert permutations and reflections |
+| Reusable API | Immutable curve configurations, individual queries, batches, and optional counting statistics |
+| Diagnostic plots | 2D/3D cell-center paths, finite query boundaries, and entry/exit markers |
+| Independent references | Exact rational clipping, binary-prefix decomposition, and retained Python Hilbert algorithms |
+| Storage examples | Real DuckDB/Parquet queries with separate structural, byte-read, and timing measurements |
+
+## Quick start
+
+### Requirements
+
+- **Python 3.9 or newer.**
+- A **GCC/Clang-compatible C11 compiler** supporting `unsigned __int128`.
+  On macOS, install the Xcode Command Line Tools; on Linux, install your
+  distribution's C build tools. Native MSVC builds are not supported; use WSL
+  on Windows.
+- Matplotlib is optional and needed only for plots. Counting itself has no
+  third-party Python runtime dependencies.
+
+From a checkout:
+
+```bash
+git clone https://github.com/Liuguanli/SFC_Bound.git
+cd SFC_Bound
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e "./sfc_crossings_lib[plot]"
+```
+
+For a count-only installation, omit the extra:
+
+```bash
+python -m pip install -e ./sfc_crossings_lib
+```
+
+Run installation commands **from the repository root**. Reinstall the package
+after editing its C sources; importing it never compiles code or silently falls
+back to a Python counter.
+
+### Count a query
+
+```python
+from sfc_crossings import Curve
+
+curve = Curve.bmc(bits=(3, 3), sequence="YXYXYX")
+crossings = curve.count(lower=(2, 2), upper=(4, 5))
+assert crossings == 6
+```
+
+This is an 8-by-8 grid. The curve connects consecutive cell centers, and the
+query has literal boundaries `x=2`, `x=4`, `y=2`, and `y=5`.
+
+## Counting contract
+
+Each query consists of integer lower and upper vectors:
+
+```text
+0 <= lower[i] <= upper[i] <= 2**bits[i]
+```
+
+The query uses half-open cell membership, `[lower, upper)`. Its geometric
+interior is open; integer query boundaries never contain a cell center.
+**Do not add 1 to the upper bound.**
+
+| Segment behavior | Geometric count |
+|---|---:|
+| Outside to inside | 1 |
+| Inside to outside | 1 |
+| Both endpoints outside, passing through the interior | 2 |
+| Both endpoints inside | 0 |
+| Tangency without entering the interior | 0 |
+| Entry or exit exactly through a corner | 1 per event, not per incident face |
+
+A 2D query has four finite sides; a 3D query has six faces; a d-dimensional
+query has `2*d` faces. Empty queries and whole-grid queries return zero.
+Malformed, reversed, noninteger, or out-of-domain bounds raise errors.
+Repeated intersections at the same coordinates on different segments are
+separate events.
+
+### Geometric crossings are not endpoint transitions
+
+`endpoint_transitions()` counts changes in membership between consecutive
+endpoints. It ignores outside-through-outside passages:
+
+```python
+from sfc_crossings import Curve
+
+linear = Curve.linear(bits=(3, 3))
+assert linear.count((2, 2), (4, 5)) == 10
+assert linear.endpoint_transitions((2, 2), (4, 5)) == 4
+```
+
+Only endpoint transitions `X` determine the number of contiguous selected runs:
+
+```text
+2 * local_runs = X + inside(first_cell) + inside(last_cell)
+```
+
+A whole-grid query has zero crossings but one selected run. Neither metric is
+automatically the number of row groups, bytes read, or physical I/Os.
+See the [geometric derivation](docs/geometric-crossings.md).
+
+## Curve configuration
+
+Axis IDs `0, 1, 2, ...` correspond to `x, y, z, ...`. BMC sequences also accept
+the letters `X/Y/Z/U/V/W`, case-insensitively.
+
+### Z-order: axis order matters
+
+```python
+from sfc_crossings import Curve
+
+xy = Curve.z_order(bits=(3, 3), axis_order=(0, 1))
+yx = Curve.z_order(bits=(3, 3), axis_order=(1, 0))
+
+assert xy.count((2, 2), (4, 5)) == 8  # XYXYXY, MSB first
+assert yx.count((2, 2), (4, 5)) == 6  # YXYXYX, MSB first
+```
+
+The default Z-order reverses axis IDs, matching `tools.sfc_cost_2d.morton_key`:
+x occupies the low key bits. Specify `axis_order` when integrating another
+encoder. With unequal precision, Z-order processes descending bit planes and
+skips axes that have no bit at that plane.
+
+### BMC: specify the complete bit sequence
+
+```python
+from sfc_crossings import Curve
+
+bmc = Curve.bmc(bits=(3, 2), sequence="XXYXY")
+count = bmc.count((1, 1), (6, 3))
+```
+
+The sequence is **MSB first** and must contain exactly `bits[i]` occurrences
+of each axis. Within an axis, coordinate bits are consumed most-significant
+first.
+
+### Linear: choose major-to-minor order
+
+```python
+from sfc_crossings import Curve
+
+x_major = Curve.linear(bits=(3, 3), axis_order=(0, 1))
+y_major = Curve.linear(bits=(3, 3), axis_order=(1, 0))
+```
+
+Linear concatenates coordinate bits. Its long wraparound segments are included
+in geometric counting rather than treated as disconnected rows or columns.
+
+### Hilbert: dimensions, permutations, and reflections
+
+```python
+from sfc_crossings import Curve
+
+hilbert = Curve.hilbert(bits=2, dimensions=3)
+assert hilbert.count((1, 1, 1), (3, 3, 3)) == 12
+
+transformed = Curve.hilbert(
+    bits=8, dimensions=3, permutation=(2, 0, 1), flips=0b101
+)
+count = transformed.count((1, 2, 3), (100, 150, 200))
+```
+
+Hilbert uses the Skilling convention with equal precision on every axis.
+Target axis `i` receives source axis `permutation[i]`; bit `i` in `flips`
+reflects that target coordinate.
+
+## Batching and large grids
+
+Reuse a curve for a workload. A batch returns one exact count per query,
+**not** a union count or an implicit sum:
+
+```python
+from sfc_crossings import Curve
+
+curve = Curve.z_order(bits=(3, 3), axis_order=(1, 0))
+queries = [((2, 2), (4, 5)), ((0, 0), (8, 8))]
+assert curve.count_many(queries) == [6, 0]
+assert curve.endpoint_transitions_many(queries) == [4, 0]
+```
+
+An invalid batch raises with the failing query index rather than returning
+partial success.
+
+Counting does not enumerate the grid or scan query faces. BMC/Z-order use
+carry families; Hilbert uses a specialized 2D prefix counter or ND normalized
+state merging. Higher-dimensional Hilbert can still require many states.
+Set an explicit limit when bounding resource use:
+
+```python
+from sfc_crossings import CountingStats, Curve
+
+curve = Curve.hilbert(bits=64, dimensions=6)
+stats = CountingStats()
+count = curve.count(
+    lower=(0, 0, 0, 0, 0, 1),
+    upper=(2**64, 2**64, 2**64, 2**64, 2**64, 2),
+    max_states=10_000,
+    stats=stats,
+)
+assert count.bit_length() == 319
+print(stats.peak_states)
+```
+
+Exceeding `max_states` raises `sfc_crossings.StateLimitExceeded`; it never
+returns an approximation. The native API has no default state cap.
+See the [algorithm and complexity notes](sfc_crossings_lib/README.md#why-the-multidimensional-bmc-count-is-analytical)
+for the distinction between operation counts and arbitrary-integer bit cost.
+
+## Visualization
+
+With the `[plot]` extra installed:
+
+```python
+from pathlib import Path
+from sfc_crossings import Curve
+from sfc_crossings.plotting import plot_crossings
+
+output = Path("artifacts")
+output.mkdir(exist_ok=True)
+curve = Curve.z_order(bits=(3, 3), axis_order=(1, 0))
+figure = plot_crossings(curve, (2, 2), (4, 5))
+figure.savefig(output / "crossings.png", dpi=170)
+```
+
+Use a 3D curve and three-coordinate bounds for a 3D figure. Plotting returns a
+Matplotlib `Figure` and can accept a matching existing axes object.
+
+Plots deliberately enumerate small paths to locate exact crossing events.
+The default **65,536-cell limit** is checked before allocation; larger plots
+raise an error rather than silently sampling. This limit does not restrict
+analytical counting.
+
+Generate ten checked examples plus exact event tables:
+
+```bash
+python -B sfc_crossings_lib/examples/plot_crossings.py \
+  --output artifacts/crossing-images
+```
+
+## Verification
+
+Install all development dependencies from the repository root:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+Run the same suites as [GitHub Actions](.github/workflows/tests.yml):
+
+```bash
+python -B -m unittest discover -s sfc_crossings_lib/tests
+python -B -m unittest discover -s tests
+python -B -m unittest discover -s examples/parquet_range_layout
+python -B -m unittest discover -s parquet_layout_pilot
+```
+
+The library suite includes native AddressSanitizer/UndefinedBehaviorSanitizer
+checks, wide-integer comparisons, short BMC sequences, axis orders, Hilbert
+transforms, batch errors, high-precision cases, and plotting guards. Repository
+tests also check independent references and migrated callers. CI runs on Linux
+with Python 3.9 and 3.12.
+
+Produce per-query native/reference evidence:
+
+```bash
+python -B sfc_crossings_lib/examples/verify_crossings.py \
+  --repository . --output artifacts/crossing-verification
+```
+
+This writes exact paired counts to `counts.csv` and coverage, mismatches,
+resource-limit skips, configurations, and source/build fingerprints to
+`verification.json`. The configured matrix includes exhaustive retained 2D
+comparisons through 4 bits and structured 32/64-bit cases through 6D.
+Skipped cases are not passes, and finite comparisons are not a universal proof.
+
+### Independent references
+
+The original algorithms remain independently callable; they have not been
+replaced with native calls or deleted.
+
+#### Hilbert boundary-crossing reference
+
+[`tools/hilbert_cost_2d_reference.py`](tools/hilbert_cost_2d_reference.py) provides
+the standalone standard-library 2D reference, exact side counting, and comparison
+runners. The self-contained [illustrated 2D guide](docs/hilbert-patterns.html)
+explains connector patterns, orientation prefixes, and a complete 4-bit example.
+Open the HTML locally in a browser to view its embedded diagrams.
+
+#### Multidimensional Hilbert counting without grid-sized work
+
+[`tools/hilbert_cost_nd_reference.py`](tools/hilbert_cost_nd_reference.py) retains
+the Python ND counter, independent oracles, statistics, explicit state limits,
+and resumable verification. The [illustrated ND guide](docs/hilbert-nd-crossings.html)
+explains 3D geometry, signed permutations, weighted state merging, and the
+potentially large dimension-dependent factor. Reference APIs can exceed the
+native library's 64-bit-per-axis limit.
+
+## Parquet examples and legacy experiments
+
+| Entry point | Purpose |
+|---|---|
+| [Parquet mechanism demo](examples/parquet_range_layout/README.md) | Small real files, row-group statistics, SQL results, and exact file-interface read ranges |
+| [Layout-estimation pilot](parquet_layout_pilot/README.md) | Reproducible synthetic datasets, structured/random layouts, query workloads, and separate byte/timing measurements |
+| [Parquet read-accounting guide](docs/parquet-range-layout.md) | Detailed explanation of the storage measurement boundary, with checked fixtures |
+| `run_exp1_theory.py`, `run_exp2_application.py`, `scala/` | Legacy experiments requiring additional datasets and external Spark/Hudi/index infrastructure |
+
+For the self-contained storage examples:
+
+```bash
+python -m pip install -r parquet_layout_pilot/requirements.txt
+python -B examples/parquet_range_layout/demo.py --output artifacts/parquet-demo
+python -B parquet_layout_pilot/run.py \
+  --output parquet_layout_pilot/results/smoke \
+  --rows 4096 --queries-per-workload 3 --repetitions 1 --row-group-rows 256
+```
+
+Use a new output directory for each pilot run. Full datasets, archived runs,
+and private manuscript files are not required for the package or test suites.
+Legacy configurations contain machine-specific dataset paths and are reference
+configurations, not a turnkey deployment.
+
+### Compatibility with older callers
+
+`tools.sfc_cost_2d` keeps geometric crossings, endpoint transitions, and
+local/global costs separate. Production crossing functions use the C library;
+the original Python calculations remain named `*_reference`.
+
+Legacy `tools.cost_function.calculate_in_out_zc` and `calculate_in_out_lc`
+still accept **inclusive cell indices**. They explicitly convert the upper
+indices and emit a `FutureWarning` because the old estimates are not generally
+equal to exact geometric counts. Use `inclusive_cell_bounds` only for such
+legacy inputs:
+
+```python
+from sfc_crossings import Curve, inclusive_cell_bounds
+
+curve = Curve.linear((3, 3))
+assert curve.count(*inclusive_cell_bounds((2, 2), (3, 4))) == 10
+```
+
+The legacy `tools.ordering.ZCOrdering` encoder uses MSB `(x,y)` order; the shared
+2D cost helper uses `(y,x)`. Their adapters preserve these conventions explicitly.
+See the [migration notes](sfc_crossings_lib/README.md#existing-caller-migration).
+
+## Repository layout
+
+```text
+SFC_Bound/
+|-- sfc_crossings_lib/
+|   |-- csrc/                  Standalone C core and CPython binding
+|   |-- src/sfc_crossings/     Python API, plotting, references, provenance
+|   |-- examples/             Verification and image-generation commands
+|   `-- tests/                Python tests and standalone C harness
+|-- tools/                    Shared costs, independent references, legacy tools
+|-- tests/                    Reference and caller-integration tests
+|-- docs/                     Geometric/Parquet guides and curated illustrations
+|-- examples/parquet_range_layout/
+|                             Self-contained Parquet demo and compact fixtures
+|-- parquet_layout_pilot/      Reproducible storage experiment source
+|-- notebooks/                Retained exploratory and experiment notebooks
+|-- config/exps/              Legacy experiment configuration examples
+|-- scala/                    Legacy Spark/Hudi experiment code
+|-- .github/workflows/        Automated tests
+`-- requirements-dev.txt      Dependencies for all published test suites
+```
+
+For standalone C integration, start with
+[`sfc_crossings.h`](sfc_crossings_lib/csrc/sfc_crossings.h). The core exposes
+`sfc_create`, `sfc_count`, `sfc_count_many`, and `sfc_destroy`; only
+`python_module.c` depends on CPython. The
+[package README](sfc_crossings_lib/README.md) documents build files, checked
+arithmetic, and error behavior.
+
+## GitHub contents
+
+This is a **source-focused repository**:
+
+| Included | Kept local / ignored |
+|---|---|
+| C/Python/Scala source, tests, example configurations, notebooks | The entire `paper/` directory and local research-writing tooling |
+| Documentation, two curated crossing images | Generated figure collections and gallery indexes |
+| Compact deterministic Parquet JSON/CSV/SVG test fixtures | Generated Parquet files, datasets, query workloads, indexes, and databases |
+| Build/dependency manifests and CI | Virtual environments, native binaries, caches, IDE settings, and `.env` files |
+| Experiment runners and analysis code | Logs, raw traces, archived pilot runs, and generated result directories |
+
+Put new generated artifacts under `artifacts/` or the pilot's `results/`;
+both are ignored. Curated fixtures are intentional exceptions because tests
+and documentation use them. Saved notebook outputs are historical examples,
+not current validation reports.
+
+Ignoring or untracking a file preserves its local copy. It does not erase
+previously published Git history. Do not force-add manuscript files, secrets,
+or machine-local results.
+
+## Troubleshooting
+
+| Symptom | Resolution |
+|---|---|
+| `sfc-crossings C extension is not installed` | Activate the intended environment and run `python -m pip install -e ./sfc_crossings_lib` from the root |
+| Compiler or `__int128` errors | Use a compatible GCC/Clang toolchain; on Windows use WSL |
+| Missing Matplotlib | Install `-e "./sfc_crossings_lib[plot]"` |
+| Plot exceeds `max_cells` | Use a smaller grid; counting large grids does not require plotting them |
+| `StateLimitExceeded` | Increase an explicitly chosen cap if resources permit, or use a smaller diagnostic query; do not interpret the exception as a zero count |
+| Pilot reports a stale native build | Reinstall after native edits so loaded code matches the recorded source fingerprint |

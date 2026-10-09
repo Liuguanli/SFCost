@@ -101,6 +101,7 @@ def adapt_data(file_name):
     logger.info(f"File: {file_name}")
 
     os.makedirs(ADAPTED_PATH, exist_ok=True)
+    os.makedirs(SFC_OUTPUT_PATH, exist_ok=True)
     output_file_absolute_path = os.path.join(ADAPTED_PATH, file_name_prefix)
 
     if os.path.exists(output_file_absolute_path):
@@ -125,7 +126,7 @@ def adapt_query(file_name):
         format_query_command = f"python tools/data_adaptor.py --type range_query --input {file_name} --output {output_file_absolute_path}"
         execute_command(format_query_command)
 
-def load_workload(workload):
+def load_workload(workload, absolute_data_file_name):
     range_queries = []
     with open(os.path.join(WORKLOAD_PATH, workload), "r") as json_file:
         workload = json.load(json_file)
@@ -139,7 +140,10 @@ def load_workload(workload):
             query_skewness = query.get('skewness', 1)
             frequency = query.get('frequency', [1])
             query_bounds_params = ' '.join([f"--bounds {' '.join(map(str, bound))}" for bound in query['bounds']])
-            
+
+            filename = os.path.basename(absolute_data_file_name)
+            first_part = filename.split("_")[0]       # data_distributuion
+
             if query_type == "range":
 
                 query_ranges = query['query_range']
@@ -150,6 +154,7 @@ def load_workload(workload):
                     range_str = "x".join([str(_) for _ in query_range])
 
                     file_name = RANGE_QUERY_FILENAME_TEMPLATE.format(
+                        data_distribution=first_part,
                         query_type=query_type,
                         n_queries=query_num,
                         dimensions=query_dimensions,
@@ -163,10 +168,10 @@ def load_workload(workload):
                     if os.path.exists(os.path.join(WORKLOAD_PATH, file_name)):
                         logger.info(f"File {file_name} already exists. Skipping command execution.")
                     else:
-                        query_command = f"python tools/query_generator.py --output {file_name} --query_type {query_type} --n_queries {query_num} --dimensions {query_dimensions} --distribution {query_distribution} --skewness {query_skewness} {query_bounds_params} --query_range {query_range_params}"
+                        query_command = f"python tools/query_generator.py --output {file_name} --data_file_name {absolute_data_file_name} --query_type {query_type} --n_queries {query_num} --dimensions {query_dimensions} --distribution {query_distribution} --skewness {query_skewness} {query_bounds_params} --query_range {query_range_params}"
                         execute_command(query_command)
                 
-                return range_queries
+        return range_queries
     
     logger.info(f"No range queries found in workload")
     return []
@@ -222,7 +227,9 @@ def run_cost_function(sfc_type, data_file_name, range_queries, baseline_config, 
         bit_num = baseline_config.get("bit_num", 32)
         page_size = baseline_config.get("page_size", 100)
         is_rank_space = baseline_config.get("is_rank_space", False)
-        parameter_m = baseline_config.get("parameter_m", 10)
+        parameter_m = baseline_config.get("parameter_m", 0.01)
+        scaled_m = int(pow(2, bit_num) * parameter_m)
+        candidate_result = baseline_config.get("candidate_result", 100)
 
         query_estimation_output_path = QUERY_ESTIMATION_OUTPUT_PATH.format(
             type=sfc_type,
@@ -238,8 +245,9 @@ def run_cost_function(sfc_type, data_file_name, range_queries, baseline_config, 
         os.makedirs(os.path.dirname(query_estimation_output_path), exist_ok=True)
 
         start_time_ns = time.perf_counter_ns()
-        cost = sum([measure_sfc(sfc_type, query, bit_num, dim, is_rank_space, page_size, parameter_m) for query in query_list])
+        cost = measure_sfc(sfc_type, query_list, bit_num, dim, is_rank_space, candidate_result, page_size, scaled_m)
         elapsed_time_ns_range = time.perf_counter_ns() - start_time_ns
+
         logger.info(f"Cost: {cost}")
 
         with open(query_estimation_output_path, "w") as f:
@@ -247,6 +255,30 @@ def run_cost_function(sfc_type, data_file_name, range_queries, baseline_config, 
                 f.write(f"Cost: {cost}\n")
             f.write(f"Elapsed time: {elapsed_time_ns_range}\n")
 
+        query_estimation_output_path = QUERY_ESTIMATION_OUTPUT_PATH.format(
+            type="sota",
+            data_file_prefix=data_file_prefix,
+            range_query_prefix=range_query_file_name_prefix,
+            bit_num=bit_num,
+            page_size=page_size,
+            dim=dim,
+            parameter_m=parameter_m,
+            is_rank_space=is_rank_space
+        )
+
+        os.makedirs(os.path.dirname(query_estimation_output_path), exist_ok=True)
+
+        start_time_ns = time.perf_counter_ns()
+        sota_cost = worst_case_bound_sfc(query_list, bit_num, candidate_result, page_size, dim)
+        elapsed_time_ns_range = time.perf_counter_ns() - start_time_ns
+        logger.info(f"SOTA Cost: {sota_cost}")
+
+        if not os.path.exists(query_estimation_output_path):
+
+            with open(query_estimation_output_path, "w") as f:
+                if cost:
+                    f.write(f"Cost: {sota_cost}\n")
+                f.write(f"Elapsed time: {elapsed_time_ns_range}\n")
 
 
 def run_spatialindex(sfc_type, data_file_name, range_queries, baseline_config, dim):
@@ -284,7 +316,7 @@ def run_spatialindex(sfc_type, data_file_name, range_queries, baseline_config, d
 
         # Adapt data
         adapt_data(sfc_output_default)
-        adapted_data_file_absolute = os.path.join(ADAPTED_PATH, data_file_prefix)
+        adapted_data_file_absolute = os.path.join(ADAPTED_PATH, sfc_output_default)
 
         # Build Index
         logger.info(f"Starting SFC Rtree bulk load using sorted data: {sfc_output_default}")
@@ -345,7 +377,7 @@ def process_experiment(experiment):
 
     # Load/Generate Workloads
     for workload in experiment['workloads']:
-        range_queries.extend(load_workload(workload))
+        range_queries.extend(load_workload(workload, os.path.join(DATASET_PATH, data_file_name)))
 
     # Adapted Queries
     for file_name in range_queries:

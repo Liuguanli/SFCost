@@ -4,6 +4,8 @@ import argparse
 import os
 import sys
 
+from query_generator_osm import generate_range_queries_osm
+
 root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.append(root_dir)
 from constants import *
@@ -12,7 +14,7 @@ np.random.seed(SEED)
 
 from constants import RANGE_QUERY_FILENAME_TEMPLATE, QUERY_PATH
 
-def generate_range_queries(n_queries, dimensions, distribution, query_range, bounds, skewness=None):
+def generate_range_queries_synthetic(n_queries, dimensions, distribution, query_range, bounds, skewness=None):
     queries = []
     query_range = [query_range[d] * (bounds[d][1] - bounds[d][0]) for d in range(dimensions)]
 
@@ -100,7 +102,28 @@ def main():
     if args.query_type == 'range':
         if not args.query_range:
             parser.error("--query_range is required for range queries.")
-        queries = generate_range_queries(n_queries=args.n_queries, dimensions=args.dimensions, distribution=args.distribution, query_range=args.query_range, bounds=args.bounds, skewness=args.skewness)
+
+        data_distribution = args.output.split("_")[0]       # data_distributuion
+
+        if data_distribution in ['us']:
+            queries = generate_range_queries_osm(
+                n_queries=args.n_queries,
+                dimensions=args.dimensions,
+                distribution=args.distribution,
+                query_range=args.query_range,
+                bounds=args.bounds,
+                skewness=args.skewness,
+                data_file_name=args.data_file_name
+            )
+        else:
+            queries = generate_range_queries_synthetic(
+                n_queries=args.n_queries, 
+                dimensions=args.dimensions, 
+                distribution=args.distribution, 
+                query_range=args.query_range, 
+                bounds=args.bounds, 
+                skewness=args.skewness
+            )
 
         # range_str = "x".join([str(_) for _ in args.query_range])
         # file_name = RANGE_QUERY_FILENAME_TEMPLATE.format(

@@ -10,7 +10,7 @@
       "baselines": [
         {
           "name": "hc",
-          "available": false,
+          "available": true,
           "config": {
             "is_rank_space": false,
             "fill_factor": 1.0,

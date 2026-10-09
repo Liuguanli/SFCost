@@ -33,8 +33,8 @@ import org.apache.spark.sql.execution.ui.{SparkListenerSQLExecutionStart, SparkL
 import java.util.logging.{Logger, FileHandler, SimpleFormatter}
 
 
-// ✅ Logger Setup (Writes logs to both Console & File)
-// ✅ Ensure the log directory exists
+// Logger Setup (Writes logs to both Console & File)
+// Ensure the log directory exists
 val logDir = new File("./log/hudi")
 if (!logDir.exists()) {
   logDir.mkdirs() // Create directories if they do not exist
@@ -42,13 +42,13 @@ if (!logDir.exists()) {
 
 val logger: Logger = Logger.getLogger("HudiApplicationLogger")
 
-// ✅ Create FileHandler with valid path
+// Create FileHandler with valid path
 val logFilePath = "./log/hudi/amazon_review.log"
 val fileHandler = new FileHandler(logFilePath, false) // Append mode
 val formatter = new SimpleFormatter()
 fileHandler.setFormatter(formatter)
 
-// ✅ Configure logger
+// Configure logger
 logger.addHandler(fileHandler)
 logger.setLevel(Level.INFO)
 
@@ -95,7 +95,6 @@ def writeHudiTable(df: DataFrame,
                    commonOpts: Map[String, String]): Unit = {
 
   df.show(5) 
-
 
   val primaryKey = if (df.columns.contains("review_id")) "review_id" else "user_id,asin,record_timestamp"
 
@@ -156,17 +155,11 @@ val stageMetrics = ch.cern.sparkmeasure.StageMetrics(spark)
 
 
 // --------------------
-// 执行查询：遍历查询文件的每一行，针对两个临时视图均执行查询
 val datasetCols: Array[String] = df.columns
 
-// 读取查询文件后，生成的列名已经是 queryColNames（例如：Array("q1_low", "q2_low", "q1_high", "q2_high")）
-// println("Query file columns: " + queryColNames.mkString(", "))
-
-// 定义用于存储指标的 case class
 case class QueryMetrics(bytesRead: Long, elapsedTime: Long, executorRunTime: Long, executorCpuTime: Long)
 
 // --------------------
-// 执行查询并采集指标的函数
 def runQuery(queryName: String, sqlQuery: String): QueryMetrics = {
   // println(s"Running query: $queryName")
   stageMetrics.runAndMeasure {
@@ -186,7 +179,6 @@ def runQuery(queryName: String, sqlQuery: String): QueryMetrics = {
 }
 
 
-// 定义累计指标和计数器
 var totalBytesRead: Long = 0
 var totalElapsedTime: Long = 0
 var totalExecutorRunTime: Long = 0

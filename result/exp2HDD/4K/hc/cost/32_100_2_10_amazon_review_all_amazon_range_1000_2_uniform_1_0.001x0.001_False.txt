@@ -1,2 +1,0 @@
-Cost: 1000
-Elapsed time: 87612

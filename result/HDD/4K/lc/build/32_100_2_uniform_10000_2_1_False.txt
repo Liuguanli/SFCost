@@ -1,4 +1,0 @@
-Elapsed Order Time: 349812393
-Elapsed Build Time: 4136118374
-Tree.dat Size: 0
-Tree.idx Size: 0

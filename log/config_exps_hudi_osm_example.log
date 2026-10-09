@@ -1,9 +1,0 @@
-2025-03-18 15:42:25,275 - INFO - -----------------Run config config/exps/hudi_osm_example.json-----------------
-2025-03-18 15:42:25,276 - INFO - -----------------Processing experiment #1-----------------
-2025-03-18 15:42:25,276 - INFO - execute_command: python tools/query_generator_osm.py --data_file_name /media/liuguanli/T7/Ubuntu_Datasets/us_100000000.csv --output osm_range_1000_2_uniform_1_0.001x0.001 --query_type range --n_queries 1000 --dimensions 2 --distribution uniform --skewness 1 --bounds 0 1 --bounds 0 1 --query_range 0.001 0.001
-2025-03-18 15:42:41,621 - INFO - finish execute_command
-2025-03-18 15:42:41,621 - INFO - hc is not available
-2025-03-18 15:42:41,622 - INFO - lc is not available
-2025-03-18 15:42:41,622 - INFO - zc is not available
-2025-03-18 15:42:41,622 - INFO - -----------------Finish experiment #1-----------------
-2025-03-18 15:42:41,622 - INFO - -----------------Finish config config/exps/hudi_osm_example.json-----------------

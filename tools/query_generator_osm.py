@@ -16,15 +16,17 @@ from constants import RANGE_QUERY_FILENAME_TEMPLATE, QUERY_PATH
 # TODO 2 generate query windows
 # TODO use latitude and longitude
 
-def generate_range_queries(args):
-    n_queries = args.n_queries 
-    dimensions = args.dimensions
-    distribution = args.distribution
-    query_range = args.query_range
-    bounds = args.bounds
-    skewness = args.skewness
+def generate_range_queries_osm(**kwargs):
+    
+    n_queries = kwargs.get("n_queries", 100)
+    dimensions = kwargs.get("dimensions", 2)
+    distribution = kwargs.get("distribution", "uniform")
+    query_range = kwargs.get("query_range", [0.01, 0.01])
+    bounds = kwargs.get("bounds", [[0, 1], [0, 1]])
+    skewness = kwargs.get("skewness", 1)
+    data_file_name = kwargs.get("data_file_name", 0.5)
 
-    df = pd.read_csv(args.data_file_name, header=None)
+    df = pd.read_csv(data_file_name, header=None)
     # Initialize an empty list to store the generated queries.
     queries = []
     bounds = [(df[col].min(), df[col].max()) for col in df.columns]
@@ -150,7 +152,18 @@ def main():
     if args.query_type == 'range':
         if not args.query_range:
             parser.error("--query_range is required for range queries.")
-        queries = generate_range_queries(args)
+
+        queries = generate_range_queries_osm(
+            n_queries=args.n_queries,
+            dimensions=args.dimensions,
+            distribution=args.distribution,
+            query_range=args.query_range,
+            bounds=args.bounds,
+            skewness=args.skewness,
+            data_file_name=args.data_file_name
+        )
+
+        # queries = generate_range_queries_osm(args)
 
         # range_str = "x".join([str(_) for _ in args.query_range])
         # file_name = RANGE_QUERY_FILENAME_TEMPLATE.format(

@@ -1,0 +1,4 @@
+-r ../examples/parquet_range_layout/requirements.txt
+numpy==2.0.2
+matplotlib==3.9.4
+-e ./sfc_crossings_lib

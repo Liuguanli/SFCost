@@ -21,7 +21,7 @@
         },
         {
           "name": "lc",
-          "available": true,
+          "available": false,
           "config": {
             "is_rank_space": false,
             "fill_factor": 1.0,
@@ -32,7 +32,7 @@
         },
         {
           "name": "zc",
-          "available": true,
+          "available": false,
           "config": {
             "is_rank_space": false,
             "fill_factor": 1.0,

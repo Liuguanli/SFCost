@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sfc-crossings"
+version = "0.1.0"
+description = "Exact finite-boundary SFC crossing counts with a standalone C core"
+requires-python = ">=3.9"
+readme = "README.md"
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.9,<4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

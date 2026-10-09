@@ -3,17 +3,43 @@
     {
       "available": true,
       "dataset": {
-        "size": 10000,
+        "size": 1000000,
         "dimensions": 2,
-        "distribution": "uniform",
+        "distribution": "us",
         "skewness": 1,
         "bounds": [
           [0, 1],
           [0, 1]
         ]
       },
-      "workloads": ["workload1.json"],
+      "workloads": [
+        "workload_default.json",
+        "workload_varying_query_num.json",
+        "workload_varying_size.json"
+      ],
       "baselines": [
+        {
+          "name": "lc",
+          "available": true,
+          "config": {
+            "is_rank_space": true,
+            "fill_factor": 1.0,
+            "page_size": 100,
+            "bit_num": 32,
+            "parameter_m":  0.01
+          }
+        },
+        {
+          "name": "zc",
+          "available": true,
+          "config": {
+            "is_rank_space": true,
+            "fill_factor": 1.0,
+            "page_size": 100,
+            "bit_num": 32,
+            "parameter_m":  0.01
+          }
+        },
         {
           "name": "hc",
           "available": true,
@@ -22,62 +48,113 @@
             "fill_factor": 1.0,
             "page_size": 100,
             "bit_num": 32,
-            "parameter_m": 10
+            "parameter_m":  0.01
+          }
+        }
+      ]
+    },
+    {
+      "available": true,
+      "dataset": {
+        "size": 100000,
+        "dimensions": 2,
+        "distribution": "uniform",
+        "skewness": 1,
+        "bounds": [
+          [0, 1],
+          [0, 1]
+        ]
+      },
+      "workloads": [
+        "workload_default.json",
+        "workload_varying_query_num.json",
+        "workload_varying_size.json"
+      ],
+      "baselines": [
+        {
+          "name": "lc",
+          "available": true,
+          "config": {
+            "is_rank_space": true,
+            "fill_factor": 1.0,
+            "page_size": 100,
+            "bit_num": 32,
+            "parameter_m":  0.01
+          }
+        },
+        {
+          "name": "zc",
+          "available": true,
+          "config": {
+            "is_rank_space": true,
+            "fill_factor": 1.0,
+            "page_size": 100,
+            "bit_num": 32,
+            "parameter_m":  0.01
           }
         },
         {
           "name": "hc",
-          "available": false,
-          "config": {
-            "is_rank_space": false,
-            "fill_factor": 1.0,
-            "page_size": 100,
-            "bit_num": 32,
-            "parameter_m": 10
-          }
-        },
-        {
-          "name": "lc",
-          "available": false,
+          "available": true,
           "config": {
             "is_rank_space": true,
             "fill_factor": 1.0,
             "page_size": 100,
             "bit_num": 32,
-            "parameter_m": 10
+            "parameter_m":  0.01
           }
-        },
+        }
+      ]
+    },
+    {
+      "available": true,
+      "dataset": {
+        "size": 1000000,
+        "dimensions": 2,
+        "distribution": "skew",
+        "skewness": 5,
+        "bounds": [
+          [0, 1],
+          [0, 1]
+        ]
+      },
+      "workloads": [
+        "workload_default.json",
+        "workload_varying_query_num.json",
+        "workload_varying_size.json"
+      ],
+      "baselines": [
         {
           "name": "lc",
-          "available": false,
-          "config": {
-            "is_rank_space": false,
-            "fill_factor": 1.0,
-            "page_size": 100,
-            "bit_num": 32,
-            "parameter_m": 10
-          }
-        },
-        {
-          "name": "zc",
-          "available": false,
+          "available": true,
           "config": {
             "is_rank_space": true,
             "fill_factor": 1.0,
             "page_size": 100,
             "bit_num": 32,
-            "parameter_m": 10
+            "parameter_m":  0.01
           }
         },
         {
           "name": "zc",
-          "available": false,
+          "available": true,
           "config": {
-            "is_rank_space": false,
+            "is_rank_space": true,
             "fill_factor": 1.0,
             "page_size": 100,
             "bit_num": 32,
-            "parameter_m": 10
+            "parameter_m":  0.01
+          }
+        },
+        {
+          "name": "hc",
+          "available": true,
+          "config": {
+            "is_rank_space": true,
+            "fill_factor": 1.0,
+            "page_size": 100,
+            "bit_num": 32,
+            "parameter_m":  0.01
           }
         }
       ]
