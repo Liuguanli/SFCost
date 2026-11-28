@@ -23,6 +23,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $RepoRoot
 
@@ -106,8 +109,12 @@ if (-not (Test-Path $VenvPython)) {
 & $VenvPython -m pip install --quiet numpy pyarrow duckdb matplotlib fsspec
 
 # Optional: build C extension if clang/gcc is installed; otherwise pure-Python exact fallback is used automatically
-& $VenvPython -m pip install --quiet --no-build-isolation -e .\sfc_crossings_lib 2>$null
-if ($LASTEXITCODE -ne 0) {
+$PrevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+& $VenvPython -m pip install --quiet --no-build-isolation -e .\sfc_crossings_lib *> $null
+$BuildRc = $LASTEXITCODE
+$ErrorActionPreference = $PrevEap
+if ($BuildRc -ne 0) {
     Write-Host "Note: GCC/Clang (__int128) not found; using exact pure-Python 2D counter fallback." -ForegroundColor Yellow
 }
 
@@ -121,9 +128,16 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host "Results written to .\exp_results\ (VERDICT.md + compact JSON summaries)." -ForegroundColor Green
 if ($GitPush) {
+    $PrevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
     git add exp_results
     git commit -m "Update Windows DevBox ($Mode) experiment results"
     git push
+    $PushRc = $LASTEXITCODE
+    $ErrorActionPreference = $PrevEap
+    if ($PushRc -ne 0) {
+        throw "git push failed with exit code $PushRc"
+    }
     Write-Host "Pushed .\exp_results\ to remote." -ForegroundColor Green
 } else {
     Write-Host "If VERDICT above shows PASS, upload results with:" -ForegroundColor Cyan

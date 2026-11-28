@@ -295,12 +295,14 @@ public final class SparkTestSupport {
     return ParquetUnits.readAll(files, req.column(0), req.type(0), req.column(1), req.type(1));
   }
 
-  /** Total size in bytes of local files given as paths or {@code file:} URIs. */
+  /** Total size in bytes of local files given as paths or {@code file:} URIs (Windows-safe). */
   public static long bytes(List<String> files) {
     long total = 0;
+    org.apache.hadoop.conf.Configuration conf = new org.apache.hadoop.conf.Configuration();
     try {
       for (String f : files) {
-        total += Files.size(f.startsWith("file:") ? Paths.get(URI.create(f)) : Paths.get(f));
+        org.apache.hadoop.fs.Path hp = new org.apache.hadoop.fs.Path(f);
+        total += hp.getFileSystem(conf).getFileStatus(hp).getLen();
       }
     } catch (IOException e) {
       throw new UncheckedIOException(e);

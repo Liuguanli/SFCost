@@ -590,7 +590,14 @@ public final class ExperimentSupport {
 
   /** Deletes a local directory tree, given as a path or a {@code file:} URI (best-effort on Windows). */
   public static void delete(String dir) {
-    Path root = dir.startsWith("file:") ? Paths.get(java.net.URI.create(dir)) : Paths.get(dir);
+    String norm = dir;
+    if (norm.length() >= 3
+        && norm.charAt(0) == '/'
+        && Character.isLetter(norm.charAt(1))
+        && norm.charAt(2) == ':') {
+      norm = norm.substring(1);
+    }
+    Path root = norm.startsWith("file:") ? Paths.get(java.net.URI.create(norm)) : Paths.get(norm);
     if (!Files.exists(root)) {
       return;
     }

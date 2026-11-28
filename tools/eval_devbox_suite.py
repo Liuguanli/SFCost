@@ -1357,9 +1357,14 @@ def run_engines_bytecut(workspace: Path, paths: Dict[str, Path], mode: str,
 
     mvn = _maven_cmd()
     advisor_dir = ROOT / "sfc_layout_advisor"
+    mvn_env = os.environ.copy()
+    tmp_abs = str(work_tmp.resolve())
+    mvn_env["TEMP"] = tmp_abs
+    mvn_env["TMP"] = tmp_abs
+    mvn_env["TMPDIR"] = tmp_abs
     print(f"[engines] Building sfc_layout_advisor via {mvn} ...")
     subprocess.run([mvn, "-q", "-pl", "advisor-core,advisor-spark", "install", "-DskipTests"],
-                   cwd=advisor_dir, check=True)
+                   cwd=advisor_dir, env=mvn_env, check=True)
 
     results_dir = eng_dir / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
@@ -1388,13 +1393,13 @@ def run_engines_bytecut(workspace: Path, paths: Dict[str, Path], mode: str,
             f"-Dadvisor.experiment.rgBytes={rg_bytes}",
             f"-Dadvisor.experiment.tasks={tasks_str}",
             f"-Dadvisor.spark.master={master}",
-            f"-Dspark.test.argLine={_spark_argline(heap, work_tmp)}",
+            f"-Dadvisor.spark.heap={heap}",
         ]
         print(f"[engines] Running {eng} byte-cut suite (RG={rg_bytes // 1024} KB, tasks={tasks_str})...")
         t_e = time.perf_counter()
         log_path = results_dir / f"{eng}.log"
         with log_path.open("w", encoding="utf-8") as lf:
-            proc = subprocess.run(cmd, cwd=advisor_dir, stdout=lf, stderr=subprocess.STDOUT)
+            proc = subprocess.run(cmd, cwd=advisor_dir, env=mvn_env, stdout=lf, stderr=subprocess.STDOUT)
         if proc.returncode != 0:
             tail = "\n".join(log_path.read_text(encoding="utf-8", errors="ignore").splitlines()[-35:])
             raise RuntimeError(f"{eng} failed (exit {proc.returncode}). Tail of {log_path}:\n{tail}")
@@ -1898,9 +1903,13 @@ def generate_verdict() -> str:
     all_ok = bool(checks) and all(ok for _, ok, _ in checks)
     banner = "OVERALL VERDICT: READY TO PUSH TO GIT (ALL KEY GAINS VERIFIED)" if all_ok else "OVERALL VERDICT: REVIEW ITEMS MARKED 'CHECK' ABOVE"
     lines.insert(4, f"**{banner}**\n")
-    report_md = "\n".join(lines) + "\n"
+    report_md = "\n".join(lines).replace("\u2014", "--") + "\n"
     SYNC_DIR.mkdir(parents=True, exist_ok=True)
     (SYNC_DIR / "VERDICT.md").write_text(report_md, encoding="utf-8")
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+    except Exception:
+        pass
     print("\n" + "=" * 78)
     print(report_md.strip())
     print("=" * 78 + "\n")
