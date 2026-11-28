@@ -13,9 +13,10 @@ counts of adjacent cell pairs whose query membership changes. The
 Python provides configuration, batching, independent references, and optional
 Matplotlib visualizations.
 
-The repository also includes analytical cost helpers, reproducible Parquet
-examples, and legacy layout experiments. **A crossing count is not a
-disk-I/O count or a query-time prediction.**
+The repository also includes analytical R-tree I/O bounds, reproducible Parquet
+layout benchmarks, and an engine-neutral Java layout advisor for Apache Hudi,
+Apache Iceberg, and Delta Lake. **A crossing count is not a disk-I/O count or a
+query-time prediction.**
 
 <p align="center">
   <img src="docs/assets/crossings-2d.png" width="49%" alt="2D Z-order: four endpoint-membership crossings of a finite rectangle">
@@ -32,11 +33,67 @@ passages have no crossing markers.
 segment passing through a query when both endpoints are outside. The old
 geometric quantity remains available only as `boundary_intersections()`.
 
-**Contents:** [Quick start](#quick-start) · [Counting contract](#counting-contract) ·
+**Contents:** [Agent & quick-run playbook](#agent--quick-run-playbook-macos--linux--windows) ·
+[Quick start](#quick-start) · [Counting contract](#counting-contract) ·
 [Curve configuration](#curve-configuration) · [Batching and large grids](#batching-and-large-grids) ·
 [Visualization](#visualization) · [Verification](#verification) ·
 [Reproducing experiments](#reproducing-experiments-macos-linux-and-windows) ·
 [Repository layout](#repository-layout) · [GitHub contents](#github-contents)
+
+## Agent & quick-run playbook (macOS / Linux / Windows)
+
+If you (or an AI coding agent) just cloned this repository onto a new machine to run experiments, follow these **four steps in order**:
+
+### 1. Check prerequisites for your OS
+- **Native Windows (PowerShell, no WSL required):**
+  Requires **Python 3.9+**, **JDK 17+** (Spark 4.1 requires Java 17 or 21), and **Maven 3.9+**. If missing, install via WinGet:
+  ```powershell
+  winget install -e --id Python.Python.3.11
+  winget install -e --id Microsoft.OpenJDK.17
+  winget install -e --id Apache.Maven
+  ```
+  *(No C compiler or manual Hadoop setup is needed: `scripts\run_windows_devbox.ps1` auto-discovers `JAVA_HOME`/`mvn`, auto-downloads Hadoop `winutils.exe` + `hadoop.dll` into `C:\sfc_workspace\hadoop\bin`, and uses exact pure-Python 2D counters if GCC/Clang `__int128` is unavailable.)*
+- **macOS:**
+  ```bash
+  xcode-select --install 2>/dev/null || true
+  brew install python openjdk@17 maven
+  export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
+  ```
+- **Linux (Ubuntu / Debian):**
+  ```bash
+  sudo apt-get update && sudo apt-get install -y build-essential python3-venv python3-dev openjdk-17-jdk maven
+  ```
+
+### 2. Run the 2-minute `smoke` check FIRST (mandatory)
+- **Native Windows (PowerShell):**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode smoke
+  ```
+- **macOS / Linux:**
+  ```bash
+  ./scripts/run_unix.sh smoke
+  ```
+Confirm that `exp_results/VERDICT.md` prints:
+`OVERALL VERDICT: READY TO PUSH TO GIT (ALL KEY GAINS VERIFIED)`.
+
+### 3. Run the `full` evaluation suite
+- **Native Windows (stores all datasets, venv, and temp tables in `C:\sfc_workspace`):**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode full
+  ```
+- **macOS / Linux (stores temporary files in git-ignored `artifacts/devbox_workspace`):**
+  ```bash
+  ./scripts/run_unix.sh full
+  ```
+
+### 4. Inspect verdict & sync ONLY `exp_results/` via Git
+1. Read `exp_results/VERDICT.md` (and `exp_results/*.json`) to verify that every benchmark row shows `PASS`.
+2. Push **only** the compact JSON/Markdown summaries in `exp_results/` (`< 250 KB` total; **never** force-add `.parquet` datasets, `C:\sfc_workspace`, `artifacts/`, or Maven `target/`):
+   ```bash
+   git add exp_results
+   git commit -m "Update full evaluation results"
+   git push
+   ```
 
 ## What is included
 
@@ -56,10 +113,12 @@ geometric quantity remains available only as `boundary_intersections()`.
 ### Requirements
 
 - **Python 3.9 or newer.**
-- A **GCC/Clang-compatible C11 compiler** supporting `unsigned __int128`.
-  On macOS, install the Xcode Command Line Tools; on Linux, install your
-  distribution's C build tools. Native MSVC builds are not supported; use WSL
-  on Windows.
+- For the standalone `sfc_crossings` C extension (2D–6D native C core): a
+  **GCC/Clang-compatible C11 compiler** supporting `unsigned __int128` (Xcode
+  Command Line Tools on macOS; `gcc`/`clang` on Linux; LLVM/MinGW Clang or WSL
+  on Windows). Native MSVC (`cl.exe`) lacks `__int128`, so on Native Windows without
+  Clang/MinGW, `tools/eval_devbox_suite.py` automatically uses the exact
+  pure-Python 2D reference counters with zero setup.
 - Matplotlib is optional and needed only for plots. Counting itself has no
   third-party Python runtime dependencies.
 
@@ -499,7 +558,10 @@ or machine-local results.
 | Symptom | Resolution |
 |---|---|
 | `sfc-crossings C extension is not installed` | Activate the intended environment and run `python -m pip install -e ./sfc_crossings_lib` from the root |
-| Compiler or `__int128` errors | Use a compatible GCC/Clang toolchain; on Windows use WSL |
+| Compiler or `__int128` errors on Windows MSVC | For `eval_devbox_suite.py`, no action needed (falls back automatically to exact pure-Python 2D counters). To compile the C extension on Windows, use LLVM/MinGW Clang or WSL |
+| Spark / Hudi / Delta fails on Windows (`NativeIO` or path length) | Run via `scripts\run_windows_devbox.ps1`, which auto-installs `winutils.exe` + `hadoop.dll` and redirects temp/warehouse paths to short `C:\sfc_workspace\tmp` |
+| Spark fails with `UnsupportedClassVersionError` or module access errors | Ensure `JAVA_HOME` points to **JDK 17 or JDK 21** (Spark 4.1 does not run on Java 8 or 11) |
+| NYC TLC CDN download blocked by firewall/proxy | Re-run with `--offline` (uses a deterministic 18-column NYC hotspot fixture) or place `yellow_tripdata_2009-01.parquet` into `<workspace>/data/nyc/` |
 | Missing Matplotlib | Install `-e "./sfc_crossings_lib[plot]"` |
 | Plot exceeds `max_cells` | Use a smaller grid; counting large grids does not require plotting them |
 | `StateLimitExceeded` | Increase an explicitly chosen cap if resources permit, or use a smaller diagnostic query; do not interpret the exception as a zero count |

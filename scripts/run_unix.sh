@@ -10,6 +10,15 @@ WORKSPACE="${2:-artifacts/devbox_workspace}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# Auto-detect JDK 17 on macOS Homebrew if JAVA_HOME is unset
+if [[ -z "${JAVA_HOME:-}" ]] && command -v brew >/dev/null 2>&1; then
+  BREW_JDK="$(brew --prefix openjdk@17 2>/dev/null || true)"
+  if [[ -n "$BREW_JDK" && -d "$BREW_JDK/libexec/openjdk.jdk/Contents/Home" ]]; then
+    export JAVA_HOME="$BREW_JDK/libexec/openjdk.jdk/Contents/Home"
+    export PATH="$JAVA_HOME/bin:$PATH"
+  fi
+fi
+
 PYTHON_BIN="python3"
 if [[ -x "$ROOT/sfc_crossings_lib/.venv/bin/python" ]]; then
   PYTHON_BIN="$ROOT/sfc_crossings_lib/.venv/bin/python"

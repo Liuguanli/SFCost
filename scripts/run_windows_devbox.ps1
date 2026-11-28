@@ -42,11 +42,43 @@ $env:TMP  = $TmpDir
 
 if (-not $SkipEngines) {
     Write-Host "=== [2/4] Checking JDK 17+, Maven, and Hadoop winutils.exe ===" -ForegroundColor Cyan
+    # Auto-discover JAVA_HOME on Windows if not set in current session
+    if (-not $env:JAVA_HOME -or -not (Test-Path (Join-Path $env:JAVA_HOME "bin\java.exe"))) {
+        $JdkRoots = @(
+            "C:\Program Files\Microsoft\jdk-*",
+            "C:\Program Files\Eclipse Adoptium\jdk-*",
+            "C:\Program Files\Java\jdk-*",
+            "C:\Program Files\Amazon Corretto\jdk*"
+        )
+        $FoundJdk = Get-Item $JdkRoots -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match '17|21' } |
+            Sort-Object Name -Descending |
+            Select-Object -First 1
+        if ($FoundJdk) {
+            $env:JAVA_HOME = $FoundJdk.FullName
+            $env:PATH = "$(Join-Path $env:JAVA_HOME 'bin');$env:PATH"
+            Write-Host "Auto-detected JAVA_HOME: $env:JAVA_HOME" -ForegroundColor Green
+        }
+    }
     if (-not (Get-Command java -ErrorAction SilentlyContinue)) {
-        throw "Java (JDK 17+) not found in PATH. Install via: winget install Microsoft.OpenJDK.17"
+        throw "Java (JDK 17+) not found. Install via: winget install -e --id Microsoft.OpenJDK.17"
+    }
+    # Auto-discover Maven if installed via WinGet/Choco/Program Files but PATH not refreshed
+    if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) {
+        $MvnBins = @(
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Apache.Maven*\*\bin",
+            "C:\ProgramData\chocolatey\lib\maven\*\bin",
+            "C:\Program Files\Apache\maven*\bin",
+            "C:\tools\apache-maven*\bin"
+        )
+        $FoundMvn = Get-Item $MvnBins -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($FoundMvn) {
+            $env:PATH = "$($FoundMvn.FullName);$env:PATH"
+            Write-Host "Auto-detected Maven: $($FoundMvn.FullName)" -ForegroundColor Green
+        }
     }
     if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) {
-        throw "Maven not found in PATH. Install via: winget install Apache.Maven"
+        throw "Maven not found. Install via: winget install -e --id Apache.Maven"
     }
     $WinUtils = Join-Path $HadoopBin "winutils.exe"
     $HadoopDll = Join-Path $HadoopBin "hadoop.dll"
