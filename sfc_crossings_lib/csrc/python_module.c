@@ -125,10 +125,12 @@ static int parse_limit(PyObject *object, size_t *out) {
 }
 
 static int parse_metric(const char *name, sfc_metric *out) {
-    if (!strcmp(name, "geometric")) *out = SFC_GEOMETRIC;
-    else if (!strcmp(name, "endpoint")) *out = SFC_ENDPOINT;
+    if (!strcmp(name, "boundary_intersections") || !strcmp(name, "geometric"))
+        *out = SFC_BOUNDARY_INTERSECTIONS;
+    else if (!strcmp(name, "crossings") || !strcmp(name, "endpoint"))
+        *out = SFC_CROSSINGS;
     else {
-        PyErr_SetString(PyExc_ValueError, "metric must be geometric or endpoint");
+        PyErr_SetString(PyExc_ValueError, "metric must be crossings or boundary_intersections");
         return 0;
     }
     return 1;
@@ -312,9 +314,10 @@ done:
 static PyObject *build_info(PyObject *module, PyObject *unused) {
     (void)module;
     (void)unused;
-    return Py_BuildValue("{ss,ss,si,si,ss}", "source_sha256", SFC_SOURCE_SHA256,
+    return Py_BuildValue("{ss,ss,si,si,ss,ss}", "source_sha256", SFC_SOURCE_SHA256,
                          "compiler", __VERSION__, "api_version", SFC_API_VERSION,
-                         "count_capacity_bits", SFC_LIMBS * 32, "core", "C11");
+                         "count_capacity_bits", SFC_LIMBS * 32, "core", "C11",
+                         "crossing_semantics", SFC_CROSSING_SEMANTICS);
 }
 
 static PyMethodDef methods[] = {

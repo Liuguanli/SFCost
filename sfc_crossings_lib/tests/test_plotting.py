@@ -9,6 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from sfc_crossings import Curve
+from sfc_crossings import _reference as reference
 from sfc_crossings.plotting import plot_crossings
 
 
@@ -22,6 +23,11 @@ class PlottingTests(unittest.TestCase):
             count = curve.count(*query)
             fig = plot_crossings(curve, *query)
             self.assertIn(f"C={count}, independent events={count}", fig.axes[0].get_title())
+            self.assertIn("outside-to-outside=0", fig.texts[0].get_text())
+            self.assertEqual(count, reference.endpoint_count(curve, *query))
+            markers = sum(len(collection.get_offsets()) for collection in fig.axes[0].collections
+                          if hasattr(collection, "get_offsets") and collection.get_label().startswith(("Entry", "Exit")))
+            self.assertEqual(markers, count)
             with tempfile.TemporaryDirectory() as directory:
                 output = Path(directory) / "crossings.png"
                 fig.savefig(output)

@@ -90,12 +90,18 @@ def clip_segment(first, last, lower, upper):
                  if 0 < parameter < 1)
 
 
-def crossing_events(curve, lower, upper, *, max_cells=DEFAULT_MAX_CELLS, points=None):
+def contains(point, lower, upper):
+    return all(low <= coordinate < high for coordinate, low, high in zip(point, lower, upper))
+
+
+def _events(curve, lower, upper, crossings_only, max_cells, points):
     lower, upper = validate_query(curve, lower, upper)
     if points is None:
         points = path(curve, max_cells)
     events = []
     for segment, (first, last) in enumerate(zip(points, points[1:])):
+        if crossings_only and contains(first, lower, upper) == contains(last, lower, upper):
+            continue
         for parameter, kind in clip_segment(first, last, lower, upper):
             point = tuple(Fraction(2 * a + 1, 2) + parameter * (b - a)
                           for a, b in zip(first, last))
@@ -106,20 +112,29 @@ def crossing_events(curve, lower, upper, *, max_cells=DEFAULT_MAX_CELLS, points=
     return events
 
 
+def crossing_events(curve, lower, upper, *, max_cells=DEFAULT_MAX_CELLS, points=None):
+    """Locate only segments with exactly one endpoint in the query."""
+    return _events(curve, lower, upper, True, max_cells, points)
+
+
+def boundary_intersection_events(curve, lower, upper, *, max_cells=DEFAULT_MAX_CELLS, points=None):
+    """Locate all geometric entries/exits, including excluded outside passages."""
+    return _events(curve, lower, upper, False, max_cells, points)
+
+
 def geometric_count(curve, lower, upper, *, max_cells=DEFAULT_MAX_CELLS, points=None):
-    return len(crossing_events(curve, lower, upper, max_cells=max_cells, points=points))
+    return len(boundary_intersection_events(curve, lower, upper, max_cells=max_cells, points=points))
 
 
 def endpoint_count(curve, lower, upper, *, max_cells=DEFAULT_MAX_CELLS, points=None):
     lower, upper = validate_query(curve, lower, upper)
     if points is None:
         points = path(curve, max_cells)
-    membership = [all(low <= coordinate < high for coordinate, low, high in zip(point, lower, upper))
-                  for point in points]
+    membership = [contains(point, lower, upper) for point in points]
     return sum(a != b for a, b in zip(membership, membership[1:]))
 
 
-def structural_count(curve, lower, upper, *, metric="geometric", max_states=100000):
+def structural_count(curve, lower, upper, *, metric="crossings", max_states=100000):
     """Independent binary-prefix decomposition, including each child connector.
 
     Unlike the native carry families, this clips normalized boxes into the two
@@ -128,7 +143,7 @@ def structural_count(curve, lower, upper, *, metric="geometric", max_states=1000
     lower, upper = validate_query(curve, lower, upper)
     if curve.kind == "hilbert":
         raise ValueError("this structural reference is for bit-sequence curves")
-    if metric not in ("geometric", "endpoint"):
+    if metric not in ("crossings", "boundary_intersections", "geometric", "endpoint"):
         raise ValueError("unknown reference metric")
     if type(max_states) is not int or max_states < 1:
         raise ValueError("max_states must be a positive integer")
@@ -147,7 +162,7 @@ def structural_count(curve, lower, upper, *, metric="geometric", max_states=1000
         child_sides = sides.copy()
         child_sides[axis] = half
         for (low, high), weight in frontier.items():
-            if metric == "geometric":
+            if metric in ("boundary_intersections", "geometric"):
                 total += weight * len(clip_segment(first, last, low, high))
             else:
                 a = all(lo <= value < hi for value, lo, hi in zip(first, low, high))

@@ -1,5 +1,5 @@
 # Local manuscript and research-writing tools (not part of the source release).
-/paper/
+/paper
 /.github/skills/
 /.github/instructions/paper.instructions.md
 /TODO.md
@@ -77,3 +77,11 @@ htmlcov/
 *.pdf
 !/docs/assets/crossings-2d.png
 !/docs/assets/crossings-3d.png
+
+# Third-party engine sources (Hudi, Iceberg, Delta) fetched by
+# sfc_layout_advisor/scripts/fetch_frameworks.sh; never commit them.
+/frameworks/
+# Spark/Hive scratch output from the layout-advisor engine tests.
+/sfc_layout_advisor/**/spark-warehouse/
+/sfc_layout_advisor/**/metastore_db/
+/sfc_layout_advisor/**/derby.log

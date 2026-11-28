@@ -4,10 +4,10 @@ The local/global helpers were extracted from paper/generate_demos.py.
 They count grid structure, not records, row groups, or physical I/O.
 ``summarize`` instead scans the supplied sequence and is a reference method.
 
-``analytical_crossings`` counts endpoint membership transitions (X).
-``analytical_boundary_crossings`` counts actual boundary crossings of straight
-segments between cell centers, including two crossings for an outside-to-outside
-pass through the rectangle. These quantities differ for discontinuous orders.
+``analytical_crossings`` and ``analytical_boundary_crossings`` count endpoint
+membership changes (X). An outside-to-outside passage contributes zero.
+``analytical_boundary_intersections`` is a separate geometric diagnostic that
+includes such passages. It must not be used as a crossing or local-run count.
 Production crossings use sfc_crossings' C core. The independently callable
 ``*_reference`` functions retain the original Python algorithms.
 """
@@ -186,7 +186,7 @@ def analytical_cost_pair(p: int, curve: str, query: Query) -> Tuple[int, int]:
 
 
 def analytical_crossings_reference(p: int, curve: str, query: Query) -> int:
-    """Return endpoint membership transitions X, not geometric crossings."""
+    """Return independent endpoint crossings X, not boundary intersections."""
     n = validate_cost_query(p, curve, query)
     end = (n - 1, 0) if curve == "HC" else (n - 1, n - 1)
     return (
@@ -221,8 +221,8 @@ def _rise_reset_hits(
     return hits
 
 
-def analytical_boundary_crossings_reference(p: int, curve: str, query: Query) -> int:
-    """Count crossings of the finite rectangle by straight successor segments.
+def analytical_boundary_intersections_reference(p: int, curve: str, query: Query) -> int:
+    """Retained geometric-intersection diagnostic, not a crossing count.
 
     Cell (x, y) is placed at (x+1/2, y+1/2); query boundaries are integers.
     An outside-to-outside passage through the open interior counts twice.
@@ -267,19 +267,29 @@ def _native_curve(p: int, curve: str):
 
 
 def analytical_crossings(p: int, curve: str, query: Query) -> int:
-    """Return C-backed endpoint transitions X, not geometric crossings."""
-    validate_cost_query(p, curve, query)
-    return _native_curve(p, curve).endpoint_transitions(*query)
-
-
-def analytical_boundary_crossings(p: int, curve: str, query: Query) -> int:
-    """Return C-backed finite-side entries/exits for literal integer bounds."""
+    """Return C-backed crossings X; outside-to-outside passages contribute zero."""
     validate_cost_query(p, curve, query)
     return _native_curve(p, curve).count(*query)
 
 
+def analytical_boundary_crossings(p: int, curve: str, query: Query) -> int:
+    """Compatibility name for crossings, excluding outside-to-outside passages."""
+    return analytical_crossings(p, curve, query)
+
+
+def analytical_boundary_crossings_reference(p: int, curve: str, query: Query) -> int:
+    """Independent endpoint-based reference for the corrected crossing contract."""
+    return analytical_crossings_reference(p, curve, query)
+
+
+def analytical_boundary_intersections(p: int, curve: str, query: Query) -> int:
+    """Return geometric boundary intersections as a separately named diagnostic."""
+    validate_cost_query(p, curve, query)
+    return _native_curve(p, curve).boundary_intersections(*query)
+
+
 def analytical_local_cost(p: int, curve: str, query: Query) -> int:
-    """Derive local runs from native X, never from geometric crossings."""
+    """Derive local runs from native crossings X, never from boundary intersections."""
     n = validate_cost_query(p, curve, query)
     end = (n - 1, 0) if curve == "HC" else (n - 1, n - 1)
     return (

@@ -12,6 +12,7 @@ import math
 from pathlib import Path
 import shutil
 import sys
+import warnings
 
 import numpy as np
 
@@ -19,7 +20,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.sfc_cost_2d import analytical_boundary_crossings, analytical_crossings
+from tools.sfc_cost_2d import analytical_boundary_intersections, analytical_crossings
 from sfc_crossings.provenance import repository_backend, repository_source_names
 
 
@@ -33,6 +34,24 @@ COLORS = {"HC": "#276A9C", "ZC": "#C67520", "LEX": "#31816A", "RANDOM": "#73808A
 MARKERS = {"HC": "o", "ZC": "^", "LEX": "s", "RANDOM": "D"}
 
 
+def normalize_boundary_intersection_fields(row):
+    """Read historical geometric columns without reinterpreting them as crossings."""
+    aliases = {
+        "grid_boundary_crossings": "grid_boundary_intersections",
+        "grid_boundary_feature_seconds": "grid_boundary_intersection_seconds",
+    }
+    for old, new in aliases.items():
+        if old in row:
+            if new in row and row[new] != row[old]:
+                raise ValueError(f"conflicting historical and current diagnostic fields: {old}/{new}")
+            warnings.warn(
+                f"{old} is a historical geometric diagnostic, not crossings; reading it as {new}",
+                FutureWarning, stacklevel=2,
+            )
+            row[new] = row.pop(old)
+    return row
+
+
 def read_observations(path):
     with path.open(newline="", encoding="utf-8") as stream:
         rows = []
@@ -42,7 +61,7 @@ def read_observations(path):
                 row[key] = value if key in TEXT_FIELDS else (float(value) if value else None)
                 if isinstance(row[key], float) and not math.isfinite(row[key]):
                     raise ValueError(f"non-finite observation: {key}")
-            rows.append(row)
+            rows.append(normalize_boundary_intersection_fields(row))
     return rows
 
 
@@ -319,10 +338,10 @@ def make_report(output, run, env, datasets, files, rows, summaries, cells, poole
               if "memory_bytes" in env["hardware"] else env["hardware"]["memory_status"])
     lines = [
         "# Parquet layout pilot: measured results", "",
-        "**Metric clarification:** `grid_crossings` and `record_crossings` below are endpoint "
-        "membership transitions X, not geometric crossings of straight segments. The raw names "
-        "and values are retained for provenance. See [finite-boundary crossing analysis]"
-        "(geometric/REPORT.md) for the separately computed geometric metric and workload-level choices.",
+        "**Crossing contract:** `grid_crossings` and `record_crossings` count endpoint "
+        "membership changes X. A segment with both endpoints outside contributes zero, even if "
+        "its straight line passes through the query. See [boundary-intersection diagnostics]"
+        "(geometric/REPORT.md) for the separate geometric quantity; it is not a crossing count.",
         "",
         f"{len(datasets)} datasets x 5 query workloads x 4 layouts = **{len(summaries)} configurations**.",
         f"Each configuration has {n} paired queries; the table contains {len(rows)} query/layout observations.",
@@ -607,7 +626,7 @@ def make_figures(output, run, summaries, cells):
 
 
 def analyze_geometric_run(output):
-    """Recompute geometric features from queries only; never replace raw measurements."""
+    """Compare crossings with a separate intersection diagnostic; preserve raw measurements."""
     output = Path(output)
     native_backend = repository_backend(ROOT)
     run = json.loads((output / "run.json").read_text())
@@ -640,14 +659,14 @@ def analyze_geometric_run(output):
         rectangle = ((int(query["x1"]), int(query["y1"])), (int(query["x2"]), int(query["y2"])))
         for layout in ("HC", "ZC", "LEX"):
             transitions = analytical_crossings(p, layout, rectangle)
-            crossing = analytical_boundary_crossings(p, layout, rectangle)
-            if crossing < transitions or (crossing - transitions) % 2:
+            intersections = analytical_boundary_intersections(p, layout, rectangle)
+            if intersections < transitions or (intersections - transitions) % 2:
                 raise AssertionError("geometric and membership counts violate the passage identity")
             feature = {
                 "query_id": query["query_id"], "workload": query["workload"], "layout": layout, "bits": p,
                 **{key: int(query[key]) for key in ("x1", "y1", "x2", "y2")},
-                "grid_boundary_crossings": crossing, "grid_membership_transitions": transitions,
-                "outside_to_outside_passages": (crossing - transitions) // 2,
+                "grid_crossings": transitions, "grid_boundary_intersections": intersections,
+                "outside_to_outside_passages": (intersections - transitions) // 2,
             }
             features.append(feature)
             lookup[query["query_id"], layout] = feature
@@ -655,18 +674,18 @@ def analyze_geometric_run(output):
         if row["workload"] != by_id[row["query_id"]]["workload"]:
             raise ValueError("query and observation workload identities differ")
         if row["layout"] == "RANDOM":
-            if row["grid_crossings"] is not None or row.get("grid_boundary_crossings") is not None:
+            if row["grid_crossings"] is not None or row.get("grid_boundary_intersections") is not None:
                 raise ValueError("random record order has no defined analytical grid metric")
-            row["grid_boundary_crossings"] = None
+            row["grid_boundary_intersections"] = None
             continue
         feature = lookup[row["query_id"], row["layout"]]
-        if row["grid_crossings"] != feature["grid_membership_transitions"]:
+        if row["grid_crossings"] != feature["grid_crossings"]:
             raise ValueError("legacy grid_crossings do not match the endpoint-transition contract")
-        if ("grid_boundary_crossings" in row
-                and row["grid_boundary_crossings"] != feature["grid_boundary_crossings"]):
-            raise ValueError("recorded and recomputed geometric crossings differ")
-        row["grid_boundary_crossings"] = feature["grid_boundary_crossings"]
-    metrics = ("grid_boundary_crossings", "grid_crossings")
+        if ("grid_boundary_intersections" in row
+                and row["grid_boundary_intersections"] != feature["grid_boundary_intersections"]):
+            raise ValueError("recorded and recomputed boundary intersections differ")
+        row["grid_boundary_intersections"] = feature["grid_boundary_intersections"]
+    metrics = ("grid_crossings", "grid_boundary_intersections")
     summaries, cells = summarize_cells(rows, metrics)
     pooled = pooled_correlations(rows, metrics)
     centered = query_centered_correlations(rows, metrics)
@@ -681,20 +700,21 @@ def analyze_geometric_run(output):
     write_csv(directory / "workload_choices.csv", choices)
     write_csv(directory / "per_query_choices.csv", routing)
     fixed = fixed_layout_baselines(rows)
-    labels = {"grid_boundary_crossings": "Geometric C_boundary", "grid_crossings": "Membership X"}
+    labels = {"grid_crossings": "Crossings X", "grid_boundary_intersections": "Intersections (diagnostic)"}
     lines = [
-        "# Exact finite-boundary crossings: corrected pilot analysis", "",
+        "# Crossings and separate boundary-intersection diagnostics", "",
         "This is a post-hoc feature analysis of the existing measured queries, not a new I/O run.",
         "Parquet files, query bounds, raw observations, traces and timings are unchanged.",
         "", "## Metric contract", "",
         "Place cell (x,y) at (x+1/2,y+1/2) and connect consecutive full-grid keys by straight segments.",
-        "Count actual entries/exits across the four finite query sides. Outside-through-outside counts 2;",
-        "a corner tangency counts 0; entry or exit through a corner counts once, not once per incident side.",
-        "Integer bounds define the rectangle. Empty rectangles have zero crossings.",
+        "Crossings count adjacent endpoints with different query membership. Outside-through-outside",
+        "contributes 0: it does not interrupt a run of selected cells. Exactly one endpoint inside contributes 1.",
+        "Integer bounds define the rectangle. Empty and full-grid rectangles have zero crossings.",
         "",
-        "`grid_boundary_crossings` is this geometric count. The raw column `grid_crossings` remains",
-        "the old endpoint membership-transition count X; `record_crossings` is also a membership metric.",
-        "C_boundary = X + 2 * outside_to_outside_passages. Only X has the original local-run endpoint identity.",
+        "`grid_crossings` is this crossing count X; `record_crossings` applies the same rule to records.",
+        "`grid_boundary_intersections` is a separate straight-segment diagnostic, including two intersections",
+        "per outside passage. Historical `grid_boundary_crossings` values are read only as this diagnostic.",
+        "Intersections = X + 2 * outside_to_outside_passages. Only X determines local runs by endpoint correction.",
         "Neither metric is a row-group or byte count. Random record permutation has no full-grid curve here.",
         "",
         "The new analytical query path takes O(p) word operations for HC/ZC and O(1) for Linear,",
@@ -702,15 +722,15 @@ def analyze_geometric_run(output):
         "This complexity describes the feature calculation, not the physical reader.",
         "", "## Complete workload: one layout chosen before materialization", "",
         f"All {len(queries)} queries have equal weight. The same rectangles are used on both datasets.",
-        "", "| Layout | Total geometric crossings | Total membership X | Uniform mean read (KiB) | Clustered mean read (KiB) |",
+        "", "| Layout | Total crossings X | Diagnostic intersections | Uniform mean read (KiB) | Clustered mean read (KiB) |",
         "|---|---:|---:|---:|---:|",
     ]
     for layout in ("HC", "ZC", "LEX"):
         selected = [feature for feature in features if feature["layout"] == layout]
         measured = {row["dataset"]: row["mean_read_bytes"] / 1024 for row in fixed if row["layout"] == layout}
         lines.append(
-            f"| {layout} | {sum(row['grid_boundary_crossings'] for row in selected)} "
-            f"| {sum(row['grid_membership_transitions'] for row in selected)} "
+            f"| {layout} | {sum(row['grid_crossings'] for row in selected)} "
+            f"| {sum(row['grid_boundary_intersections'] for row in selected)} "
             f"| {measured['uniform']:.3f} | {measured['clustered']:.3f} |"
         )
     lines += [
@@ -733,7 +753,7 @@ def analyze_geometric_run(output):
         "", "## Fixed-range correlations", "",
         "Spearman correlations with the original file-interface returned bytes; each row holds",
         "dataset, window size and layout fixed. Undefined/constant predictors are not zero correlations.",
-        "", "| Dataset | Workload | Layout | Queries | Geometric C_boundary | Membership X |",
+        "", "| Dataset | Workload | Layout | Queries | Crossings X | Diagnostic intersections |",
         "|---|---|---|---:|---:|---:|",
     ]
     cell_lookup = {(row["dataset"], row["workload"], row["layout"], row["feature"], row["target"]): row
@@ -742,8 +762,8 @@ def analyze_geometric_run(output):
         key = row["dataset"], row["workload"], row["layout"]
         lines.append(
             f"| {' | '.join(key)} | {row['queries']} "
-            f"| {coefficient(cell_lookup[(*key, 'grid_boundary_crossings', 'trace_returned_bytes')])} "
-            f"| {coefficient(cell_lookup[(*key, 'grid_crossings', 'trace_returned_bytes')])} |"
+            f"| {coefficient(cell_lookup[(*key, 'grid_crossings', 'trace_returned_bytes')])} "
+            f"| {coefficient(cell_lookup[(*key, 'grid_boundary_intersections', 'trace_returned_bytes')])} |"
         )
     lines += [
         "", "## Matched-query layout differences", "",
@@ -758,8 +778,8 @@ def analyze_geometric_run(output):
             lines.append(f"| {row['dataset']} | {labels[row['feature']]} | {pearson_value} | {coefficient(row)} |")
     lines += [
         "", "## Scope and provenance", "",
-        "- The metric was clarified after the original experiment. This is exploratory reanalysis, not an unseen-query validation.",
-        "- Exact geometric counting does not prove that minimizing it minimizes Parquet reads.",
+        "- Crossing means endpoint membership change. Old intersection reports must not be read as crossing results.",
+        "- This is exploratory reanalysis, not an unseen-query validation; neither metric is a validated byte predictor.",
         "- Geometry follows the full grid; connecting consecutive occupied records is a different path.",
         "- The original FV/BV boundary routine is not assumed to be a geometric oracle. The independent reference uses exact rational segment clipping.",
         "- See `analysis.json` for input hashes, configuration and current source snapshots. No recorded old timing is relabeled as the new counter's timing.",
@@ -782,7 +802,10 @@ def analyze_geometric_run(output):
         if hashlib.sha256(path.read_bytes()).hexdigest() != hashes[path.name]:
             raise ValueError("raw input changed during geometric analysis")
     analysis = {
-        "schema": "finite-boundary-crossings-v1", "analyzed_utc": datetime.now(timezone.utc).isoformat(),
+        "schema": "crossings-and-boundary-intersections-v2",
+        "crossing_semantics": "endpoint-membership-v1",
+        "historical_column_aliases": {"grid_boundary_crossings": "grid_boundary_intersections"},
+        "analyzed_utc": datetime.now(timezone.utc).isoformat(),
         "input_sha256": hashes, "config": run["config"], "source_sha256": sources,
         "native_crossing_backend": native_backend,
         "observations": len(rows), "configuration_cells": len(summaries), "grid_query_layout_pairs": len(features),
@@ -853,7 +876,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_directory", type=Path)
     parser.add_argument("--geometric-only", action="store_true",
-                        help="write separate exact finite-boundary analysis without replacing the legacy analysis")
+                        help="write separate boundary-intersection diagnostics without replacing the main crossing analysis")
     args = parser.parse_args()
     if args.geometric_only:
         analyze_geometric_run(args.run_directory)

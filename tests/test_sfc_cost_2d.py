@@ -9,7 +9,7 @@ from sfc_crossings import CountingStats
 from tools import sfc_cost_2d as costs
 
 
-def segment_crossings(a, b, query):
+def segment_intersections(a, b, query):
     """Independent exact slab clipping of a straight center-to-center segment."""
     lower, upper = query
     if any(lo >= hi for lo, hi in zip(lower, upper)):
@@ -30,7 +30,18 @@ def segment_crossings(a, b, query):
     return int(enter > 0) + int(leave < 1)
 
 
-def geometric_crossings(order, query):
+def geometric_intersections(order, query):
+    return sum(segment_intersections(a, b, query) for a, b in zip(order, order[1:]))
+
+
+def segment_crossings(a, b, query):
+    lower, upper = query
+    inside_a = all(lo <= value < hi for value, lo, hi in zip(a, lower, upper))
+    inside_b = all(lo <= value < hi for value, lo, hi in zip(b, lower, upper))
+    return int(inside_a != inside_b)
+
+
+def crossings(order, query):
     return sum(segment_crossings(a, b, query) for a, b in zip(order, order[1:]))
 
 
@@ -53,20 +64,21 @@ def curve_orders(p):
     }
 
 
-class GeometricCrossingTests(unittest.TestCase):
+class CrossingTests(unittest.TestCase):
     def test_segment_passage_tangency_and_corner_entry(self):
         query = ((1, 1), (3, 3))
-        for a, b, expected in (
-            ((0, 1), (3, 1), 2),
-            ((0, 0), (3, 3), 2),
-            ((0, 1), (1, 0), 0),
-            ((0, 0), (1, 1), 1),
-            ((1, 1), (2, 2), 0),
-            ((0, 0), (0, 0), 0),
-            ((1, 1), (1, 1), 0),
+        for a, b, intersections, expected in (
+            ((0, 1), (3, 1), 2, 0),
+            ((0, 0), (3, 3), 2, 0),
+            ((0, 1), (1, 0), 0, 0),
+            ((0, 0), (1, 1), 1, 1),
+            ((1, 1), (2, 2), 0, 0),
+            ((0, 0), (0, 0), 0, 0),
+            ((1, 1), (1, 1), 0, 0),
         ):
             self.assertEqual(segment_crossings(a, b, query), expected)
             self.assertEqual(segment_crossings(b, a, query), expected)
+            self.assertEqual(segment_intersections(a, b, query), intersections)
 
     def test_all_rectangles_through_order_four(self):
         for p in range(5):
@@ -78,32 +90,37 @@ class GeometricCrossingTests(unittest.TestCase):
                             for y2 in range(y1 + 1, n + 1):
                                 query = ((x1, y1), (x2, y2))
                                 actual = costs.analytical_boundary_crossings(p, curve, query)
-                                expected = geometric_crossings(order, query)
+                                expected = crossings(order, query)
                                 self.assertEqual(actual, expected, (p, curve, query))
                                 transitions = costs.analytical_crossings(p, curve, query)
-                                self.assertGreaterEqual(actual, transitions)
-                                self.assertEqual((actual - transitions) % 2, 0)
+                                self.assertEqual(actual, transitions)
+                                intersections = costs.analytical_boundary_intersections(p, curve, query)
+                                self.assertEqual(intersections, geometric_intersections(order, query))
+                                self.assertGreaterEqual(intersections, actual)
+                                self.assertEqual((intersections - actual) % 2, 0)
                                 if curve == "HC":
-                                    self.assertEqual(actual, transitions)
+                                    self.assertEqual(actual, intersections)
 
-    def test_linear_outside_passages_are_not_membership_transitions(self):
+    def test_linear_outside_passages_are_not_crossings(self):
         query = ((2, 2), (4, 5))
         self.assertEqual(costs.analytical_crossings(3, "LEX", query), 4)
-        self.assertEqual(costs.analytical_boundary_crossings(3, "LEX", query), 10)
-        self.assertEqual(segment_crossings((2, 7), (3, 0), query), 2)
+        self.assertEqual(costs.analytical_boundary_crossings(3, "LEX", query), 4)
+        self.assertEqual(costs.analytical_boundary_intersections(3, "LEX", query), 10)
+        self.assertEqual(segment_crossings((2, 7), (3, 0), query), 0)
+        self.assertEqual(segment_intersections((2, 7), (3, 0), query), 2)
         self.assertFalse(costs.contains((2, 7), query))
         self.assertFalse(costs.contains((3, 0), query))
 
     def test_linear_and_morton_crossing_ranking_can_reverse(self):
         orders = curve_orders(3)
         for query, expected in (
-            (((1, 1), (3, 3)), {"LEX": 8, "ZC": 10}),
-            (((2, 2), (4, 4)), {"LEX": 8, "ZC": 2}),
-            (((2, 2), (4, 5)), {"LEX": 10, "ZC": 6}),
+            (((1, 1), (3, 3)), {"LEX": 4, "ZC": 8}),
+            (((2, 2), (4, 4)), {"LEX": 4, "ZC": 2}),
+            (((2, 2), (4, 5)), {"LEX": 4, "ZC": 4}),
         ):
-            for layout, crossings in expected.items():
-                self.assertEqual(geometric_crossings(orders[layout], query), crossings)
-                self.assertEqual(costs.analytical_boundary_crossings(3, layout, query), crossings)
+            for layout, count in expected.items():
+                self.assertEqual(crossings(orders[layout], query), count)
+                self.assertEqual(costs.analytical_boundary_crossings(3, layout, query), count)
 
     def test_linear_midpoint_and_edges(self):
         p, n = 4, 16
@@ -112,7 +129,7 @@ class GeometricCrossingTests(unittest.TestCase):
             for x1, x2 in ((0, 1), (0, n), (3, 4), (3, 9), (15, 16)):
                 query = ((x1, y1), (x2, y2))
                 self.assertEqual(costs.analytical_boundary_crossings(p, "LEX", query),
-                                 geometric_crossings(order, query), query)
+                                 crossings(order, query), query)
 
     def test_random_queries_at_larger_enumerable_orders(self):
         rng = random.Random(20261005)
@@ -125,7 +142,7 @@ class GeometricCrossingTests(unittest.TestCase):
                 query = ((x1, y1), (x2, y2))
                 for curve, order in orders.items():
                     self.assertEqual(costs.analytical_boundary_crossings(p, curve, query),
-                                     geometric_crossings(order, query), (p, curve, query))
+                                     crossings(order, query), (p, curve, query))
 
     def test_high_precision_has_bounded_work_without_enumeration(self):
         for p in (4, 8, 16, 17, 18, 19, 20, 32, 64):
@@ -140,7 +157,8 @@ class GeometricCrossingTests(unittest.TestCase):
                 self.assertEqual(stats.families, 2 * p)
                 self.assertGreaterEqual(actual, costs.analytical_crossings(p, "ZC", query))
             width = n - 2
-            self.assertEqual(costs.analytical_boundary_crossings(p, "LEX", query), 4 * width + 2)
+            self.assertEqual(costs.analytical_boundary_crossings(p, "LEX", query), 2 * width)
+            self.assertEqual(costs.analytical_boundary_intersections(p, "LEX", query), 4 * width + 2)
             for curve in ("HC", "ZC", "LEX"):
                 self.assertEqual(costs.analytical_boundary_crossings(p, curve, ((0, 0), (n, n))), 0)
 
@@ -168,7 +186,7 @@ class GeometricCrossingTests(unittest.TestCase):
                     for query in queries:
                         low, high = query
                         expected = sum(
-                            bool(segment_crossings(a, b, query) or costs.contains(a, query) or costs.contains(b, query))
+                            bool(segment_intersections(a, b, query) or costs.contains(a, query) or costs.contains(b, query))
                             for a, b in segments
                         )
                         actual = costs._rise_reset_hits(

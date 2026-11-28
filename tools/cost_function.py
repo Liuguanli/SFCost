@@ -31,9 +31,10 @@ def _inclusive_crossing_box(query_range, d):
     return box
 
 
-def _geometric_migration_notice(name):
+def _crossing_migration_notice(name):
     warnings.warn(
-        name + " now returns exact geometric crossings from the C library; "
+        name + " now returns exact endpoint-membership crossings from the C library "
+        "(outside-to-outside passages count 0); "
         "the prior calculation is available as " + name + "_reference",
         FutureWarning, stacklevel=3,
     )
@@ -533,7 +534,7 @@ def calculate_in_out_hilbert_reference(query_list, p=4, n=2):
 
 def calculate_in_out_hilbert(query_list, p=4, n=2):
     """Sum native crossings for boxes with literal lower/upper boundaries."""
-    _geometric_migration_notice("calculate_in_out_hilbert")
+    _crossing_migration_notice("calculate_in_out_hilbert")
     return sum(_crossing_curve("hc", p, n).count_many(query_list))
 
 
@@ -543,7 +544,7 @@ def calculate_in_out_hilbert_edge(dim_vals, ranges, p=4, n=2):
         raise ValueError("the horizontal-side adapter is 2D; use Curve.count for ND boxes")
     if len(dim_vals) != len(ranges):
         raise ValueError("each boundary must have one tangential interval")
-    _geometric_migration_notice("calculate_in_out_hilbert_edge")
+    _crossing_migration_notice("calculate_in_out_hilbert_edge")
     curve = _crossing_curve("hc", p, n)
     side = 1 << p
     boxes = []
@@ -643,7 +644,7 @@ def count_move_in_out(query, query_range_length=10, page_size=100, d=2):
     """Retain legacy 2D query scaling, then count exact crossings in C."""
     if d != 2:
         raise ValueError("legacy page scaling is 2D; use Curve.count for ND boxes")
-    _geometric_migration_notice("count_move_in_out")
+    _crossing_migration_notice("count_move_in_out")
     dim_low, dim_high = query[:d], query[d:]
     x, y = dim_high[0] - dim_low[0], dim_high[1] - dim_low[1]
     cell_size = ceil(sqrt(x + y) * page_size)
@@ -830,8 +831,8 @@ def calculate_in_out_zc_reference(query_range, bit_num=4, d=2, pattern_shift=[0,
 
 
 def calculate_in_out_zc(query_range, bit_num=4, d=2, pattern_shift=[0,0], *, axis_order=None):
-    """Native geometric count; this legacy adapter accepts inclusive cells."""
-    _geometric_migration_notice("calculate_in_out_zc")
+    """Native endpoint-membership crossings; this adapter accepts inclusive cells."""
+    _crossing_migration_notice("calculate_in_out_zc")
     curve = _crossing_curve("zc", bit_num, d, axis_order)
     return curve.count(*_inclusive_crossing_box(query_range, d))
 
@@ -867,8 +868,8 @@ def calculate_in_out_lc_reference(query_range, bit_num=4, d=2, pattern_shift=[0,
 
 
 def calculate_in_out_lc(query_range, bit_num=4, d=2, pattern_shift=[0,0], *, axis_order=None):
-    """Native geometric count, replacing the legacy minimum-side heuristic."""
-    _geometric_migration_notice("calculate_in_out_lc")
+    """Native endpoint-membership crossings, not the legacy minimum-side heuristic."""
+    _crossing_migration_notice("calculate_in_out_lc")
     curve = _crossing_curve("lc", bit_num, d, axis_order)
     return curve.count(*_inclusive_crossing_box(query_range, d))
 

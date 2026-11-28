@@ -9,6 +9,7 @@ import runpy
 import tempfile
 import unittest
 from unittest.mock import patch
+import warnings
 
 import numpy as np
 
@@ -34,6 +35,9 @@ class CostAndAnalysisTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 oracle.crossings_per_segment(query)
         self.assertEqual(int(oracle.crossings_per_segment(((2, 1), (2, 3))).sum()), 0)
+        outside = verify_geometry.SegmentOracle([[0, 0], [3, 3]])
+        self.assertEqual(int(outside.crossings_per_segment(((1, 1), (3, 3))).sum()), 0)
+        self.assertEqual(int(outside.boundary_intersections_per_segment(((1, 1), (3, 3))).sum()), 2)
 
     def test_full_grid_audit_preserves_inputs_and_reports_mismatches(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -43,7 +47,8 @@ class CostAndAnalysisTests(unittest.TestCase):
             query = {"query_id": "Q", "workload": "W1", "x1": 0, "y1": 0, "x2": 1, "y2": 1}
             run.write_csv(root / "queries.csv", [query])
             features = [
-                {**query, "layout": layout, "bits": 1, "grid_boundary_crossings": 1}
+                {**query, "layout": layout, "bits": 1, "grid_boundary_intersections": 1,
+                 "grid_crossings": 1}
                 for layout in verify_geometry.LAYOUTS
             ]
             feature_path = root / "geometric/grid_features.csv"
@@ -56,12 +61,14 @@ class CostAndAnalysisTests(unittest.TestCase):
             self.assertEqual(report["compared_pairs"], 3)
             self.assertEqual(report["segments_per_curve"], 3)
             self.assertEqual(report["mismatches"], [])
+            self.assertEqual(report["recorded_crossing_pairs"], 3)
+            self.assertEqual(report["crossing_semantics"], "endpoint-membership-v1")
             for path, content in original.items():
                 self.assertEqual(path.read_bytes(), content)
             output = root / "geometric/verification"
             self.assertEqual(report["counts_sha256"],
                              hashlib.sha256((output / "full_curve_counts.csv").read_bytes()).hexdigest())
-            features[0]["grid_boundary_crossings"] = 2
+            features[0]["grid_crossings"] = 2
             run.write_csv(feature_path, features)
             with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(AssertionError, "1 mismatched"):
                 verify_geometry.audit(root)
@@ -71,6 +78,21 @@ class CostAndAnalysisTests(unittest.TestCase):
             self.assertEqual(failed["mismatches"][0]["layout"], "HC")
             self.assertEqual(failed["mismatches"][0]["recorded_error"], 1)
             self.assertEqual(failed["mismatches"][0]["analytical_error"], 0)
+
+    def test_historical_geometry_columns_are_not_reinterpreted_as_crossings(self):
+        row = {"grid_crossings": 4, "grid_boundary_crossings": 10,
+               "grid_boundary_feature_seconds": 0.1}
+        with self.assertWarnsRegex(FutureWarning, "historical geometric diagnostic"):
+            normalized = analyze.normalize_boundary_intersection_fields(row.copy())
+        self.assertEqual(normalized, {
+            "grid_crossings": 4, "grid_boundary_intersections": 10,
+            "grid_boundary_intersection_seconds": 0.1,
+        })
+        self.assertEqual(row["grid_boundary_crossings"], 10)
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            analyze.normalize_boundary_intersection_fields({
+                "grid_boundary_crossings": 10, "grid_boundary_intersections": 4,
+            })
 
     def test_common_crossing_contract(self):
         helpers = runpy.run_path(str(run.ROOT / "tests/test_hilbert_cost_2d_reference.py"))
@@ -179,11 +201,11 @@ class CostAndAnalysisTests(unittest.TestCase):
             for layout, crossing, byte_count in measurements:
                 rows.append({
                     "dataset": "uniform", "workload": "W1", "query_id": query_id,
-                    "layout": layout, "grid_boundary_crossings": crossing,
+                    "layout": layout, "grid_boundary_intersections": crossing,
                     "grid_crossings": 0 if layout == "ZC" else 1,
                     "trace_returned_bytes": byte_count,
                 })
-        choices = analyze.workload_selection_diagnostics(rows, "grid_boundary_crossings")
+        choices = analyze.workload_selection_diagnostics(rows, "grid_boundary_intersections")
         self.assertEqual({row["workload"] for row in choices}, {"W1", "ALL"})
         for row in choices:
             self.assertEqual(row["queries"], 2)
@@ -194,7 +216,7 @@ class CostAndAnalysisTests(unittest.TestCase):
         transition_choices = analyze.workload_selection_diagnostics(rows, "grid_crossings")
         self.assertTrue(all(row["predicted_layouts"] == "ZC" for row in transition_choices))
         with self.assertRaises(ValueError):
-            analyze.workload_selection_diagnostics(rows[:-1], "grid_boundary_crossings")
+            analyze.workload_selection_diagnostics(rows[:-1], "grid_boundary_intersections")
 
     def test_shared_plot_limits_include_both_datasets(self):
         import matplotlib.figure
@@ -261,6 +283,7 @@ class PilotIntegrationTests(unittest.TestCase):
         self.assertEqual(manifest["status"], "complete")
         self.assertEqual(manifest["configuration_cells"], 40)
         self.assertEqual(manifest["observations"], 120)
+        self.assertEqual(manifest["crossing_semantics"], "endpoint-membership-v1")
         with (self.output / "native_timings.csv").open() as stream:
             self.assertEqual(len(list(csv.DictReader(stream))), 120)
         rows = analyze.read_observations(self.output / "observations.csv")
@@ -272,12 +295,12 @@ class PilotIntegrationTests(unittest.TestCase):
             self.assertLessEqual(row["matching_row_groups_oracle"], row["candidate_row_groups"])
             if row["layout"] == "RANDOM":
                 self.assertIsNone(row["grid_crossings"])
-                self.assertIsNone(row["grid_boundary_crossings"])
+                self.assertIsNone(row["grid_boundary_intersections"])
             else:
                 self.assertLessEqual(row["record_crossings"], row["grid_crossings"])
-                self.assertGreaterEqual(row["grid_boundary_crossings"], row["grid_crossings"])
+                self.assertGreaterEqual(row["grid_boundary_intersections"], row["grid_crossings"])
                 if row["layout"] == "HC":
-                    self.assertEqual(row["grid_boundary_crossings"], row["grid_crossings"])
+                    self.assertEqual(row["grid_boundary_intersections"], row["grid_crossings"])
 
     def test_geometric_reanalysis_preserves_raw_measurements(self):
         names = ("queries.csv", "observations.csv", "features.csv", "native_timings.csv",
@@ -294,7 +317,28 @@ class PilotIntegrationTests(unittest.TestCase):
         with (self.output / "geometric/workload_choices.csv").open() as stream:
             choices = list(csv.DictReader(stream))
         self.assertEqual(len(choices), 24)
-        self.assertEqual({row["feature"] for row in choices}, {"grid_boundary_crossings", "grid_crossings"})
+        self.assertEqual({row["feature"] for row in choices}, {"grid_boundary_intersections", "grid_crossings"})
+        report = (self.output / "geometric/REPORT.md").read_text()
+        self.assertIn("contributes 0", report)
+        self.assertIn("not a crossing count", (self.output / "REPORT.md").read_text())
+
+    def test_historical_observations_are_read_without_rewriting_raw_values(self):
+        names = ("run.json", "queries.csv", "observations.csv")
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            for name in names:
+                content = (self.output / name).read_bytes()
+                if name == "observations.csv":
+                    content = content.replace(b"grid_boundary_intersections", b"grid_boundary_crossings")
+                    content = content.replace(b"grid_boundary_intersection_seconds", b"grid_boundary_feature_seconds")
+                (output / name).write_bytes(content)
+            original = (output / "observations.csv").read_bytes()
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always", FutureWarning)
+                result = analyze.analyze_geometric_run(output)
+            self.assertTrue(caught)
+            self.assertEqual(result["schema"], "crossings-and-boundary-intersections-v2")
+            self.assertEqual((output / "observations.csv").read_bytes(), original)
 
     def test_geometric_reanalysis_rejects_wrong_legacy_semantics(self):
         rows = analyze.read_observations(self.output / "observations.csv")

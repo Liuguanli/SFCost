@@ -25,18 +25,21 @@ class NativeIntegrationTests(unittest.TestCase):
         query = ((2, 2), (4, 5))
         with patch.object(costs, "analytical_local_cost_reference", side_effect=AssertionError("fallback")), \
                 patch.object(costs, "analytical_boundary_crossings_reference", side_effect=AssertionError("fallback")):
-            for name, expected in (("HC", 4), ("ZC", 6), ("LEX", 10)):
-                self.assertEqual(costs.analytical_boundary_crossings(3, name, query), expected)
+            for name, intersections in (("HC", 4), ("ZC", 6), ("LEX", 10)):
+                self.assertEqual(costs.analytical_boundary_crossings(3, name, query), 4)
+                self.assertEqual(costs.analytical_boundary_intersections(3, name, query), intersections)
                 self.assertEqual(costs.analytical_crossings(3, name, query), 4)
                 self.assertEqual(costs.analytical_local_cost(3, name, query), 2)
                 self.assertEqual(costs.analytical_local_cost(3, name, ((0, 0), (8, 8))), 1)
 
     def test_python_references_remain_independent(self):
         with patch.object(Curve, "count", side_effect=AssertionError("native oracle")), \
+                patch.object(Curve, "boundary_intersections", side_effect=AssertionError("native oracle")), \
                 patch.object(Curve, "endpoint_transitions", side_effect=AssertionError("native oracle")):
             for name, expected in (("HC", 4), ("ZC", 6), ("LEX", 10)):
                 query = ((2, 2), (4, 5))
-                self.assertEqual(costs.analytical_boundary_crossings_reference(3, name, query), expected)
+                self.assertEqual(costs.analytical_boundary_intersections_reference(3, name, query), expected)
+                self.assertEqual(costs.analytical_boundary_crossings_reference(3, name, query), 4)
                 self.assertEqual(costs.analytical_crossings_reference(3, name, query), 4)
                 self.assertEqual(costs.analytical_local_cost_reference(3, name, query), 2)
             self.assertEqual(legacy.calculate_in_out_lc_reference(((2, 2), (3, 4)), 3), 2)
@@ -45,12 +48,12 @@ class NativeIntegrationTests(unittest.TestCase):
             self.assertEqual(costs.analytical_boundary_crossings_reference(
                 128, "LEX", ((0, 0), (n, n))), 0)
 
-    def test_legacy_adapters_flag_intentional_geometric_changes(self):
+    def test_legacy_adapters_flag_endpoint_crossing_semantics(self):
         for function, query, expected in (
-            (legacy.calculate_in_out_zc, ((1, 2), (1, 2)), 4),
-            (legacy.calculate_in_out_lc, ((2, 2), (3, 4)), 10),
+            (legacy.calculate_in_out_zc, ((1, 2), (1, 2)), 2),
+            (legacy.calculate_in_out_lc, ((2, 2), (3, 4)), 4),
         ):
-            with self.assertWarnsRegex(FutureWarning, "exact geometric crossings"):
+            with self.assertWarnsRegex(FutureWarning, "exact endpoint-membership crossings"):
                 self.assertEqual(function(query, bit_num=3), expected)
         with self.assertWarns(FutureWarning):
             self.assertEqual(legacy.calculate_in_out_hilbert([((2, 2), (4, 5))], p=3), 4)
@@ -123,7 +126,7 @@ class NativeIntegrationTests(unittest.TestCase):
                 self.assertEqual(list(reference.path(curve)), ordered)
                 lower, upper = (1,) * d, (3,) * (d - 1) + (2,)
                 self.assertEqual(curve.count(lower, upper),
-                                 reference.geometric_count(curve, lower, upper, points=ordered))
+                                 reference.endpoint_count(curve, lower, upper, points=ordered))
 
     def test_notebook_native_entry_points(self):
         for name in ("demo.ipynb", "Figures.ipynb", "hilbert.ipynb"):
@@ -142,7 +145,7 @@ class NativeIntegrationTests(unittest.TestCase):
             if name == "hilbert.ipynb":
                 self.assertEqual(namespace["calculate_in_out_hilbert"](((2, 2), (4, 5)), p=3), 4)
             else:
-                self.assertEqual(namespace["calculate_in_out"](((1, 2), (1, 2)), bit_num=3), 4)
+                self.assertEqual(namespace["calculate_in_out"](((1, 2), (1, 2)), bit_num=3), 2)
                 import matplotlib
                 matplotlib.use("Agg")
                 import matplotlib.pyplot as plt
@@ -150,13 +153,14 @@ class NativeIntegrationTests(unittest.TestCase):
                 with patch.object(plt, "show"):
                     figures = namespace["plot_bmc"]("YXYXYX", [((2, 2), (3, 4))])
                     self.assertEqual(len(figures), 1)
-                    self.assertIn("C=6, independent events=6", figures[0].axes[0].get_title())
+                    self.assertIn("C=4, independent events=4", figures[0].axes[0].get_title())
                     plt.close(figures[0])
             self.assertTrue(found)
 
     def test_source_snapshots_include_native_code_and_reject_stale_builds(self):
         info = repository_backend(ROOT)
         self.assertEqual(info["core"], "C11")
+        self.assertEqual(info["crossing_semantics"], "endpoint-membership-v1")
         names = repository_source_names(ROOT)
         self.assertIn("sfc_crossings_lib/csrc/bmc.c", names)
         self.assertIn("sfc_crossings_lib/src/sfc_crossings/_api.py", names)

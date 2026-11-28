@@ -6,7 +6,8 @@
 #define SFC_MAX_DIMENSIONS 6
 #define SFC_MAX_PRECISION 64
 #define SFC_MAX_SEQUENCE 384
-#define SFC_API_VERSION 1
+#define SFC_API_VERSION 2
+#define SFC_CROSSING_SEMANTICS "endpoint-membership-v1"
 
 typedef enum {
     SFC_OK = 0,
@@ -17,7 +18,12 @@ typedef enum {
 } sfc_status;
 
 typedef enum { SFC_BMC, SFC_Z_ORDER, SFC_LINEAR, SFC_HILBERT } sfc_kind;
-typedef enum { SFC_GEOMETRIC, SFC_ENDPOINT } sfc_metric;
+typedef enum {
+    SFC_BOUNDARY_INTERSECTIONS = 0,
+    SFC_CROSSINGS = 1,
+    SFC_GEOMETRIC = SFC_BOUNDARY_INTERSECTIONS,
+    SFC_ENDPOINT = SFC_CROSSINGS
+} sfc_metric;
 
 /* top=1, value=0 represents the literal boundary 2**64. */
 typedef struct {
@@ -56,7 +62,9 @@ typedef struct sfc_context sfc_context;
 sfc_status sfc_create(const sfc_config *config, sfc_context **out, sfc_error *error);
 void sfc_destroy(sfc_context *context);
 
-/* max_states=0 means no caller-imposed state cap. Contexts are immutable. */
+/* SFC_CROSSINGS counts endpoint membership changes; outside-through-outside is 0.
+ * SFC_BOUNDARY_INTERSECTIONS is a separate geometric diagnostic.
+ * max_states=0 means no caller-imposed state cap. Contexts are immutable. */
 sfc_status sfc_count(
     const sfc_context *context, const sfc_box *box, sfc_metric metric,
     size_t max_states, sfc_big *out, sfc_stats *stats, sfc_error *error

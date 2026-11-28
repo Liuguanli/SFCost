@@ -125,7 +125,7 @@ sfc_status sfc_count(
     size_t max_states, sfc_big *out, sfc_stats *stats, sfc_error *error
 ) {
     if (!out) return sfc_fail(error, SFC_INVALID, "count output pointer is required");
-    if (metric != SFC_GEOMETRIC && metric != SFC_ENDPOINT)
+    if (metric != SFC_BOUNDARY_INTERSECTIONS && metric != SFC_CROSSINGS)
         return sfc_fail(error, SFC_INVALID, "unknown crossing metric");
     sfc_query query;
     sfc_status status = sfc_validate_box(context, box, &query, error);
@@ -178,7 +178,7 @@ sfc_status sfc_count_many(
 ) {
     if (!context || (length && (!boxes || !out)))
         return sfc_fail(error, SFC_INVALID, "batch input/output pointers are required");
-    if (metric != SFC_GEOMETRIC && metric != SFC_ENDPOINT)
+    if (metric != SFC_BOUNDARY_INTERSECTIONS && metric != SFC_CROSSINGS)
         return sfc_fail(error, SFC_INVALID, "unknown crossing metric");
     for (size_t i = 0; i < length; ++i) {
         sfc_status status = sfc_count(context, &boxes[i], metric, max_states, &out[i], NULL, error);

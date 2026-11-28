@@ -17,8 +17,8 @@ class StructuralTests(unittest.TestCase):
                 for _ in range(20):
                     intervals = [sorted(rng.sample(range((1 << p) + 1), 2)) for p in bits]
                     lower, upper = tuple(x[0] for x in intervals), tuple(x[1] for x in intervals)
-                    for metric, oracle in (("geometric", reference.geometric_count),
-                                           ("endpoint", reference.endpoint_count)):
+                    for metric, oracle in (("boundary_intersections", reference.geometric_count),
+                                           ("crossings", reference.endpoint_count)):
                         self.assertEqual(reference.structural_count(curve, lower, upper, metric=metric),
                                          oracle(curve, lower, upper, points=points))
 
@@ -45,8 +45,8 @@ class StructuralTests(unittest.TestCase):
                             expected = reference.structural_count(curve, lower, upper)
                             self.assertEqual(curve.count(lower, upper), expected)
                             self.assertEqual(
-                                curve.endpoint_transitions(lower, upper),
-                                reference.structural_count(curve, lower, upper, metric="endpoint"),
+                                curve.boundary_intersections(lower, upper),
+                                reference.structural_count(curve, lower, upper, metric="boundary_intersections"),
                             )
                 bits = tuple(p - axis for axis in range(d))
                 sequence = [axis for axis, width in enumerate(bits) for _ in range(width)]

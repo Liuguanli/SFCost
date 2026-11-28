@@ -18,16 +18,25 @@ class ContractTests(unittest.TestCase):
     def check_curve(self, curve, queries):
         points = reference.path(curve)
         queries = list(queries)
-        geometric = curve.count_many(queries)
+        crossings = curve.count_many(queries)
+        geometric = curve.boundary_intersections_many(queries)
         endpoint = curve.endpoint_transitions_many(queries)
-        for query, count, transitions in zip(queries, geometric, endpoint):
+        for query, count, intersections, transitions in zip(queries, crossings, geometric, endpoint):
             with self.subTest(curve=curve.configuration(), query=query):
-                self.assertEqual(count, reference.geometric_count(curve, *query, points=points))
+                self.assertEqual(count, reference.endpoint_count(curve, *query, points=points))
+                self.assertEqual(count, len(reference.crossing_events(curve, *query, points=points)))
+                self.assertEqual(intersections, reference.geometric_count(curve, *query, points=points))
                 self.assertEqual(transitions, reference.endpoint_count(curve, *query, points=points))
                 self.assertEqual(count, curve.count(*query))
+                self.assertEqual(count, transitions)
+                self.assertEqual(intersections, curve.boundary_intersections(*query))
                 self.assertEqual(transitions, curve.endpoint_transitions(*query))
-                self.assertGreaterEqual(count, transitions)
-                self.assertEqual((count - transitions) % 2, 0)
+                self.assertGreaterEqual(intersections, count)
+                self.assertEqual((intersections - count) % 2, 0)
+                inside = [reference.contains(point, *query) for point in points]
+                runs = sum(value and (index == 0 or not inside[index - 1])
+                           for index, value in enumerate(inside))
+                self.assertEqual(2 * runs, count + inside[0] + inside[-1])
 
     def test_documented_distinct_metrics(self):
         lower, upper = (2, 2), (4, 5)
@@ -37,8 +46,35 @@ class ContractTests(unittest.TestCase):
             (Curve.linear((3, 3)), 10),
             (Curve.hilbert(3, 2), 4),
         ):
-            self.assertEqual(curve.count(lower, upper), expected)
+            self.assertEqual(curve.count(lower, upper), 4)
+            self.assertEqual(curve.boundary_intersections(lower, upper), expected)
             self.assertEqual(curve.endpoint_transitions(lower, upper), 4)
+
+    def test_outside_passages_never_become_crossings_or_plot_markers(self):
+        for curve, query, expected, excluded in (
+            (Curve.z_order((3, 3), (0, 1)), ((2, 2), (4, 5)), 6, 1),
+            (Curve.z_order((3, 3), (1, 0)), ((2, 2), (4, 5)), 4, 1),
+            (Curve.bmc((3, 3), "XXYXYY"), ((2, 2), (4, 5)), 6, 2),
+            (Curve.linear((3, 3)), ((2, 2), (4, 5)), 4, 3),
+            (Curve.z_order((2,) * 3), ((1,) * 3, (3,) * 3), 16, 3),
+            (Curve.bmc((2,) * 3, "XZYXYZ"), ((1,) * 3, (3,) * 3), 16, 3),
+            (Curve.linear((2,) * 3), ((1,) * 3, (3,) * 3), 8, 9),
+        ):
+            points = reference.path(curve)
+            events = reference.crossing_events(curve, *query, points=points)
+            self.assertEqual(curve.count(*query), expected)
+            self.assertEqual(len(events), expected)
+            self.assertEqual(curve.boundary_intersections(*query), expected + 2 * excluded)
+            excluded_segments = {
+                index for index, (first, last) in enumerate(zip(points, points[1:]))
+                if not reference.contains(first, *query) and not reference.contains(last, *query)
+                and len(reference.clip_segment(first, last, *query)) == 2
+            }
+            self.assertEqual(len(excluded_segments), excluded)
+            self.assertTrue(excluded_segments.isdisjoint(event.segment for event in events))
+            self.assertTrue(all(reference.contains(points[event.segment], *query)
+                                != reference.contains(points[event.segment + 1], *query)
+                                for event in events))
 
     def test_all_short_bmc_sequences(self):
         for bits in ((0, 0), (0, 3), (2, 2), (1, 3), (1, 1, 1), (1, 2, 1)):
@@ -109,6 +145,9 @@ class ContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"query\[0\]"):
             curve.count_many([((False, 0), (1, 1))])
         self.assertEqual(curve.count_many([]), [])
+        self.assertEqual(curve.boundary_intersections_many([]), [])
+        with self.assertRaisesRegex(ValueError, r"query\[1\]"):
+            curve.boundary_intersections_many([((0, 0), (1, 1)), ((0, 0), (9, 1))])
 
     def test_no_reference_fallback_and_bounded_work(self):
         stats = CountingStats()
@@ -124,6 +163,8 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(StateLimitExceeded):
             Curve.hilbert(8, 3).count((13, 29, 17), (217, 238, 221), max_states=1)
         self.assertEqual(len(backend_info()["source_sha256"]), 64)
+        self.assertEqual(backend_info()["api_version"], 2)
+        self.assertEqual(backend_info()["crossing_semantics"], "endpoint-membership-v1")
 
     def test_context_reuse_and_concurrency(self):
         curve = Curve.hilbert(16, 4)
@@ -135,13 +176,16 @@ class ContractTests(unittest.TestCase):
 
     def test_events_and_corner_semantics(self):
         lower, upper = (1, 1), (3, 3)
-        for first, last, expected in (
-            ((0, 1), (3, 1), 2), ((0, 0), (3, 3), 2),
-            ((0, 1), (1, 0), 0), ((0, 0), (1, 1), 1),
+        curve = Curve.z_order((2, 2))
+        for first, last, intersections, crossings in (
+            ((0, 1), (3, 1), 2, 0), ((0, 0), (3, 3), 2, 0),
+            ((0, 1), (1, 0), 0, 0), ((0, 0), (1, 1), 1, 1),
         ):
-            self.assertEqual(len(reference.clip_segment(first, last, lower, upper)), expected)
+            self.assertEqual(len(reference.clip_segment(first, last, lower, upper)), intersections)
+            self.assertEqual(len(reference.crossing_events(
+                curve, lower, upper, points=[first, last])), crossings)
         events = reference.crossing_events(Curve.linear((3, 3)), (2, 2), (4, 5))
-        self.assertEqual(len(events), 10)
+        self.assertEqual(len(events), 4)
         self.assertTrue(all(event.faces for event in events))
         with self.assertRaisesRegex(ValueError, "max_cells"):
             reference.path(Curve.z_order((64, 64)))

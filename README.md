@@ -1,31 +1,36 @@
-# SFC_Bound
+# SFCost
 
 **Exact space-filling-curve crossings, with a C core and a Python interface.**
 
-[![Tests](https://github.com/Liuguanli/SFC_Bound/actions/workflows/tests.yml/badge.svg)](https://github.com/Liuguanli/SFC_Bound/actions/workflows/tests.yml)
+[![Tests](https://github.com/Liuguanli/SFCost/actions/workflows/tests.yml/badge.svg)](https://github.com/Liuguanli/SFCost/actions/workflows/tests.yml)
 ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB)
 ![C11 core](https://img.shields.io/badge/Core-C11-00599C)
 ![2 to 6 dimensions](https://img.shields.io/badge/Dimensions-2--6-0F766E)
 
 Configure an SFC once, submit multidimensional query boxes, and obtain exact
-counts of where the curve enters or exits their finite boundaries. The
+counts of adjacent cell pairs whose query membership changes. The
 [`sfc_crossings`](sfc_crossings_lib/README.md) package handles the counting in C;
 Python provides configuration, batching, independent references, and optional
 Matplotlib visualizations.
 
 The repository also includes analytical cost helpers, reproducible Parquet
-examples, and legacy layout experiments. **A geometric crossing count is not a
+examples, and legacy layout experiments. **A crossing count is not a
 disk-I/O count or a query-time prediction.**
 
 <p align="center">
-  <img src="docs/assets/crossings-2d.png" width="49%" alt="2D Z-order: six geometric crossings of a finite rectangle">
-  <img src="docs/assets/crossings-3d.png" width="49%" alt="3D Hilbert: twelve geometric crossings of a finite box">
+  <img src="docs/assets/crossings-2d.png" width="49%" alt="2D Z-order: four endpoint-membership crossings of a finite rectangle">
+  <img src="docs/assets/crossings-3d.png" width="49%" alt="3D Hilbert: twelve endpoint-membership crossings of a finite box">
 </p>
 
-The markers show entries and exits independently located by exact segment
-clipping, then checked against the native count. Left: an 8-by-8 Z-order grid,
-MSB sequence `YXYXYX`, with 6 crossings. Right: a 4-by-4-by-4 Hilbert grid with
-12 crossings.
+The markers show entries and exits on segments with exactly one endpoint
+inside, independently located by exact clipping and checked against the native
+count. Left: an 8-by-8 Z-order grid, MSB sequence `YXYXYX`, with 4 crossings.
+Right: a 4-by-4-by-4 Hilbert grid with 12 crossings. Outside-to-outside
+passages have no crossing markers.
+
+**0.2.0 correction:** `count()` and `count_many()` no longer count a straight
+segment passing through a query when both endpoints are outside. The old
+geometric quantity remains available only as `boundary_intersections()`.
 
 **Contents:** [Quick start](#quick-start) · [Counting contract](#counting-contract) ·
 [Curve configuration](#curve-configuration) · [Batching and large grids](#batching-and-large-grids) ·
@@ -43,6 +48,7 @@ MSB sequence `YXYXYX`, with 6 crossings. Right: a 4-by-4-by-4 Hilbert grid with
 | Diagnostic plots | 2D/3D cell-center paths, finite query boundaries, and entry/exit markers |
 | Independent references | Exact rational clipping, binary-prefix decomposition, and retained Python Hilbert algorithms |
 | Storage examples | Real DuckDB/Parquet queries with separate structural, byte-read, and timing measurements |
+| Java layout advisor | Scores Hudi, Iceberg, and Delta layouts for a weighted query set, emits the engine configuration, and logs each decision ([guide](sfc_layout_advisor/README.md)) |
 
 ## Quick start
 
@@ -59,8 +65,8 @@ MSB sequence `YXYXYX`, with 6 crossings. Right: a 4-by-4-by-4 Hilbert grid with
 From a checkout:
 
 ```bash
-git clone https://github.com/Liuguanli/SFC_Bound.git
-cd SFC_Bound
+git clone https://github.com/Liuguanli/SFCost.git
+cd SFCost
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -85,7 +91,7 @@ from sfc_crossings import Curve
 
 curve = Curve.bmc(bits=(3, 3), sequence="YXYXYX")
 crossings = curve.count(lower=(2, 2), upper=(4, 5))
-assert crossings == 6
+assert crossings == 4
 ```
 
 This is an 8-by-8 grid. The curve connects consecutive cell centers, and the
@@ -103,35 +109,38 @@ The query uses half-open cell membership, `[lower, upper)`. Its geometric
 interior is open; integer query boundaries never contain a cell center.
 **Do not add 1 to the upper bound.**
 
-| Segment behavior | Geometric count |
+| Segment behavior | Crossing count |
 |---|---:|
 | Outside to inside | 1 |
 | Inside to outside | 1 |
-| Both endpoints outside, passing through the interior | 2 |
+| Both endpoints outside, even when passing through the interior | 0 |
 | Both endpoints inside | 0 |
 | Tangency without entering the interior | 0 |
-| Entry or exit exactly through a corner | 1 per event, not per incident face |
+| Corner entry/exit with exactly one endpoint inside | 1, not per incident face |
 
 A 2D query has four finite sides; a 3D query has six faces; a d-dimensional
 query has `2*d` faces. Empty queries and whole-grid queries return zero.
 Malformed, reversed, noninteger, or out-of-domain bounds raise errors.
-Repeated intersections at the same coordinates on different segments are
+Repeated crossings at the same coordinates on different qualifying segments are
 separate events.
 
-### Geometric crossings are not endpoint transitions
+### Crossings, selected runs, and an optional geometric diagnostic
 
-`endpoint_transitions()` counts changes in membership between consecutive
-endpoints. It ignores outside-through-outside passages:
+`count()` and `endpoint_transitions()` are synonyms. Both count changes in
+membership between consecutive endpoints. A pass-through with both endpoints
+outside does not interrupt any selected run, so contributes zero. To inspect
+the separate straight-segment geometry, explicitly request the diagnostic:
 
 ```python
 from sfc_crossings import Curve
 
 linear = Curve.linear(bits=(3, 3))
-assert linear.count((2, 2), (4, 5)) == 10
+assert linear.count((2, 2), (4, 5)) == 4
 assert linear.endpoint_transitions((2, 2), (4, 5)) == 4
+assert linear.boundary_intersections((2, 2), (4, 5)) == 10
 ```
 
-Only endpoint transitions `X` determine the number of contiguous selected runs:
+Crossings `X` determine the number of contiguous selected runs:
 
 ```text
 2 * local_runs = X + inside(first_cell) + inside(last_cell)
@@ -139,7 +148,8 @@ Only endpoint transitions `X` determine the number of contiguous selected runs:
 
 A whole-grid query has zero crossings but one selected run. Neither metric is
 automatically the number of row groups, bytes read, or physical I/Os.
-See the [geometric derivation](docs/geometric-crossings.md).
+The diagnostic adds two intersections for each outside-to-outside passage;
+never use it in the run identity. See the [definitions and derivations](docs/geometric-crossings.md).
 
 ## Curve configuration
 
@@ -154,8 +164,8 @@ from sfc_crossings import Curve
 xy = Curve.z_order(bits=(3, 3), axis_order=(0, 1))
 yx = Curve.z_order(bits=(3, 3), axis_order=(1, 0))
 
-assert xy.count((2, 2), (4, 5)) == 8  # XYXYXY, MSB first
-assert yx.count((2, 2), (4, 5)) == 6  # YXYXYX, MSB first
+assert xy.count((2, 2), (4, 5)) == 6  # XYXYXY, MSB first
+assert yx.count((2, 2), (4, 5)) == 4  # YXYXYX, MSB first
 ```
 
 The default Z-order reverses axis IDs, matching `tools.sfc_cost_2d.morton_key`:
@@ -185,8 +195,9 @@ x_major = Curve.linear(bits=(3, 3), axis_order=(0, 1))
 y_major = Curve.linear(bits=(3, 3), axis_order=(1, 0))
 ```
 
-Linear concatenates coordinate bits. Its long wraparound segments are included
-in geometric counting rather than treated as disconnected rows or columns.
+Linear concatenates coordinate bits. Its wraparound segments follow the same
+endpoint rule as every other edge: one endpoint inside contributes one;
+both outside contributes zero, regardless of the drawn line.
 
 ### Hilbert: dimensions, permutations, and reflections
 
@@ -216,8 +227,9 @@ from sfc_crossings import Curve
 
 curve = Curve.z_order(bits=(3, 3), axis_order=(1, 0))
 queries = [((2, 2), (4, 5)), ((0, 0), (8, 8))]
-assert curve.count_many(queries) == [6, 0]
+assert curve.count_many(queries) == [4, 0]
 assert curve.endpoint_transitions_many(queries) == [4, 0]
+assert curve.boundary_intersections_many(queries) == [6, 0]
 ```
 
 An invalid batch raises with the failing query index rather than returning
@@ -268,6 +280,8 @@ Use a 3D curve and three-coordinate bounds for a 3D figure. Plotting returns a
 Matplotlib `Figure` and can accept a matching existing axes object.
 
 Plots deliberately enumerate small paths to locate exact crossing events.
+They omit markers on every outside-to-outside passage, including long ZC,
+BMC, and Linear jumps; the full path is still drawn.
 The default **65,536-cell limit** is checked before allocation; larger plots
 raise an error rather than silently sampling. This limit does not restrict
 analytical counting.
@@ -363,21 +377,23 @@ configurations, not a turnkey deployment.
 
 ### Compatibility with older callers
 
-`tools.sfc_cost_2d` keeps geometric crossings, endpoint transitions, and
-local/global costs separate. Production crossing functions use the C library;
-the original Python calculations remain named `*_reference`.
+`tools.sfc_cost_2d.analytical_crossings` and its compatibility name
+`analytical_boundary_crossings` both return endpoint crossings from C.
+`analytical_boundary_intersections` is the separate geometric diagnostic.
+Local/global costs are unchanged; the original Python calculations remain
+named `*_reference`.
 
 Legacy `tools.cost_function.calculate_in_out_zc` and `calculate_in_out_lc`
 still accept **inclusive cell indices**. They explicitly convert the upper
 indices and emit a `FutureWarning` because the old estimates are not generally
-equal to exact geometric counts. Use `inclusive_cell_bounds` only for such
+equal to exact endpoint crossings. Use `inclusive_cell_bounds` only for such
 legacy inputs:
 
 ```python
 from sfc_crossings import Curve, inclusive_cell_bounds
 
 curve = Curve.linear((3, 3))
-assert curve.count(*inclusive_cell_bounds((2, 2), (3, 4))) == 10
+assert curve.count(*inclusive_cell_bounds((2, 2), (3, 4))) == 4
 ```
 
 The legacy `tools.ordering.ZCOrdering` encoder uses MSB `(x,y)` order; the shared
@@ -399,6 +415,7 @@ SFC_Bound/
 |-- examples/parquet_range_layout/
 |                             Self-contained Parquet demo and compact fixtures
 |-- parquet_layout_pilot/      Reproducible storage experiment source
+|-- sfc_layout_advisor/        Java layout advisor: core, Spark adapter, engine tests
 |-- notebooks/                Retained exploratory and experiment notebooks
 |-- config/exps/              Legacy experiment configuration examples
 |-- scala/                    Legacy Spark/Hudi experiment code
@@ -424,6 +441,7 @@ This is a **source-focused repository**:
 | Compact deterministic Parquet JSON/CSV/SVG test fixtures | Generated Parquet files, datasets, query workloads, indexes, and databases |
 | Build/dependency manifests and CI | Virtual environments, native binaries, caches, IDE settings, and `.env` files |
 | Experiment runners and analysis code | Logs, raw traces, archived pilot runs, and generated result directories |
+| Java advisor source, Maven POMs, and engine integration tests | Engine sources in `frameworks/` (from `sfc_layout_advisor/scripts/fetch_frameworks.sh`) and Maven `target/` output |
 
 Put new generated artifacts under `artifacts/` or the pilot's `results/`;
 both are ignored. Curated fixtures are intentional exceptions because tests

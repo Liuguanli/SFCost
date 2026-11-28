@@ -22,7 +22,7 @@ def examples():
     return [
         ("zc_xy_2d", Curve.z_order((3, 3), (0, 1)), query2),
         ("zc_yx_2d", Curve.z_order((3, 3), (1, 0)), query2),
-        ("zc_legacy_difference_2d", Curve.z_order((3, 3)), ((1, 2), (2, 3))),
+        ("zc_pass_through_2d", Curve.z_order((3, 3)), ((1, 2), (2, 3))),
         ("bmc_2d", Curve.bmc((3, 3), "XXYXYY"), query2),
         ("linear_2d", Curve.linear((3, 3)), query2),
         ("hilbert_2d", Curve.hilbert(3, 2), query2),
@@ -55,7 +55,12 @@ def generate(output):
         records.append({
             "name": name, **curve.configuration(), "lower": lower, "upper": upper,
             "native_count": str(count), "independent_events": str(len(events)),
-            "endpoint_transitions": str(curve.endpoint_transitions(lower, upper)),
+            "metric": "crossings",
+            "crossing_semantics": "endpoint-membership-v1",
+            "boundary_intersections": str(curve.boundary_intersections(lower, upper)),
+            "excluded_pass_throughs": str(
+                (curve.boundary_intersections(lower, upper) - count) // 2
+            ),
             "image": image.name, "image_sha256": sha256(image.read_bytes()).hexdigest(),
         })
     report = {

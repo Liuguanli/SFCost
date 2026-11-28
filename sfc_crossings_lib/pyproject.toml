@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sfc-crossings"
-version = "0.1.0"
-description = "Exact finite-boundary SFC crossing counts with a standalone C core"
+version = "0.2.0"
+description = "Exact endpoint-membership SFC crossing counts with a standalone C core"
 requires-python = ">=3.9"
 readme = "README.md"
 

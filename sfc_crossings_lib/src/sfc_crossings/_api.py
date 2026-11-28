@@ -11,6 +11,12 @@ except ImportError as exc:
         "Build it with: python -m pip install -e ./sfc_crossings_lib"
     ) from exc
 
+if _native.build_info()["api_version"] != 2:
+    raise ImportError(
+        "The sfc-crossings C extension uses an older API. "
+        "Rebuild with: python -m pip install -e ./sfc_crossings_lib"
+    )
+
 
 StateLimitExceeded = _native.StateLimitExceeded
 Axis = Union[int, str]
@@ -116,10 +122,16 @@ class Curve:
         return len(self.bits)
 
     def count(self, lower, upper, *, max_states=None, stats=None) -> int:
-        return self._count(lower, upper, "geometric", max_states, stats)
+        """Count adjacent endpoint membership changes; outside-through-outside is 0."""
+        return self._count(lower, upper, "crossings", max_states, stats)
 
     def endpoint_transitions(self, lower, upper, *, max_states=None, stats=None) -> int:
-        return self._count(lower, upper, "endpoint", max_states, stats)
+        """Explicit synonym for count."""
+        return self.count(lower, upper, max_states=max_states, stats=stats)
+
+    def boundary_intersections(self, lower, upper, *, max_states=None, stats=None) -> int:
+        """Geometric diagnostic, not crossings: an outside passage contributes 2."""
+        return self._count(lower, upper, "boundary_intersections", max_states, stats)
 
     def _count(self, lower, upper, metric, max_states, stats):
         if stats is not None and not isinstance(stats, CountingStats):
@@ -131,10 +143,13 @@ class Curve:
         return value
 
     def count_many(self, queries, *, max_states=None):
-        return _native.count_many(self._handle, queries, "geometric", max_states)
+        return _native.count_many(self._handle, queries, "crossings", max_states)
 
     def endpoint_transitions_many(self, queries, *, max_states=None):
-        return _native.count_many(self._handle, queries, "endpoint", max_states)
+        return self.count_many(queries, max_states=max_states)
+
+    def boundary_intersections_many(self, queries, *, max_states=None):
+        return _native.count_many(self._handle, queries, "boundary_intersections", max_states)
 
     def configuration(self):
         return {

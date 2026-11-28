@@ -13,17 +13,18 @@ The previously recorded local reference run has 40 configurations, 2,000
 observations, and 6,000 native timing samples; its eight main Parquet files
 total 9.161 MiB. Those run artifacts are not bundled with this repository.
 
-**Crossing correction:** the original `grid_crossings` column measured
-whole-query endpoint membership transitions, not straight-segment boundary
-crossings. Its values and all physical measurements are preserved.
-The geometric analysis (`results/main/geometric/REPORT.md` in the local
-reference run) computes the requested finite-boundary count separately,
-without rerunning SQL.
-Across the same 250 queries its totals are HC 84,238, ZC 168,136 and
-LEX 165,400, so minimum total geometric crossing selects HC, matching
-the best fixed measured layout on both datasets. It misses the clustered
-W1/W2 winners, however; this is not a validated general byte predictor.
-Earlier crossing-only conclusions apply to membership X, not the new metric.
+**Crossing definition:** `grid_crossings` already measures the correct quantity:
+whole-query endpoint membership changes. An outside-to-outside passage counts
+zero, even when its drawn segment passes through the query. These values and
+all physical measurements are preserved. The previously named
+`grid_boundary_crossings` instead contains geometric intersections and must
+not be interpreted as crossings; new outputs call it `grid_boundary_intersections`.
+
+For the same 250 retained queries, crossing totals are HC 84,238, ZC 167,352,
+and LEX 83,100. They select LEX, not HC, whereas the geometric diagnostic
+selected HC. The best fixed measured layout was HC on both datasets, so the
+diagnostic's layout-choice conclusion must not be attributed to crossings.
+Neither quantity is a validated general byte predictor.
 
 ## Platform choice
 
@@ -66,8 +67,8 @@ records are independently read back and checked.
 ## Existing code reused
 
 - [`tools/sfc_cost_2d.py`](../tools/sfc_cost_2d.py): the existing paper's
-  exact HC/ZC/LEX contracts, now backed by `sfc_crossings` for geometric and
-  endpoint counts; original Python algorithms remain named references.
+  exact HC/ZC/LEX contracts, now backed by `sfc_crossings` for endpoint crossings
+  and separately named boundary intersections; original Python algorithms remain references.
 - [`tools/hilbert_cost_2d_reference.py`](../tools/hilbert_cost_2d_reference.py):
   the established analytical Hilbert counter and compatible point encoder.
 - [`examples/parquet_range_layout/demo.py`](../examples/parquet_range_layout/demo.py):
@@ -79,19 +80,20 @@ Future runs/audits snapshot the C library and Python binding sources, record
 the loaded extension's fingerprint, and reject stale builds. Existing
 measurement-time source snapshots and raw results are not rewritten.
 
-## Geometric crossings and membership transitions, kept separate
+## Crossings and geometric diagnostics, kept separate
 
-**Geometric grid crossing** (`grid_boundary_crossings`) counts entries and
-exits of straight segments connecting consecutive full-grid cell centers.
-Crossing through a query with both endpoints outside counts twice; merely
-touching a corner counts zero. Sides are finite, not complete axis cuts.
-The [definition and derivation](../docs/geometric-crossings.md) give exact
-O(p) HC/ZC and O(1) Linear calculations, with no sampling or grid enumeration.
+**Grid crossings X** (`grid_crossings`) count changes of the whole-query
+endpoint membership bit. Exactly one endpoint inside contributes one;
+both outside contributes zero. The local-run identity is
+`2*local_runs = X + inside(first) + inside(last)`.
 
-**Grid membership transitions X** retain the legacy raw name `grid_crossings`.
-They count only changes of the whole-query endpoint membership bit. The
-local-run endpoint identity uses X, not geometric crossings. Both grid
-quantities are available for HC/ZC/LEX independently of the dataset.
+**Geometric boundary intersections** (`grid_boundary_intersections`) are a
+separate diagnostic of the drawn straight segments. They include two for an
+outside passage and zero for tangency. Sides are finite, not complete axis
+cuts. The diagnostic equals `X + 2*outside_passages`, not the crossing count.
+Both quantities are available for HC/ZC/LEX independently of the dataset.
+The [definitions and derivations](../docs/geometric-crossings.md) give exact
+O(p) HC/ZC and O(1) Linear calculations, without sampling or grid enumeration.
 
 **Record-order membership transitions** (`record_crossings`) scan the actual sorted/shuffled record sequence
 using the existing `summarize` reference. It is available for all four layouts,
@@ -102,18 +104,22 @@ membership transitions only; it is not a geometric subsequence identity.
 Random record order has no analytical full-grid crossing here: its analytical
 entries are not applicable, never zero-filled or pooled with record-order values.
 
-New runs record both grid metrics separately. For the local reference run,
+New runs record both grid metrics separately and identify their crossing
+contract as `endpoint-membership-v1`. Readers explicitly warn when mapping
+historical `grid_boundary_crossings` to the diagnostic column, and reject
+conflicting old/new values instead of silently relabeling data. For the local reference run,
 `results/main/geometric/` is a post-hoc sidecar containing 750 query/structured-layout
 feature pairs, correlations, per-query diagnostics, and whole-workload choices.
 It preserves the original source snapshots and measurement-time timings;
 none of those timings are relabeled as timings of the new counter.
 
-The local reference run's `geometric/verification/full_curve_audit.json`
-checks all 750 feature pairs against integer line-side intersections of
-every successor segment, with zero mismatches. Linear's 165,400 crossings
-include 82,300 from outside-to-outside passages; those long wraps are not
-omitted. A [small, fully enumerated example](../docs/geometric-crossings.md#why-linear-can-cross-less-often-than-zc)
-shows why Linear can nevertheless cross less often than ZC.
+The earlier audit in the local reference run checked the geometric diagnostic.
+The current verifier checks crossings independently by endpoint membership
+and checks intersections separately by integer line-side arithmetic.
+Linear's 41,150 outside passages contribute **zero crossings**; its crossing
+total is 83,100, not the diagnostic 165,400. A
+[small, fully enumerated example](../docs/geometric-crossings.md#why-linear-can-cross-less-often-than-zc)
+shows how grouping the selected cells determines the crossing count.
 
 ## Actual query cost and controls
 
@@ -169,15 +175,15 @@ MPLCONFIGDIR=parquet_layout_pilot/.matplotlib \
   parquet_layout_pilot/results/local-run
 ```
 
-To compute only the separate geometric analysis while preserving the legacy
-derived tables and plots:
+To compute only the separate intersection diagnostic while preserving the
+main derived tables and plots (the CLI flag retains its historical name):
 
 ```bash
 parquet_layout_pilot/.venv/bin/python -B parquet_layout_pilot/analyze.py \
   parquet_layout_pilot/results/local-run --geometric-only
 ```
 
-Independently audit the saved geometric values without rerunning SQL:
+Independently audit both saved metrics without rerunning SQL:
 
 ```bash
 parquet_layout_pilot/.venv/bin/python -B parquet_layout_pilot/verify_geometry.py \
@@ -187,9 +193,13 @@ parquet_layout_pilot/.venv/bin/python -B parquet_layout_pilot/verify_geometry.py
 This optional verifier enumerates full grids, supports at most 10 coordinate
 bits, and writes only `geometric/verification/full_curve_counts.csv` and
 `geometric/verification/full_curve_audit.json`. It is not the low-overhead
-estimator. The CSV preserves per-query comparisons and single/double-crossing
-segment counts; the JSON records input/source hashes and the independent
-rational-clipping preflight.
+estimator. The CSV preserves crossing comparisons, diagnostic intersections,
+and excluded outside-passage counts. The JSON records the semantic contract,
+input/source hashes, independent endpoint/clipping preflight, and how many
+recorded crossing values were available. Historical diagnostic-only records
+are not presented as verified recorded crossings. Use a copy of the three
+input files (`run.json`, `queries.csv`, `geometric/grid_features.csv`) when
+auditing an archived run, so its earlier verification artifacts remain intact.
 
 ## Evidence and interpretation
 
@@ -217,14 +227,14 @@ Each run includes:
   latest derived analysis; original measurement-time snapshots stay unchanged.
 - `integrity.json`: full-matrix read/profile/timing replay and an independent
   vectorized check of every record-order crossing against stored Parquet rows.
-- `geometric/`: corrected finite-boundary features and analysis with independent
+- `geometric/`: crossings and separate boundary-intersection diagnostics with independent
   raw-input hashes and current source snapshots; original raw files stay unchanged.
 - `REPORT.md` and plots: measured environment, datasets, comparisons and caveats.
 
 Undefined correlation is not a failed SQL run or a zero coefficient. In
 particular, fixed-size square queries can have constant analytical LEX costs.
 High pooled correlation alone does not establish that a predictor chooses the
-best layout. The geometric analysis tests one layout per complete workload,
+best layout. The separate diagnostic analysis tests one layout per complete workload,
 not just switching layouts per query. Record-order and metadata-based diagnostics use information that
 is unavailable to a cheap pre-layout estimator; they must not be reported as its
 performance. This small seeded synthetic-data study is not a claim about

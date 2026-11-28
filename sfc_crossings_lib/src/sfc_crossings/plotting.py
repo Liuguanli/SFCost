@@ -70,11 +70,11 @@ def plot_crossings(curve, lower, upper, *, max_cells=_reference.DEFAULT_MAX_CELL
     ax.set_title(
         f"{curve.kind.upper()} | {curve.dimensions}D | bits={curve.bits}\n"
         f"{description}\n"
-        f"Boundary crossings: C={count}, independent events={len(events)}",
+        f"Crossings: C={count}, independent events={len(events)}",
         fontsize=10,
     )
     ax.legend(loc="upper left", fontsize=8)
-    fig.text(0.5, 0.02, f"lower={lower}, upper={upper} | pass-through=2, tangent=0",
+    fig.text(0.5, 0.02, f"lower={lower}, upper={upper} | outside-to-outside=0",
              ha="center", fontsize=8)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     return fig

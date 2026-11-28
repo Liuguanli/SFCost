@@ -39,7 +39,7 @@ def verify(output, repository=None):
 
         def compare(curve, query, metric, expected, oracle):
             nonlocal case_id
-            operation = curve.count if metric == "geometric" else curve.endpoint_transitions
+            operation = curve.count if metric == "crossings" else curve.boundary_intersections
             actual = operation(*query)
             row = {
                 "case_id": case_id, "configuration": json.dumps(curve.configuration()),
@@ -64,8 +64,8 @@ def verify(output, repository=None):
                 for _ in range(30):
                     intervals = [sorted(rng.sample(range((1 << p) + 1), 2)) for p in bits]
                     query = tuple(x[0] for x in intervals), tuple(x[1] for x in intervals)
-                    for metric, oracle in (("geometric", reference.geometric_count),
-                                           ("endpoint", reference.endpoint_count)):
+                    for metric, oracle in (("crossings", reference.endpoint_count),
+                                           ("boundary_intersections", reference.geometric_count)):
                         expected = oracle(curve, *query, points=points)
                         compare(curve, query, metric, expected, "exact_decoding_and_clipping")
             for p in (32, 64):
@@ -83,7 +83,7 @@ def verify(output, repository=None):
                          tuple(1 << width for width in curve.bits[:-1]) + (2,)),
                     ]
                     for query in queries:
-                        for metric in ("geometric", "endpoint"):
+                        for metric in ("crossings", "boundary_intersections"):
                             expected = reference.structural_count(curve, *query, metric=metric)
                             compare(curve, query, metric, expected, "independent_binary_prefixes")
         if repository is not None:
@@ -101,11 +101,12 @@ def verify(output, repository=None):
                 for x, y in itertools.product(intervals, repeat=2):
                     query = (x[0], y[0]), (x[1], y[1])
                     for name, curve in curves:
-                        compare(curve, query, "geometric",
-                                costs.analytical_boundary_crossings_reference(p, name, query),
-                                "retained_2d_analytical")
-                        compare(curve, query, "endpoint", costs.analytical_crossings_reference(p, name, query),
-                                "retained_2d_endpoint")
+                        compare(curve, query, "crossings",
+                                costs.analytical_crossings_reference(p, name, query),
+                                "retained_2d_crossings")
+                        compare(curve, query, "boundary_intersections",
+                                costs.analytical_boundary_intersections_reference(p, name, query),
+                                "retained_2d_boundary_intersections")
                 print(f"Completed exhaustive retained 2D comparisons at p={p}", flush=True)
             for d in range(2, 7):
                 for p in (32, 64):
@@ -130,7 +131,7 @@ def verify(output, repository=None):
                                     "oracle": "retained_nd_hilbert", "reason": str(error),
                                 })
                                 continue
-                            compare(curve, query, "geometric", expected, "retained_nd_hilbert")
+                            compare(curve, query, "crossings", expected, "retained_nd_hilbert")
                     print(f"Completed bounded Hilbert comparisons at d={d}, p={p}", flush=True)
             # Load only the original arithmetic functions, not unrelated pandas/I/O dependencies.
             original = ast.parse((repository / "tools/cost_function.py").read_text())
@@ -153,16 +154,24 @@ def verify(output, repository=None):
                     legacy.append({
                         "curve": name, "literal_boundary_query": query,
                         "legacy_inclusive_cell_bounds": inclusive,
-                        "native_geometric": str(curve.count(*query)),
-                        "native_endpoint": str(curve.endpoint_transitions(*query)),
+                        "native_crossings": str(curve.count(*query)),
+                        "boundary_intersections": str(curve.boundary_intersections(*query)),
+                        "excluded_pass_throughs": str(
+                            (curve.boundary_intersections(*query) - curve.count(*query)) // 2
+                        ),
                         "legacy_value": str(namespace[function](inclusive, bit_num=3)),
                         "legacy_function": function,
-                        "comparison": "different metric; not an equivalence pass",
+                        "comparison": "legacy estimate; equality is not assumed",
                     })
     report = {
         "status": "failed" if mismatches else "passed",
         "seed": 20261008, "backend": backend_info(), "coverage": coverage,
         "paired_results": sum(coverage.values()), "mismatches": mismatches,
+        "crossing_semantics": "endpoint-membership-v1",
+        "metric_contract": {
+            "crossings": "adjacent endpoint membership changes; outside-to-outside contributes 0",
+            "boundary_intersections": "separate geometric diagnostic, including 2 per outside passage",
+        },
         "hilbert_reference_state_limit": REFERENCE_STATE_LIMIT,
         "skipped": skipped, "legacy_different_metrics": legacy,
         "reference_source_sha256": sources,

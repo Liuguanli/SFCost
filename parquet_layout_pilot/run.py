@@ -39,7 +39,7 @@ from examples.parquet_range_layout.demo import (
 from tools.hilbert_cost_2d_reference import hilbert_index_2d
 from sfc_crossings.provenance import repository_backend, repository_source_names
 from tools.sfc_cost_2d import (
-    analytical_boundary_crossings, analytical_cost_pair, analytical_crossings, morton_key, summarize,
+    analytical_boundary_intersections, analytical_cost_pair, analytical_crossings, morton_key, summarize,
 )
 
 
@@ -449,7 +449,7 @@ def prepare(output, config, queries):
                 values = {
                     "grid_crossings": None, "grid_local_cost": None, "grid_key_span": None,
                     "grid_feature_seconds": None, "grid_status": "not_applicable_random_record_order",
-                    "grid_boundary_crossings": None, "grid_boundary_feature_seconds": None,
+                    "grid_boundary_intersections": None, "grid_boundary_intersection_seconds": None,
                 }
             else:
                 crossings = analytical_crossings(config.bits, layout, bounds(query))
@@ -460,10 +460,10 @@ def prepare(output, config, queries):
                     "grid_status": "exact_grid_calculation",
                 }
                 boundary_start = time.perf_counter_ns()
-                values["grid_boundary_crossings"] = analytical_boundary_crossings(
+                values["grid_boundary_intersections"] = analytical_boundary_intersections(
                     config.bits, layout, bounds(query)
                 )
-                values["grid_boundary_feature_seconds"] = (time.perf_counter_ns() - boundary_start) / 1e9
+                values["grid_boundary_intersection_seconds"] = (time.perf_counter_ns() - boundary_start) / 1e9
             grid[query["query_id"], layout] = values
     dataset_arrays, expectations, inventories, metadata, observations = {}, {}, {}, [], []
     for dataset in DATASETS:
@@ -603,12 +603,13 @@ def run(output, config):
         "expected_observations": 40 * config.queries_per_workload,
         "projection": ["id", "value"], "predicates": "half-open x/y ranges",
         "sql_semantics": "SELECT id,value with full fetchall; no LIMIT, COUNT substitution, or ORDER BY",
+        "crossing_semantics": "endpoint-membership-v1",
         "metric_semantics": {
-            "grid_crossings": "legacy name: full-grid endpoint membership transitions X",
-            "record_crossings": "legacy name: record-order endpoint membership transitions",
-            "grid_boundary_crossings": (
-                "straight cell-center segments crossing finite query boundaries; "
-                "outside-through-outside counts 2, corner tangency 0"
+            "grid_crossings": "full-grid endpoint membership changes X; outside-to-outside counts 0",
+            "record_crossings": "record-order endpoint membership changes",
+            "grid_boundary_intersections": (
+                "separate geometric diagnostic, not crossings: finite-boundary intersections; "
+                "outside-through-outside contributes 2, corner tangency 0"
             ),
         },
     })

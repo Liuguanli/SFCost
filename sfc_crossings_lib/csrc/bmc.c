@@ -116,10 +116,10 @@ static sfc_status finish(
     if (!sfc_big_add(&twice_volume, &volume, &volume)
             || !sfc_big_add(&twice_edges, edges, edges))
         return sfc_fail(error, SFC_OVERFLOW, "crossing intermediate exceeds native capacity");
-    if (metric == SFC_GEOMETRIC) {
+    if (metric == SFC_BOUNDARY_INTERSECTIONS) {
         if (!sfc_big_add(&result, &twice_edges, &endpoints)
                 || !sfc_big_sub(&result, &result, &twice_volume))
-            return sfc_fail(error, SFC_OVERFLOW, "inconsistent geometric crossing intermediate");
+            return sfc_fail(error, SFC_OVERFLOW, "inconsistent boundary-intersection intermediate");
     } else {
         if (!sfc_big_sub(&result, &twice_volume, &twice_edges)
                 || !sfc_big_sub(&result, &result, &endpoints))
@@ -147,7 +147,7 @@ sfc_status sfc_bmc_count(
                 : resetting(query->low[axis], query->high[axis], length);
         }
         sfc_big contribution;
-        if (metric == SFC_GEOMETRIC) {
+        if (metric == SFC_BOUNDARY_INTERSECTIONS) {
             if (!family_hits(axes, d, &contribution))
                 return sfc_fail(error, SFC_OVERFLOW, "geometric family exceeds native capacity");
         } else {
@@ -175,7 +175,7 @@ sfc_status sfc_linear_2d(
     sfc_coord y1 = query->low[fast], y2 = query->high[fast];
     sfc_coord width = x2 - x1, height = y2 - y1;
     sfc_big result, extra;
-    if (metric == SFC_ENDPOINT) {
+    if (metric == SFC_CROSSINGS) {
         sfc_big_coord(&result, 2 * (height == ny ? 1 : width));
         sfc_big_u64(&extra, (x1 == 0 && y1 == 0) + (x2 == nx && y2 == ny));
         if (!sfc_big_sub(out, &result, &extra))
