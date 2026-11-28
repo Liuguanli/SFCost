@@ -4,8 +4,12 @@
 
 [![Tests](https://github.com/Liuguanli/SFCost/actions/workflows/tests.yml/badge.svg)](https://github.com/Liuguanli/SFCost/actions/workflows/tests.yml)
 ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB)
-![C11 core](https://img.shields.io/badge/Core-C11-00599C)
+![C11 (__int128)](https://img.shields.io/badge/Core-C11%20(__int128)-00599C)
+![Java 11+ | JDK 17/21](https://img.shields.io/badge/Java-11%2B%20%7C%20JDK%2017%2F21%20(Spark)-ED8B00)
+![Maven 3.9+](https://img.shields.io/badge/Maven-3.9%2B-C71A36)
+![Spark 4.1 | Hudi · Iceberg · Delta](https://img.shields.io/badge/Lakehouse-Spark%204.1%20%7C%20Hudi%20%C2%B7%20Iceberg%20%C2%B7%20Delta-E25A1C)
 ![2 to 6 dimensions](https://img.shields.io/badge/Dimensions-2--6-0F766E)
+![OS: macOS · Linux · Windows](https://img.shields.io/badge/OS-macOS%20%7C%20Linux%20%7C%20Windows-4B5563)
 
 Configure an SFC once, submit multidimensional query boxes, and obtain exact
 counts of adjacent cell pairs whose query membership changes. The
@@ -112,15 +116,12 @@ Confirm that `exp_results/VERDICT.md` prints:
 
 ### Requirements
 
-- **Python 3.9 or newer.**
-- For the standalone `sfc_crossings` C extension (2D–6D native C core): a
-  **GCC/Clang-compatible C11 compiler** supporting `unsigned __int128` (Xcode
-  Command Line Tools on macOS; `gcc`/`clang` on Linux; LLVM/MinGW Clang or WSL
-  on Windows). Native MSVC (`cl.exe`) lacks `__int128`, so on Native Windows without
-  Clang/MinGW, `tools/eval_devbox_suite.py` automatically uses the exact
-  pure-Python 2D reference counters with zero setup.
-- Matplotlib is optional and needed only for plots. Counting itself has no
-  third-party Python runtime dependencies.
+| Module / Workload | Required Toolchain & Versions | Runtime / Hardware Notes |
+|---|---|---|
+| **`sfc_crossings`** *(C11 + Python core)* | **Python 3.9+**, GCC/Clang-compatible **C11 compiler** with `unsigned __int128` (Xcode Command Line Tools on macOS; `gcc`/`clang` on Linux; WinLibs MinGW-w64 GCC, LLVM Clang, or WSL on Windows) | Counting has **zero** third-party Python runtime dependencies (`matplotlib` is optional for `[plot]`). Native MSVC (`cl.exe`) lacks `__int128`; `eval_devbox_suite.py` includes an exact pure-Python 2D fallback if no `__int128` compiler is present |
+| **`advisor-core`** *(Standalone Java advisor)* | **Java 11+**, **Maven 3.9+** | Pure Java library (`sfc_layout_advisor/advisor-core`); zero Spark or Hadoop dependency |
+| **`advisor-spark` & Engine ITs** | **JDK 17 or 21** (`JAVA_HOME` configured), **Maven 3.9+**; Maven profile `-Pit` resolves **Spark 4.1.3**, **Apache Hudi 1.2.1**, **Apache Iceberg 1.12.0**, and **Delta Lake 4.4.1** | On Native Windows, `scripts\run_windows_devbox.ps1` automatically downloads Hadoop `winutils.exe` and `hadoop.dll` into `C:\sfc_workspace\hadoop\bin` |
+| **Paper Evaluation Suite** *(`tools/eval_devbox_suite.py`)* | Above + Python packages `numpy`, `pyarrow`, `duckdb`, `fsspec`, `matplotlib` | `smoke` mode: **>= 8 GB RAM**, **< 2 GB disk** (~2–3 min); `full` mode (`TPC-H SF10` ~60M rows + ~13.8M NYC + 10M-row Spark engine rewrites): **32–64 GB RAM**, **>= 20 GB free disk** recommended |
 
 From a checkout:
 
