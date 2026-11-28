@@ -35,6 +35,7 @@ geometric quantity remains available only as `boundary_intersections()`.
 **Contents:** [Quick start](#quick-start) · [Counting contract](#counting-contract) ·
 [Curve configuration](#curve-configuration) · [Batching and large grids](#batching-and-large-grids) ·
 [Visualization](#visualization) · [Verification](#verification) ·
+[Reproducing experiments](#reproducing-experiments-macos-linux-and-windows) ·
 [Repository layout](#repository-layout) · [GitHub contents](#github-contents)
 
 ## What is included
@@ -351,14 +352,15 @@ explains 3D geometry, signed permutations, weighted state merging, and the
 potentially large dimension-dependent factor. Reference APIs can exceed the
 native library's 64-bit-per-axis limit.
 
-## Parquet examples and legacy experiments
+## Parquet examples and paper experiments
 
 | Entry point | Purpose |
 |---|---|
 | [Parquet mechanism demo](examples/parquet_range_layout/README.md) | Small real files, row-group statistics, SQL results, and exact file-interface read ranges |
 | [Layout-estimation pilot](parquet_layout_pilot/README.md) | Reproducible synthetic datasets, structured/random layouts, query workloads, and separate byte/timing measurements |
 | [Parquet read-accounting guide](docs/parquet-range-layout.md) | Detailed explanation of the storage measurement boundary, with checked fixtures |
-| `run_exp1_theory.py`, `run_exp2_application.py`, `scala/` | Legacy experiments requiring additional datasets and external Spark/Hudi/index infrastructure |
+| `tools/eval_devbox_suite.py` | End-to-end cross-platform suite (auto-provisions TPC-H & NYC Taxi, runs R-tree SLA/empty-query, 9-candidate Parquet vs. `SampleSort`, and byte-cut Hudi/Iceberg/Delta Lake with a live Go/No-Go `VERDICT.md`) |
+| `tools/eval_cost_speed.py`, `tools/eval_rankspace_bounds.py`, `tools/eval_parquet_layouts.py`, `tools/eval_engines.py` | Dedicated paper harnesses and figure generators (`tools/plot_eval_*.py`) |
 
 For the self-contained storage examples:
 
@@ -370,10 +372,50 @@ python -B parquet_layout_pilot/run.py \
   --rows 4096 --queries-per-workload 3 --repetitions 1 --row-group-rows 256
 ```
 
-Use a new output directory for each pilot run. Full datasets, archived runs,
-and private manuscript files are not required for the package or test suites.
-Legacy configurations contain machine-specific dataset paths and are reference
-configurations, not a turnkey deployment.
+## Reproducing experiments (macOS, Linux, and Windows)
+
+### Platform considerations
+
+| OS | C/Python Counters | Lakehouse Engines (Spark 4.1 + Hudi 1.2.1 / Iceberg 1.12.0 / Delta 4.4.1) | Workspace & Storage Notes |
+|---|---|---|---|
+| **macOS** (Apple Silicon / Intel) | Xcode Command Line Tools (`clang` supports `__int128` natively) | `brew install openjdk@17 maven`; export `JAVA_HOME` to JDK 17 | Default workspace: `artifacts/devbox_workspace/` (git-ignored) |
+| **Linux** (Ubuntu / Debian / RHEL) | `gcc` or `clang` (`build-essential`, `python3-dev`) | `openjdk-17-jdk` and `maven` (`mvn >= 3.9`) | Default workspace: `artifacts/devbox_workspace/` (git-ignored) |
+| **Native Windows** (no WSL required) | Pure-Python exact 2D fallback works out of the box with zero C compiler; optional LLVM/MinGW Clang enables native C core | JDK 17 + Maven + Hadoop `winutils.exe` & `hadoop.dll` (auto-downloaded by `scripts\run_windows_devbox.ps1`); uses short `C:\sfc_workspace\tmp` to avoid Windows 260-char `MAX_PATH` limits and `local[8]` for 8-core hybrid CPUs | All downloaded datasets, venv, winutils, and temp tables live in `C:\sfc_workspace\` |
+
+### Step 1 (First command after cloning): 2-minute smoke check
+
+Always run the **`smoke`** check first to verify Python dependencies, dataset provisioning, JDK 17/Maven/Spark engine rewrites, and the `PASS` verdict scorecard:
+
+- **macOS / Linux:**
+  ```bash
+  export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"  # macOS Homebrew
+  ./scripts/run_unix.sh smoke
+  ```
+- **Native Windows (PowerShell):**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode smoke
+  ```
+  *(To run only the Python/DuckDB R-tree and Parquet experiments without Java/Spark, append `--skip-engines` on Unix or `-SkipEngines` on Windows.)*
+
+### Step 2: Full-scale evaluation & cross-machine result sync
+
+Once `smoke` prints `OVERALL VERDICT: READY TO PUSH TO GIT (ALL KEY GAINS VERIFIED)`:
+
+- **Native Windows DevBox (auto-downloads NYC TLC Parquet + generates full-schema TPC-H into `C:\sfc_workspace\data\`):**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode full
+  ```
+  Inspect the printed scorecard (also saved to `exp_results\VERDICT.md`). Only compact JSON/Markdown summaries (`< 250 KB`) are written to `exp_results\`. Upload them via:
+  ```powershell
+  git add exp_results
+  git commit -m "Update full DevBox experiment results"
+  git push
+  ```
+- **macOS / Linux (pulling results and plotting):**
+  ```bash
+  git pull
+  python -B -m tools.eval_devbox_suite verdict
+  ```
 
 ### Compatibility with older callers
 
@@ -405,22 +447,22 @@ See the [migration notes](sfc_crossings_lib/README.md#existing-caller-migration)
 ```text
 SFC_Bound/
 |-- sfc_crossings_lib/
-|   |-- csrc/                  Standalone C core and CPython binding
+|   |-- csrc/                  Standalone C11 core and CPython binding
 |   |-- src/sfc_crossings/     Python API, plotting, references, provenance
 |   |-- examples/             Verification and image-generation commands
 |   `-- tests/                Python tests and standalone C harness
-|-- tools/                    Shared costs, independent references, legacy tools
-|-- tests/                    Reference and caller-integration tests
+|-- sfc_layout_advisor/        Java layout advisor: core, Spark 4.1 adapter, Hudi/Iceberg/Delta ITs
+|-- tools/                    Shared 2D/ND references, R-tree/Parquet/engine harnesses, and plotters
+|-- scripts/                  One-command runners for macOS/Linux (run_unix.sh) and Windows (run_windows_devbox.ps1)
+|-- exp_results/              Compact Git-synced JSON summaries and Go/No-Go VERDICT.md
+|-- tests/                    Reference, bound, and caller-integration unit tests
 |-- docs/                     Geometric/Parquet guides and curated illustrations
 |-- examples/parquet_range_layout/
 |                             Self-contained Parquet demo and compact fixtures
 |-- parquet_layout_pilot/      Reproducible storage experiment source
-|-- sfc_layout_advisor/        Java layout advisor: core, Spark adapter, engine tests
-|-- notebooks/                Retained exploratory and experiment notebooks
-|-- config/exps/              Legacy experiment configuration examples
-|-- scala/                    Legacy Spark/Hudi experiment code
-|-- .github/workflows/        Automated tests
-`-- requirements-dev.txt      Dependencies for all published test suites
+|-- notebooks/                Retained exploratory and demonstration notebooks
+|-- .github/workflows/        Automated CI test workflows
+`-- requirements-dev.txt      Dependencies for all published Python test suites
 ```
 
 For standalone C integration, start with
@@ -436,9 +478,9 @@ This is a **source-focused repository**:
 
 | Included | Kept local / ignored |
 |---|---|
-| C/Python/Scala source, tests, example configurations, notebooks | The entire `paper/` directory and local research-writing tooling |
+| C/Python/Java source, tests, scripts, notebooks | The entire `paper/` directory and local research-writing tooling |
 | Documentation, two curated crossing images | Generated figure collections and gallery indexes |
-| Compact deterministic Parquet JSON/CSV/SVG test fixtures | Generated Parquet files, datasets, query workloads, indexes, and databases |
+| Compact deterministic test fixtures and `exp_results/` JSON/MD summaries | Raw/generated Parquet files, `C:\sfc_workspace\`, `artifacts/`, indexes, and databases |
 | Build/dependency manifests and CI | Virtual environments, native binaries, caches, IDE settings, and `.env` files |
 | Experiment runners and analysis code | Logs, raw traces, archived pilot runs, and generated result directories |
 | Java advisor source, Maven POMs, and engine integration tests | Engine sources in `frameworks/` (from `sfc_layout_advisor/scripts/fetch_frameworks.sh`) and Maven `target/` output |

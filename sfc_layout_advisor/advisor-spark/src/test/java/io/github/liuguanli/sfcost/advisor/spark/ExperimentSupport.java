@@ -43,9 +43,93 @@ public final class ExperimentSupport {
   /** System property: comma-separated datasets to run (default {@code nyc,tpch}). */
   public static final String DATASETS = "advisor.experiment.datasets";
 
+  /** System property: Parquet row-group byte target (default {@code 1} for 100-row groups). */
+  public static final String RG_BYTES = "advisor.experiment.rgBytes";
+
+  /** System property: comma-separated task counts (default {@code 1,4}). */
+  public static final String TASKS_PROP = "advisor.experiment.tasks";
+
   public static final String[] COLUMNS = {"u", "v"};
   public static final int[] TASKS = {1, 4};
   public static final int ROW_GROUP_ROWS = 100;
+
+  /** Configured Parquet row-group target in bytes (1 = 100-row exact test; >1 = real byte cuts). */
+  public static long rgBytes() {
+    return Long.parseLong(System.getProperty(RG_BYTES, "1"));
+  }
+
+  /** Configured writer task counts. */
+  public static int[] configuredTasks() {
+    String raw = System.getProperty(TASKS_PROP, "");
+    if (raw == null || raw.trim().isEmpty()) {
+      return TASKS;
+    }
+    return Arrays.stream(raw.split(","))
+        .map(String::trim)
+        .filter(s -> !s.isEmpty())
+        .mapToInt(Integer::parseInt)
+        .toArray();
+  }
+
+  /** Short workspace path for Windows MAX_PATH safety when {@code advisor.experiment.workDir} is set. */
+  public static Path tableRoot(Path fallback, String engine) {
+    String w = System.getProperty("advisor.experiment.workDir", "");
+    if (w == null || w.trim().isEmpty()) {
+      return fallback;
+    }
+    try {
+      Path p = Paths.get(w).toAbsolutePath().resolve(engine);
+      Files.createDirectories(p);
+      return p;
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  /**
+   * Row-group row estimate: exact 100 when rgBytes=1; otherwise the median row count of non-trailing
+   * row groups read directly from the existing as-is Parquet file footers (since Parquet checks
+   * {@code parquet.block.size} against in-memory buffered size rather than compressed file bytes).
+   */
+  public static int estimateRowsPerRg(List<String> asIsFiles, long totalRows, long tableBytes) {
+    long target = rgBytes();
+    if (target <= 1L) {
+      return ROW_GROUP_ROWS;
+    }
+    List<Long> nonFinal = new ArrayList<>();
+    List<Long> allRgs = new ArrayList<>();
+    org.apache.hadoop.conf.Configuration conf = new org.apache.hadoop.conf.Configuration();
+    for (String f : asIsFiles) {
+      try (org.apache.parquet.hadoop.ParquetFileReader reader =
+          org.apache.parquet.hadoop.ParquetFileReader.open(
+              org.apache.parquet.hadoop.util.HadoopInputFile.fromPath(
+                  new org.apache.hadoop.fs.Path(f), conf))) {
+        List<org.apache.parquet.hadoop.metadata.BlockMetaData> blocks =
+            reader.getFooter().getBlocks();
+        for (int g = 0; g < blocks.size(); g++) {
+          long rc = blocks.get(g).getRowCount();
+          if (rc > 0) {
+            allRgs.add(rc);
+            if (g + 1 < blocks.size()) {
+              nonFinal.add(rc);
+            }
+          }
+        }
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
+    }
+    List<Long> pool = nonFinal.isEmpty() ? allRgs : nonFinal;
+    if (!pool.isEmpty()) {
+      Collections.sort(pool);
+      return (int) Math.max(100L, pool.get(pool.size() / 2));
+    }
+    if (tableBytes <= 0L || totalRows <= 0L) {
+      return ROW_GROUP_ROWS;
+    }
+    long est = Math.round((double) totalRows * ((double) target / (double) tableBytes));
+    return (int) Math.max(100L, Math.min(Integer.MAX_VALUE / 2, est));
+  }
 
   /**
    * minImprovement of a forced run (a one-method allow list): the method is applied and measured
@@ -238,12 +322,17 @@ public final class ExperimentSupport {
       Map<String, Object> extra) {
     UnitLevel level = c.writer.level;
     long[] actual = LayoutChecks.kept(request.workload, files, level);
+    long[] wideBytes = LayoutChecks.keptBytes(request.workload, files, level, false);
+    long[] narrowBytes = LayoutChecks.keptBytes(request.workload, files, level, true);
     int nonEmpty = 0;
     int unsorted = 0;
     // Row groups other than a file's last that do not hold exactly rowsPerRowGroup rows.
     int irregular = 0;
     long rows = 0;
+    long totalFileBytes = 0;
+    List<Integer> rgSizes = new ArrayList<>();
     for (ParquetUnits f : files) {
+      totalFileBytes += f.fileBytes;
       if (f.rows.size() > 0) {
         nonEmpty++;
         rows += f.rows.size();
@@ -251,12 +340,15 @@ public final class ExperimentSupport {
           unsorted++;
         }
       }
-      for (int g = 0; g + 1 < f.rowGroups(); g++) {
-        if (f.rowGroupEnds[g] - f.rowGroupStart(g) != c.writer.rowsPerRowGroup) {
+      for (int g = 0; g < f.rowGroups(); g++) {
+        int rgLen = f.rowGroupEnds[g] - f.rowGroupStart(g);
+        rgSizes.add(rgLen);
+        if (g + 1 < f.rowGroups() && rgLen != c.writer.rowsPerRowGroup) {
           irregular++;
         }
       }
     }
+    Collections.sort(rgSizes);
     int violations = 0;
     for (int q = 0; q < actual.length; q++) {
       if (actual[q] > c.v[q]) {
@@ -272,6 +364,7 @@ public final class ExperimentSupport {
     r.put("columns", c.columns);
     r.put("tasks", c.writer.tasks);
     r.put("level", level);
+    r.put("rgBytesTarget", rgBytes());
     r.put("rowsPerRowGroup", c.writer.rowsPerRowGroup);
     r.put("guarantee", c.guarantee);
     r.put("keyOrderExact", c.keyOrderExact);
@@ -280,6 +373,10 @@ public final class ExperimentSupport {
     r.put("notes", c.notes);
     r.put("rows", rows);
     r.put("files", nonEmpty);
+    r.put("tableBytes", totalFileBytes);
+    r.put("rgRowsMin", rgSizes.isEmpty() ? 0 : rgSizes.get(0));
+    r.put("rgRowsMedian", rgSizes.isEmpty() ? 0 : rgSizes.get(rgSizes.size() / 2));
+    r.put("rgRowsMax", rgSizes.isEmpty() ? 0 : rgSizes.get(rgSizes.size() - 1));
     r.put("irregularRowGroups", irregular);
     r.put("unsortedFiles", model == null ? null : unsorted);
     r.put("overlap", model == null ? null : LayoutChecks.overlap(model, files));
@@ -289,6 +386,8 @@ public final class ExperimentSupport {
     r.put("violations", violations);
     r.put("predictedV", list(c.v));
     r.put("actualA", list(actual));
+    r.put("actualWideBytes", list(wideBytes));
+    r.put("actualNarrowBytes", list(narrowBytes));
     r.putAll(extra);
     return r;
   }

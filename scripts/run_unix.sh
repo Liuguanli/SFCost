@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# One-command macOS / Linux smoke & full experiment runner.
+# Usage:
+#   ./scripts/run_unix.sh smoke
+#   ./scripts/run_unix.sh full
+set -euo pipefail
+
+MODE="${1:-smoke}"
+WORKSPACE="${2:-artifacts/devbox_workspace}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+PYTHON_BIN="python3"
+if [[ -x "$ROOT/sfc_crossings_lib/.venv/bin/python" ]]; then
+  PYTHON_BIN="$ROOT/sfc_crossings_lib/.venv/bin/python"
+elif [[ -x "$ROOT/.venv/bin/python" ]]; then
+  PYTHON_BIN="$ROOT/.venv/bin/python"
+else
+  python3 -m venv "$ROOT/.venv"
+  PYTHON_BIN="$ROOT/.venv/bin/python"
+  "$PYTHON_BIN" -m pip install --upgrade pip
+  "$PYTHON_BIN" -m pip install -r requirements-dev.txt
+fi
+
+exec "$PYTHON_BIN" -B -m tools.eval_devbox_suite run --mode "$MODE" --workspace "$WORKSPACE" "${@:3}"

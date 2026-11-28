@@ -1,0 +1,367 @@
+{
+  "mode": "smoke",
+  "backend": "native-c",
+  "elapsed_sec": 2.14,
+  "datasets": {
+    "tpch": {
+      "rows": 120000,
+      "schema_columns": 16,
+      "bits": 12,
+      "rg_rows": 4096,
+      "queries_total": 120,
+      "best_candidate": "ship_receipt:LINEAR",
+      "best_hold_rgs": 156,
+      "best_hold_wide_mb": 87.2,
+      "ingest_hold_wide_mb": 987.12,
+      "layouts": {
+        "INGEST": {
+          "file_bytes": 3487773,
+          "num_rgs": 30,
+          "cal_rgs": 1800,
+          "hold_rgs": 1800,
+          "hold_wide_mb": 987.12,
+          "hold_narrow_mb": 81.78
+        },
+        "ship_receipt:LINEAR": {
+          "file_bytes": 3261696,
+          "num_rgs": 30,
+          "cal_rgs": 133,
+          "hold_rgs": 156,
+          "hold_wide_mb": 87.2,
+          "hold_narrow_mb": 6.15
+        },
+        "ship_receipt:ZORDER": {
+          "file_bytes": 3311420,
+          "num_rgs": 30,
+          "cal_rgs": 136,
+          "hold_rgs": 161,
+          "hold_wide_mb": 90.01,
+          "hold_narrow_mb": 6.62
+        },
+        "ship_receipt:HILBERT": {
+          "file_bytes": 3313162,
+          "num_rgs": 30,
+          "cal_rgs": 213,
+          "hold_rgs": 248,
+          "hold_wide_mb": 126.66,
+          "hold_narrow_mb": 9.36
+        },
+        "commit_supp:LINEAR": {
+          "file_bytes": 3260731,
+          "num_rgs": 30,
+          "cal_rgs": 209,
+          "hold_rgs": 209,
+          "hold_wide_mb": 117.37,
+          "hold_narrow_mb": 8.24
+        },
+        "commit_supp:ZORDER": {
+          "file_bytes": 3451064,
+          "num_rgs": 30,
+          "cal_rgs": 600,
+          "hold_rgs": 584,
+          "hold_wide_mb": 325.93,
+          "hold_narrow_mb": 26.72
+        },
+        "commit_supp:HILBERT": {
+          "file_bytes": 3428232,
+          "num_rgs": 30,
+          "cal_rgs": 431,
+          "hold_rgs": 432,
+          "hold_wide_mb": 240.24,
+          "hold_narrow_mb": 19.32
+        },
+        "order_part:LINEAR": {
+          "file_bytes": 3583740,
+          "num_rgs": 30,
+          "cal_rgs": 1800,
+          "hold_rgs": 1800,
+          "hold_wide_mb": 987.12,
+          "hold_narrow_mb": 86.43
+        },
+        "order_part:ZORDER": {
+          "file_bytes": 3641901,
+          "num_rgs": 30,
+          "cal_rgs": 1800,
+          "hold_rgs": 1800,
+          "hold_wide_mb": 987.12,
+          "hold_narrow_mb": 95.45
+        },
+        "order_part:HILBERT": {
+          "file_bytes": 3634015,
+          "num_rgs": 30,
+          "cal_rgs": 1800,
+          "hold_rgs": 1800,
+          "hold_wide_mb": 987.12,
+          "hold_narrow_mb": 95.15
+        }
+      },
+      "selectors": {
+        "Score_8": {
+          "pick": "ship_receipt:LINEAR",
+          "time_ms": 36.3,
+          "excess_rgs_pct": 0.0,
+          "excess_wide_bytes_pct": 0.0,
+          "excess_narrow_bytes_pct": 0.0
+        },
+        "Score_10": {
+          "pick": "ship_receipt:LINEAR",
+          "time_ms": 54.9,
+          "excess_rgs_pct": 0.0,
+          "excess_wide_bytes_pct": 0.0,
+          "excess_narrow_bytes_pct": 0.0
+        },
+        "SampleSort_0.25pct": {
+          "picks_across_10_seeds": [
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:ZORDER",
+            "ship_receipt:ZORDER",
+            "ship_receipt:ZORDER",
+            "ship_receipt:ZORDER",
+            "ship_receipt:LINEAR",
+            "ship_receipt:ZORDER",
+            "ship_receipt:LINEAR"
+          ],
+          "time_ms_median": 5.9,
+          "mean_excess_rgs_pct": 1.6,
+          "max_excess_rgs_pct": 3.21,
+          "mean_excess_wide_bytes_pct": 1.61,
+          "max_excess_wide_bytes_pct": 3.22
+        },
+        "SampleSort_1pct": {
+          "picks_across_10_seeds": [
+            "ship_receipt:ZORDER",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR"
+          ],
+          "time_ms_median": 6.3,
+          "mean_excess_rgs_pct": 0.32,
+          "max_excess_rgs_pct": 3.21,
+          "mean_excess_wide_bytes_pct": 0.32,
+          "max_excess_wide_bytes_pct": 3.22
+        },
+        "SampleSort_5pct": {
+          "picks_across_10_seeds": [
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:ZORDER",
+            "ship_receipt:LINEAR",
+            "ship_receipt:ZORDER",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR",
+            "ship_receipt:LINEAR"
+          ],
+          "time_ms_median": 9.1,
+          "mean_excess_rgs_pct": 0.64,
+          "max_excess_rgs_pct": 3.21,
+          "mean_excess_wide_bytes_pct": 0.64,
+          "max_excess_wide_bytes_pct": 3.22
+        },
+        "LBMC_CL": {
+          "pick": "order_part:LINEAR",
+          "time_ms": 3.1,
+          "excess_rgs_pct": 1053.85,
+          "excess_wide_bytes_pct": 1032.02,
+          "excess_narrow_bytes_pct": 1305.37
+        },
+        "Crossings_X": {
+          "pick": "order_part:LINEAR",
+          "time_ms": 2.5,
+          "excess_rgs_pct": 1053.85,
+          "excess_wide_bytes_pct": 1032.02,
+          "excess_narrow_bytes_pct": 1305.37
+        }
+      }
+    },
+    "nyc": {
+      "rows": 120000,
+      "schema_columns": 18,
+      "bits": 12,
+      "rg_rows": 4096,
+      "queries_total": 120,
+      "best_candidate": "pickup_lonlat:LINEAR",
+      "best_hold_rgs": 433,
+      "best_hold_wide_mb": 283.37,
+      "ingest_hold_wide_mb": 1152.64,
+      "layouts": {
+        "INGEST": {
+          "file_bytes": 4702203,
+          "num_rgs": 30,
+          "cal_rgs": 1798,
+          "hold_rgs": 1797,
+          "hold_wide_mb": 1152.64,
+          "hold_narrow_mb": 234.07
+        },
+        "pickup_lonlat:LINEAR": {
+          "file_bytes": 4900529,
+          "num_rgs": 30,
+          "cal_rgs": 504,
+          "hold_rgs": 433,
+          "hold_wide_mb": 283.37,
+          "hold_narrow_mb": 55.28
+        },
+        "pickup_lonlat:ZORDER": {
+          "file_bytes": 4991289,
+          "num_rgs": 30,
+          "cal_rgs": 659,
+          "hold_rgs": 653,
+          "hold_wide_mb": 410.3,
+          "hold_narrow_mb": 82.15
+        },
+        "pickup_lonlat:HILBERT": {
+          "file_bytes": 4988226,
+          "num_rgs": 30,
+          "cal_rgs": 542,
+          "hold_rgs": 530,
+          "hold_wide_mb": 345.21,
+          "hold_narrow_mb": 69.03
+        },
+        "dropoff_lonlat:LINEAR": {
+          "file_bytes": 4912862,
+          "num_rgs": 30,
+          "cal_rgs": 1299,
+          "hold_rgs": 1263,
+          "hold_wide_mb": 826.92,
+          "hold_narrow_mb": 162.08
+        },
+        "dropoff_lonlat:ZORDER": {
+          "file_bytes": 4983673,
+          "num_rgs": 30,
+          "cal_rgs": 1376,
+          "hold_rgs": 1348,
+          "hold_wide_mb": 859.69,
+          "hold_narrow_mb": 171.87
+        },
+        "dropoff_lonlat:HILBERT": {
+          "file_bytes": 4979036,
+          "num_rgs": 30,
+          "cal_rgs": 1301,
+          "hold_rgs": 1280,
+          "hold_wide_mb": 837.62,
+          "hold_narrow_mb": 167.25
+        },
+        "dist_fare:LINEAR": {
+          "file_bytes": 4562795,
+          "num_rgs": 30,
+          "cal_rgs": 1798,
+          "hold_rgs": 1795,
+          "hold_wide_mb": 1151.32,
+          "hold_narrow_mb": 212.99
+        },
+        "dist_fare:ZORDER": {
+          "file_bytes": 4484907,
+          "num_rgs": 30,
+          "cal_rgs": 1797,
+          "hold_rgs": 1797,
+          "hold_wide_mb": 1152.63,
+          "hold_narrow_mb": 215.31
+        },
+        "dist_fare:HILBERT": {
+          "file_bytes": 4483540,
+          "num_rgs": 30,
+          "cal_rgs": 1799,
+          "hold_rgs": 1796,
+          "hold_wide_mb": 1151.98,
+          "hold_narrow_mb": 214.72
+        }
+      },
+      "selectors": {
+        "Score_8": {
+          "pick": "pickup_lonlat:LINEAR",
+          "time_ms": 20.4,
+          "excess_rgs_pct": 0.0,
+          "excess_wide_bytes_pct": 0.0,
+          "excess_narrow_bytes_pct": 0.0
+        },
+        "Score_10": {
+          "pick": "pickup_lonlat:LINEAR",
+          "time_ms": 48.6,
+          "excess_rgs_pct": 0.0,
+          "excess_wide_bytes_pct": 0.0,
+          "excess_narrow_bytes_pct": 0.0
+        },
+        "SampleSort_0.25pct": {
+          "picks_across_10_seeds": [
+            "pickup_lonlat:HILBERT",
+            "pickup_lonlat:HILBERT",
+            "pickup_lonlat:HILBERT",
+            "pickup_lonlat:HILBERT",
+            "pickup_lonlat:HILBERT",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:HILBERT",
+            "pickup_lonlat:HILBERT",
+            "pickup_lonlat:HILBERT",
+            "pickup_lonlat:HILBERT"
+          ],
+          "time_ms_median": 5.9,
+          "mean_excess_rgs_pct": 20.16,
+          "max_excess_rgs_pct": 22.4,
+          "mean_excess_wide_bytes_pct": 19.64,
+          "max_excess_wide_bytes_pct": 21.82
+        },
+        "SampleSort_1pct": {
+          "picks_across_10_seeds": [
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR"
+          ],
+          "time_ms_median": 6.3,
+          "mean_excess_rgs_pct": 0.0,
+          "max_excess_rgs_pct": 0.0,
+          "mean_excess_wide_bytes_pct": 0.0,
+          "max_excess_wide_bytes_pct": 0.0
+        },
+        "SampleSort_5pct": {
+          "picks_across_10_seeds": [
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR",
+            "pickup_lonlat:LINEAR"
+          ],
+          "time_ms_median": 9.2,
+          "mean_excess_rgs_pct": 0.0,
+          "max_excess_rgs_pct": 0.0,
+          "mean_excess_wide_bytes_pct": 0.0,
+          "max_excess_wide_bytes_pct": 0.0
+        },
+        "LBMC_CL": {
+          "pick": "dist_fare:LINEAR",
+          "time_ms": 3.2,
+          "excess_rgs_pct": 314.55,
+          "excess_wide_bytes_pct": 306.3,
+          "excess_narrow_bytes_pct": 285.29
+        },
+        "Crossings_X": {
+          "pick": "dist_fare:LINEAR",
+          "time_ms": 2.6,
+          "excess_rgs_pct": 314.55,
+          "excess_wide_bytes_pct": 306.3,
+          "excess_narrow_bytes_pct": 285.29
+        }
+      }
+    }
+  }
+}

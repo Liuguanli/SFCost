@@ -12,6 +12,8 @@ import org.apache.parquet.column.page.PageReadStore;
 import org.apache.parquet.example.data.Group;
 import org.apache.parquet.example.data.simple.convert.GroupRecordConverter;
 import org.apache.parquet.hadoop.ParquetFileReader;
+import org.apache.parquet.hadoop.metadata.BlockMetaData;
+import org.apache.parquet.hadoop.metadata.ColumnChunkMetaData;
 import org.apache.parquet.hadoop.util.HadoopInputFile;
 import org.apache.parquet.io.ColumnIOFactory;
 import org.apache.parquet.io.MessageColumnIO;
@@ -25,17 +27,53 @@ public final class ParquetUnits {
   public final Rows rows;
   /** Exclusive end row of each row group. */
   public final int[] rowGroupEnds;
+  /** Total file length in bytes. */
+  public final long fileBytes;
+  /** Compressed byte size across all columns of each row group. */
+  public final long[] rgCompressedBytes;
+  /** Compressed byte size of narrow projection (id + two layout columns) of each row group. */
+  public final long[] rgNarrowBytes;
 
-  private ParquetUnits(String path, Rows rows, int[] rowGroupEnds) {
+  private ParquetUnits(
+      String path,
+      Rows rows,
+      int[] rowGroupEnds,
+      long fileBytes,
+      long[] rgCompressedBytes,
+      long[] rgNarrowBytes) {
     this.path = path;
     this.rows = rows;
     this.rowGroupEnds = rowGroupEnds;
+    this.fileBytes = fileBytes;
+    this.rgCompressedBytes = rgCompressedBytes;
+    this.rgNarrowBytes = rgNarrowBytes;
   }
 
   public static ParquetUnits read(String path, String a, ColumnType ta, String b, ColumnType tb) {
     Configuration conf = new Configuration();
-    try (ParquetFileReader reader =
-        ParquetFileReader.open(HadoopInputFile.fromPath(new Path(path), conf))) {
+    HadoopInputFile inputFile;
+    try {
+      inputFile = HadoopInputFile.fromPath(new Path(path), conf);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+    try (ParquetFileReader reader = ParquetFileReader.open(inputFile)) {
+      long fileBytes = inputFile.getLength();
+      List<BlockMetaData> blocks = reader.getFooter().getBlocks();
+      long[] compBytes = new long[blocks.size()];
+      long[] narrowBytes = new long[blocks.size()];
+      for (int g = 0; g < blocks.size(); g++) {
+        BlockMetaData blk = blocks.get(g);
+        compBytes[g] = blk.getCompressedSize();
+        long narrow = 0L;
+        for (ColumnChunkMetaData col : blk.getColumns()) {
+          String colName = col.getPath().toDotString();
+          if (colName.equals(a) || colName.equals(b) || colName.equals("id")) {
+            narrow += col.getTotalSize();
+          }
+        }
+        narrowBytes[g] = narrow;
+      }
       MessageType file = reader.getFooter().getFileMetaData().getSchema();
       MessageType projection = new MessageType(file.getName(), file.getType(a), file.getType(b));
       reader.setRequestedSchema(projection);
@@ -54,7 +92,13 @@ public final class ParquetUnits {
         }
         ends.add(rows.size());
       }
-      return new ParquetUnits(path, rows, ends.stream().mapToInt(Integer::intValue).toArray());
+      return new ParquetUnits(
+          path,
+          rows,
+          ends.stream().mapToInt(Integer::intValue).toArray(),
+          fileBytes,
+          compBytes,
+          narrowBytes);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

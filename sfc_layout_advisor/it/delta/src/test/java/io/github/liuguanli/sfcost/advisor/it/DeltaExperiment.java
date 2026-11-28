@@ -46,23 +46,19 @@ class DeltaExperiment {
     "delta.optimize.zorder.sorted",
     "delta.liquid.hilbert.sorted"
   };
-  /** Rows of each sample; the advisor samples all of them to reproduce Delta's range ids. */
-  private static final int ROWS = 1_000_000;
-
   @TempDir static Path tables;
   private static SparkSession spark;
 
   @BeforeAll
   static void start() {
+    String rgTarget = Long.toString(ExperimentSupport.rgBytes());
     Map<String, String> conf = new LinkedHashMap<>();
     conf.put("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension");
     conf.put(
         "spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog");
-    // A 1-byte row-group target closes a row group at Parquet's first size check, every 100 rows,
-    // in every Delta write below (Delta's writer reads the session conf on top of the Hadoop conf).
-    conf.put("spark.hadoop.parquet.block.size", "1");
+    conf.put("spark.hadoop.parquet.block.size", rgTarget);
     spark = SparkTestSupport.start("delta-experiment", false, conf);
-    spark.conf().set("parquet.block.size", "1");
+    spark.conf().set("parquet.block.size", rgTarget);
     spark.sql("CREATE DATABASE IF NOT EXISTS db");
   }
 
@@ -73,7 +69,7 @@ class DeltaExperiment {
 
   /** The as-is table: the input written as one data file per input task. */
   private static String createAsIs(String name, Dataset<Row> input) {
-    String path = tables.resolve(name).toUri().toString();
+    String path = ExperimentSupport.tableRoot(tables, ENGINE).resolve(name).toUri().toString();
     input.write().format("delta").mode("overwrite").save(path);
     spark.sql("DROP TABLE IF EXISTS db." + name);
     spark.sql("CREATE TABLE db." + name + " USING delta LOCATION '" + path + "'");
@@ -93,52 +89,63 @@ class DeltaExperiment {
   }
 
   private static AdvisorRequest.Builder request(
-      String table, Dataset<Row> data, Queries queries, int tasks, List<String> before) {
+      String table,
+      Dataset<Row> data,
+      long totalRows,
+      Queries queries,
+      int tasks,
+      List<String> before) {
+    long beforeBytes = SparkTestSupport.bytes(before);
+    int rowsPerRg = ExperimentSupport.estimateRowsPerRg(before, totalRows, beforeBytes);
+    boolean exact = ExperimentSupport.rgBytes() <= 1L && tasks == 1;
+    int sketchSample = (int) Math.min(totalRows, 1_000_000L);
+    int perPartSample = Math.max(100, (int) Math.min(200_000L, (totalRows + 999L) / 1000L));
     return ExperimentSupport.request(ENGINE, data.schema(), queries)
         .table(table)
-        // Spark samples every row for range ids when rangeIdMax x sampleSizePerPartition >= rows;
-        // a complete advisor sample then gives the same range bounds.
-        .delta(1000, ROWS / 1000)
-        .sketch(ROWS, 16_384, 42)
-        .writer(
-            new WriterSpec(
-                tasks, 0, ExperimentSupport.ROW_GROUP_ROWS, UnitLevel.ROW_GROUP, true))
-        .tableBytes(SparkTestSupport.bytes(before));
+        .delta(1000, perPartSample)
+        .sketch(sketchSample, 16_384, 42)
+        .writer(new WriterSpec(tasks, 0, rowsPerRg, UnitLevel.ROW_GROUP, exact))
+        .tableBytes(beforeBytes);
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("io.github.liuguanli.sfcost.advisor.spark.ExperimentSupport#datasets")
   void layouts(String dataset) {
     Dataset<Row> input = ExperimentSupport.input(spark, dataset);
+    long totalRows = input.count();
     Queries queries = ExperimentSupport.queries(dataset, input.schema());
-    select(dataset, input, queries);
-    for (int tasks : ExperimentSupport.TASKS) {
+    select(dataset, input, totalRows, queries);
+    for (int tasks : ExperimentSupport.configuredTasks()) {
       for (String method : METHODS) {
         if (!SparkTestSupport.supported(ENGINE, method)) {
           System.out.println("experiment skip " + method + " (not offered by this Delta)");
           continue;
         }
-        optimize(dataset, input, queries, method, tasks);
+        optimize(dataset, input, totalRows, queries, method, tasks);
       }
     }
   }
 
   /** Measures the as-is table and records the advisor's OPTIMIZE pick at each T. */
-  private static void select(String dataset, Dataset<Row> input, Queries queries) {
+  private static void select(String dataset, Dataset<Row> input, long totalRows, Queries queries) {
     String name = dataset + "_as_is";
     String path = createAsIs(name, input);
     List<String> before = files(path);
     Dataset<Row> current = spark.table("db." + name);
-    for (int tasks : ExperimentSupport.TASKS) {
+    boolean recordedAsIs = false;
+    for (int tasks : ExperimentSupport.configuredTasks()) {
       AdvisorRequest req =
-          request("db." + name, current, queries, tasks, before).phase(Phase.MAINTENANCE).build();
+          request("db." + name, current, totalRows, queries, tasks, before)
+              .phase(Phase.MAINTENANCE)
+              .build();
       OperationLog log = OperationLog.inMemory();
       long t0 = System.nanoTime();
       Decision d = SparkLayoutAdvisor.adviseTable(current, req, log);
       long ms = ExperimentSupport.millisSince(t0);
       ExperimentSupport.write(
           ENGINE, ExperimentSupport.selection(ENGINE, dataset, req, d, ms, log.lines()));
-      if (tasks == 1) {
+      if (!recordedAsIs) {
+        recordedAsIs = true;
         ExperimentSupport.write(
             ENGINE,
             ExperimentSupport.measured(
@@ -155,13 +162,18 @@ class DeltaExperiment {
   }
 
   private static void optimize(
-      String dataset, Dataset<Row> input, Queries queries, String method, int tasks) {
+      String dataset,
+      Dataset<Row> input,
+      long totalRows,
+      Queries queries,
+      String method,
+      int tasks) {
     String name = dataset + "_" + method.substring("delta.".length()).replace('.', '_') + "_" + tasks;
     String path = createAsIs(name, input);
     List<String> before = files(path);
     Dataset<Row> current = spark.table("db." + name);
     AdvisorRequest req =
-        request("db." + name, current, queries, tasks, before)
+        request("db." + name, current, totalRows, queries, tasks, before)
             .allow(method)
             .minImprovement(ExperimentSupport.FORCE)
             .build();

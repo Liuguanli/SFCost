@@ -47,15 +47,25 @@ public final class SparkTestSupport {
 
   /** As {@link #start(String, boolean)}, then applies {@code extra} settings (engine extensions). */
   public static SparkSession start(String app, boolean kryo, Map<String, String> extra) {
+    String master = System.getProperty("advisor.spark.master", "local[3]");
+    String workRoot = System.getProperty("advisor.experiment.workDir", "");
     String warehouse;
+    String localDir = null;
     try {
-      warehouse = Files.createTempDirectory("sfc-advisor-warehouse").toUri().toString();
+      if (workRoot != null && !workRoot.isEmpty()) {
+        java.nio.file.Path base = Paths.get(workRoot).toAbsolutePath();
+        Files.createDirectories(base);
+        warehouse = Files.createTempDirectory(base, "wh-").toUri().toString();
+        localDir = Files.createTempDirectory(base, "sp-").toString();
+      } else {
+        warehouse = Files.createTempDirectory("sfc-advisor-warehouse").toUri().toString();
+      }
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
     SparkSession.Builder b =
         SparkSession.builder()
-            .master("local[3]")
+            .master(master)
             .appName(app)
             .config("spark.ui.enabled", "false")
             .config("spark.driver.host", "127.0.0.1")
@@ -63,6 +73,9 @@ public final class SparkTestSupport {
             .config("spark.sql.adaptive.enabled", "false")
             .config("spark.sql.shuffle.partitions", "8")
             .config("spark.sql.warehouse.dir", warehouse);
+    if (localDir != null) {
+      b.config("spark.local.dir", localDir);
+    }
     if (kryo) {
       b.config("spark.serializer", "org.apache.spark.serializer.KryoSerializer")
           .config("spark.kryo.registrationRequired", "true");

@@ -112,14 +112,38 @@ public final class LayoutChecks {
         continue;
       }
       if (level == UnitLevel.FILE) {
-        count(workload, f.rows, 0, f.rows.size(), a);
+        count(workload, f.rows, 0, f.rows.size(), 1L, a);
       } else {
         for (int g = 0; g < f.rowGroups(); g++) {
-          count(workload, f.rows, f.rowGroupStart(g), f.rowGroupEnds[g], a);
+          count(workload, f.rows, f.rowGroupStart(g), f.rowGroupEnds[g], 1L, a);
         }
       }
     }
     return a;
+  }
+
+  /** Per query, compressed bytes across all columns of retained units, or narrow columns if {@code narrow}. */
+  public static long[] keptBytes(
+      Workload workload, List<ParquetUnits> files, UnitLevel level, boolean narrow) {
+    long[] out = new long[workload.queries().size()];
+    for (ParquetUnits f : files) {
+      if (f.rows.size() == 0) {
+        continue;
+      }
+      if (level == UnitLevel.FILE) {
+        long w = 0L;
+        for (int g = 0; g < f.rowGroups(); g++) {
+          w += narrow ? f.rgNarrowBytes[g] : f.rgCompressedBytes[g];
+        }
+        count(workload, f.rows, 0, f.rows.size(), w, out);
+      } else {
+        for (int g = 0; g < f.rowGroups(); g++) {
+          long w = narrow ? f.rgNarrowBytes[g] : f.rgCompressedBytes[g];
+          count(workload, f.rows, f.rowGroupStart(g), f.rowGroupEnds[g], w, out);
+        }
+      }
+    }
+    return out;
   }
 
   /** Workload-weighted sum {@code sum_q w_q * v[q]}, the advisor's score of per-query counts. */
@@ -215,13 +239,14 @@ public final class LayoutChecks {
     return out;
   }
 
-  private static void count(Workload workload, Rows rows, int start, int end, long[] a) {
+  private static void count(
+      Workload workload, Rows rows, int start, int end, long weight, long[] a) {
     ColumnBox ba = new ColumnBox();
     ColumnBox bb = new ColumnBox();
     for (int i = start; i < end; i++) {
       ba.add(workload.type(0), rows.a(i), rows.aNull(i));
       bb.add(workload.type(1), rows.b(i), rows.bNull(i));
     }
-    Refutation.count(workload, ba, bb, 1, a);
+    Refutation.count(workload, ba, bb, weight, a);
   }
 }

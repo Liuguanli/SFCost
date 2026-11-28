@@ -48,13 +48,14 @@ class IcebergExperiment {
 
   @BeforeAll
   static void start() {
+    Path wh = ExperimentSupport.tableRoot(warehouse, ENGINE);
     Map<String, String> conf = new LinkedHashMap<>();
     conf.put(
         "spark.sql.extensions",
         "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions");
     conf.put("spark.sql.catalog.local", "org.apache.iceberg.spark.SparkCatalog");
     conf.put("spark.sql.catalog.local.type", "hadoop");
-    conf.put("spark.sql.catalog.local.warehouse", warehouse.toUri().toString());
+    conf.put("spark.sql.catalog.local.warehouse", wh.toUri().toString());
     spark = SparkTestSupport.start("iceberg-experiment", false, conf);
   }
 
@@ -63,7 +64,7 @@ class IcebergExperiment {
     SparkTestSupport.stop(spark);
   }
 
-  /** Empty unpartitioned table whose Parquet row groups hold 100 rows. */
+  /** Empty unpartitioned table with configured Parquet row-group byte size. */
   private static String create(String name, Dataset<Row> input) {
     String table = "local.db." + name;
     spark.sql("DROP TABLE IF EXISTS " + table + " PURGE");
@@ -72,7 +73,9 @@ class IcebergExperiment {
             + table
             + " ("
             + input.schema().toDDL()
-            + ") USING iceberg TBLPROPERTIES ('write.parquet.row-group-size-bytes'='1')");
+            + ") USING iceberg TBLPROPERTIES ('write.parquet.row-group-size-bytes'='"
+            + ExperimentSupport.rgBytes()
+            + "')");
     return table;
   }
 
@@ -112,45 +115,49 @@ class IcebergExperiment {
     return out;
   }
 
-  private static AdvisorRequest.Builder request(String table, Dataset<Row> data, Queries q, int t) {
+  private static AdvisorRequest.Builder request(
+      String table, Dataset<Row> data, Queries q, int t, int rowsPerRg) {
+    boolean exact = ExperimentSupport.rgBytes() <= 1L;
     return ExperimentSupport.request(ENGINE, data.schema(), q)
         .table(table)
         .catalog("local")
-        .writer(
-            new WriterSpec(t, 0, ExperimentSupport.ROW_GROUP_ROWS, UnitLevel.ROW_GROUP, true));
+        .writer(new WriterSpec(t, 0, rowsPerRg, UnitLevel.ROW_GROUP, exact));
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("io.github.liuguanli.sfcost.advisor.spark.ExperimentSupport#datasets")
   void layouts(String dataset) {
     Dataset<Row> input = ExperimentSupport.input(spark, dataset);
+    long totalRows = input.count();
     Queries queries = ExperimentSupport.queries(dataset, input.schema());
-    select(dataset, input, queries);
-    for (int tasks : ExperimentSupport.TASKS) {
-      write(dataset, input, queries, "iceberg.write.ordered.linear", tasks);
+    int estRgRows = select(dataset, input, totalRows, queries);
+    for (int tasks : ExperimentSupport.configuredTasks()) {
+      write(dataset, input, queries, "iceberg.write.ordered.linear", tasks, estRgRows);
     }
-    // Each input task sorts its own rows: T is the number of input tasks.
-    write(dataset, input, queries, "iceberg.write.locally_ordered.linear", 4);
-    for (int tasks : ExperimentSupport.TASKS) {
+    write(dataset, input, queries, "iceberg.write.locally_ordered.linear", 4, estRgRows);
+    for (int tasks : ExperimentSupport.configuredTasks()) {
       for (String method : REWRITES) {
         if (!SparkTestSupport.supported(ENGINE, method)) {
           System.out.println("experiment skip " + method + " (not offered by this Iceberg)");
           continue;
         }
-        rewrite(dataset, input, queries, method, tasks);
+        rewrite(dataset, input, totalRows, queries, method, tasks);
       }
     }
   }
 
-  /** Measures the as-is table and records the advisor's rewrite pick at each T. */
-  private static void select(String dataset, Dataset<Row> input, Queries queries) {
+  /** Measures the as-is table, records the rewrite pick at each T, and returns estimated RG rows. */
+  private static int select(String dataset, Dataset<Row> input, long totalRows, Queries queries) {
     String table = createAsIs(dataset + "_as_is", input);
     List<String> before = files(table);
+    long beforeBytes = SparkTestSupport.bytes(before);
+    int rowsPerRg = ExperimentSupport.estimateRowsPerRg(before, totalRows, beforeBytes);
     Dataset<Row> current = scan(table);
-    for (int tasks : ExperimentSupport.TASKS) {
+    boolean recordedAsIs = false;
+    for (int tasks : ExperimentSupport.configuredTasks()) {
       AdvisorRequest req =
-          request(table, current, queries, tasks)
-              .tableBytes(SparkTestSupport.bytes(before))
+          request(table, current, queries, tasks, rowsPerRg)
+              .tableBytes(beforeBytes)
               .phase(Phase.MAINTENANCE)
               .build();
       OperationLog log = OperationLog.inMemory();
@@ -159,7 +166,8 @@ class IcebergExperiment {
       long ms = ExperimentSupport.millisSince(t0);
       ExperimentSupport.write(
           ENGINE, ExperimentSupport.selection(ENGINE, dataset, req, d, ms, log.lines()));
-      if (tasks == 1) {
+      if (!recordedAsIs) {
+        recordedAsIs = true;
         ExperimentSupport.write(
             ENGINE,
             ExperimentSupport.measured(
@@ -173,6 +181,7 @@ class IcebergExperiment {
       }
     }
     drop(table);
+    return rowsPerRg;
   }
 
   private static String name(String dataset, String method, int tasks) {
@@ -180,10 +189,15 @@ class IcebergExperiment {
   }
 
   private static void write(
-      String dataset, Dataset<Row> input, Queries queries, String method, int tasks) {
+      String dataset,
+      Dataset<Row> input,
+      Queries queries,
+      String method,
+      int tasks,
+      int rowsPerRg) {
     String table = create(name(dataset, method, tasks), input);
     AdvisorRequest req =
-        request(table, input, queries, tasks)
+        request(table, input, queries, tasks, rowsPerRg)
             .allow(method)
             .minImprovement(ExperimentSupport.FORCE)
             .build();
@@ -206,13 +220,20 @@ class IcebergExperiment {
   }
 
   private static void rewrite(
-      String dataset, Dataset<Row> input, Queries queries, String method, int tasks) {
+      String dataset,
+      Dataset<Row> input,
+      long totalRows,
+      Queries queries,
+      String method,
+      int tasks) {
     String table = createAsIs(name(dataset, method, tasks), input);
     List<String> before = files(table);
+    long beforeBytes = SparkTestSupport.bytes(before);
+    int rowsPerRg = ExperimentSupport.estimateRowsPerRg(before, totalRows, beforeBytes);
     Dataset<Row> current = scan(table);
     AdvisorRequest req =
-        request(table, current, queries, tasks)
-            .tableBytes(SparkTestSupport.bytes(before))
+        request(table, current, queries, tasks, rowsPerRg)
+            .tableBytes(beforeBytes)
             .allow(method)
             .minImprovement(ExperimentSupport.FORCE)
             .build();

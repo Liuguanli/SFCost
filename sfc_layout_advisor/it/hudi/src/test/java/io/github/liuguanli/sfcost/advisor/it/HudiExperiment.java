@@ -63,7 +63,7 @@ class HudiExperiment {
     SparkTestSupport.stop(spark);
   }
 
-  /** Copy-on-write table with 100-row row groups; one task writes one file however large. */
+  /** Copy-on-write table with configured Parquet row-group byte size; one task writes one file. */
   private static Map<String, String> options(String name) {
     Map<String, String> o = new LinkedHashMap<>();
     o.put("hoodie.table.name", name);
@@ -74,13 +74,14 @@ class HudiExperiment {
         "org.apache.hudi.keygen.NonpartitionedKeyGenerator");
     o.put("hoodie.datasource.write.table.type", "COPY_ON_WRITE");
     o.put("hoodie.metadata.enable", "false");
-    o.put("hoodie.parquet.block.size", "1");
+    o.put("hoodie.parquet.block.size", Long.toString(ExperimentSupport.rgBytes()));
     o.put("hoodie.parquet.max.file.size", Long.toString(1L << 34));
+    o.put("hoodie.parquet.small.file.limit", "0");
     return o;
   }
 
   private static String path(String name) {
-    return tables.resolve(name).toUri().toString();
+    return ExperimentSupport.tableRoot(tables, ENGINE).resolve(name).toUri().toString();
   }
 
   /** The as-is table: bulk_insert without sorting, one base file per input task. */
@@ -108,38 +109,42 @@ class HudiExperiment {
     return out;
   }
 
-  private static WriterSpec writer(int tasks, boolean rowsExact) {
-    return new WriterSpec(
-        tasks, 0, ExperimentSupport.ROW_GROUP_ROWS, UnitLevel.ROW_GROUP, rowsExact);
+  private static WriterSpec writer(int tasks, boolean rowsExact, int rowsPerRg) {
+    boolean exact = rowsExact && ExperimentSupport.rgBytes() <= 1L;
+    return new WriterSpec(tasks, 0, rowsPerRg, UnitLevel.ROW_GROUP, exact);
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("io.github.liuguanli.sfcost.advisor.spark.ExperimentSupport#datasets")
   void layouts(String dataset) {
     Dataset<Row> input = ExperimentSupport.input(spark, dataset);
+    long totalRows = input.count();
     Queries queries = ExperimentSupport.queries(dataset, input.schema());
-    select(dataset, input, queries);
-    for (int tasks : ExperimentSupport.TASKS) {
+    int estRgRows = select(dataset, input, totalRows, queries);
+    for (int tasks : ExperimentSupport.configuredTasks()) {
       for (String curve : CURVES) {
-        bulkInsert(dataset, input, queries, "hudi.bulk_insert." + curve, tasks);
-        cluster(dataset, input, queries, "hudi.clustering." + curve, tasks);
+        bulkInsert(dataset, input, queries, "hudi.bulk_insert." + curve, tasks, estRgRows);
+        cluster(dataset, input, totalRows, queries, "hudi.clustering." + curve, tasks);
       }
     }
   }
 
-  /** Measures the as-is table and records the advisor's clustering pick at each T. */
-  private static void select(String dataset, Dataset<Row> input, Queries queries) {
+  /** Measures the as-is table, records the clustering pick at each T, and returns estimated RG rows. */
+  private static int select(String dataset, Dataset<Row> input, long totalRows, Queries queries) {
     String name = dataset + "_as_is";
     String path = writeAsIs(input, name);
     List<String> before = files(path);
+    long beforeBytes = SparkTestSupport.bytes(before);
+    int rowsPerRg = ExperimentSupport.estimateRowsPerRg(before, totalRows, beforeBytes);
     Dataset<Row> current = spark.table("db." + name);
-    for (int tasks : ExperimentSupport.TASKS) {
+    int[] taskList = ExperimentSupport.configuredTasks();
+    boolean recordedAsIs = false;
+    for (int tasks : taskList) {
       AdvisorRequest req =
           ExperimentSupport.request(ENGINE, current.schema(), queries)
               .table("db." + name)
-              // One output file holds every row at T = 1; T > 1 boundaries are sampled.
-              .writer(writer(tasks, tasks == 1))
-              .tableBytes(SparkTestSupport.bytes(before))
+              .writer(writer(tasks, tasks == 1, rowsPerRg))
+              .tableBytes(beforeBytes)
               .phase(Phase.MAINTENANCE)
               .build();
       OperationLog log = OperationLog.inMemory();
@@ -148,7 +153,8 @@ class HudiExperiment {
       long ms = ExperimentSupport.millisSince(t0);
       ExperimentSupport.write(
           ENGINE, ExperimentSupport.selection(ENGINE, dataset, req, d, ms, log.lines()));
-      if (tasks == 1) {
+      if (!recordedAsIs) {
+        recordedAsIs = true;
         ExperimentSupport.write(
             ENGINE,
             ExperimentSupport.measured(
@@ -162,16 +168,22 @@ class HudiExperiment {
       }
     }
     drop(name, path);
+    return rowsPerRg;
   }
 
   private static void bulkInsert(
-      String dataset, Dataset<Row> input, Queries queries, String method, int tasks) {
+      String dataset,
+      Dataset<Row> input,
+      Queries queries,
+      String method,
+      int tasks,
+      int rowsPerRg) {
     String name = dataset + "_" + method.substring("hudi.".length()).replace('.', '_') + "_" + tasks;
     String path = path(name);
     AdvisorRequest req =
         ExperimentSupport.request(ENGINE, input.schema(), queries)
             .table("db." + name)
-            .writer(writer(tasks, true))
+            .writer(writer(tasks, true, rowsPerRg))
             .allow(method)
             .minImprovement(ExperimentSupport.FORCE)
             .build();
@@ -200,16 +212,23 @@ class HudiExperiment {
   }
 
   private static void cluster(
-      String dataset, Dataset<Row> input, Queries queries, String method, int tasks) {
+      String dataset,
+      Dataset<Row> input,
+      long totalRows,
+      Queries queries,
+      String method,
+      int tasks) {
     String name = dataset + "_" + method.substring("hudi.".length()).replace('.', '_') + "_" + tasks;
     String path = writeAsIs(input, name);
     List<String> before = files(path);
+    long beforeBytes = SparkTestSupport.bytes(before);
+    int rowsPerRg = ExperimentSupport.estimateRowsPerRg(before, totalRows, beforeBytes);
     Dataset<Row> current = spark.table("db." + name);
     AdvisorRequest req =
         ExperimentSupport.request(ENGINE, current.schema(), queries)
             .table("db." + name)
-            .writer(writer(tasks, tasks == 1))
-            .tableBytes(SparkTestSupport.bytes(before))
+            .writer(writer(tasks, tasks == 1, rowsPerRg))
+            .tableBytes(beforeBytes)
             .allow(method)
             .minImprovement(ExperimentSupport.FORCE)
             .build();
@@ -219,8 +238,8 @@ class HudiExperiment {
       Decision d = SparkLayoutAdvisor.adviseTable(current, session);
       long adviseMs = ExperimentSupport.millisSince(t0);
       LayoutModel model = chosen(session, d, method);
-      // Clustering reads the table config and session hoodie.* settings, not the earlier options.
-      spark.conf().set("hoodie.parquet.block.size", "1");
+      spark.conf().set("hoodie.parquet.block.size", Long.toString(ExperimentSupport.rgBytes()));
+      spark.conf().set("hoodie.parquet.small.file.limit", "0");
       ExperimentSupport.adaptive(spark, true);
       long t1 = System.nanoTime();
       try (SparkLayoutAdvisor.Applied applied = SparkLayoutAdvisor.apply(spark, session, d)) {
@@ -228,6 +247,7 @@ class HudiExperiment {
       } finally {
         ExperimentSupport.adaptive(spark, false);
         spark.conf().unset("hoodie.parquet.block.size");
+        spark.conf().unset("hoodie.parquet.small.file.limit");
       }
       record(dataset, req, d, model, log, files(path), adviseMs, ExperimentSupport.millisSince(t1));
     }

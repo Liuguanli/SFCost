@@ -51,6 +51,7 @@ htmlcov/
 .matplotlib/
 
 # Generated datasets, workloads, indexes, logs, and experiment outputs.
+# Note: compact cross-machine JSON/CSV/Markdown summaries in /exp_results/ are intentionally tracked.
 /data/
 /index/
 /json/
@@ -59,6 +60,9 @@ htmlcov/
 /result/
 /results/
 /artifacts/
+/exp_results/*.parquet
+/exp_results/*.npz
+/exp_results/*.bin
 /metastore_db/
 /spark-warehouse/
 /parquet_layout_pilot/results/
