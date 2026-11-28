@@ -464,7 +464,7 @@ public final class ExperimentSupport {
     System.out.println(line);
   }
 
-  /** Deletes a local directory tree, given as a path or a {@code file:} URI. */
+  /** Deletes a local directory tree, given as a path or a {@code file:} URI (best-effort on Windows). */
   public static void delete(String dir) {
     Path root = dir.startsWith("file:") ? Paths.get(java.net.URI.create(dir)) : Paths.get(dir);
     if (!Files.exists(root)) {
@@ -472,10 +472,14 @@ public final class ExperimentSupport {
     }
     try (Stream<Path> s = Files.walk(root)) {
       for (Path p : s.sorted(Comparator.reverseOrder()).collect(Collectors.toList())) {
-        Files.delete(p);
+        try {
+          Files.deleteIfExists(p);
+        } catch (IOException ignored) {
+          p.toFile().deleteOnExit();
+        }
       }
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
+    } catch (IOException ignored) {
+      // Best-effort cleanup on Windows when OS file scanner briefly holds a handle.
     }
   }
 

@@ -12,16 +12,27 @@ import json
 from pathlib import Path
 from random import Random
 
-from sfc_crossings import backend_info
+try:
+    from sfc_crossings import backend_info
+except Exception:
+    def backend_info():
+        return {"backend": "python-reference"}
+import tools.sfc_cost_2d as _sfc2d
 from tools.hc_zc_bound_comparison_poc import explicit_reads, explicit_tree
 from tools.hilbert_cost_2d_reference import hilbert_index_2d
 from tools.rankspace_worstcase_poc import (
     ceil_div, enumerated_cuts, independent_order, oracle_levels, oracle_visits,
     require, tree_from_cut_budget, write_csv,
 )
-from tools.sfc_cost_2d import (
-    analytical_local_cost, contains, full_cut_budget, morton_key, validate_cost_query,
-)
+from tools.sfc_cost_2d import contains, morton_key, validate_cost_query
+
+
+def analytical_local_cost(p, curve, query):
+    return _sfc2d.analytical_local_cost(p, curve, query)
+
+
+def full_cut_budget(p, curve, query):
+    return _sfc2d.full_cut_budget(p, curve, query)
 
 
 def validate_bits(bits):

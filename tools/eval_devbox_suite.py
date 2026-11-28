@@ -47,6 +47,12 @@ def _ensure_cost_backend() -> str:
         from sfc_crossings import Curve  # noqa: F401
         return "native-c"
     except Exception:
+        import types
+
+        lib_src = ROOT / "sfc_crossings_lib" / "src"
+        if str(lib_src) not in sys.path:
+            sys.path.insert(0, str(lib_src))
+
         def _py_local_cost(p: int, curve: str, query: Tuple[Tuple[int, int], Tuple[int, int]]) -> int:
             n = validate_cost_query(p, curve, query)
             end = (n - 1, 0) if curve == "HC" else (n - 1, n - 1)
@@ -67,6 +73,35 @@ def _ensure_cost_backend() -> str:
                 2 * _py_local_cost(p, curve, pref) - contains((0, 0), pref) - contains(end, pref)
                 for pref in prefixes
             )
+
+        class _PyCurve2D:
+            def __init__(self, bits: int, kind: str):
+                self._p = int(bits)
+                self._kind = kind
+
+            @classmethod
+            def hilbert(cls, bits: int, dimensions: int = 2, **_kw: Any) -> "_PyCurve2D":
+                if dimensions != 2:
+                    raise NotImplementedError("Pure-Python fallback supports 2D only")
+                return cls(bits, "HC")
+
+            @classmethod
+            def z_order(cls, bits: Sequence[int], axis_order: Tuple[int, int] = (1, 0)) -> "_PyCurve2D":
+                return cls(int(bits[0]), "ZC")
+
+            @classmethod
+            def linear(cls, bits: Sequence[int], axis_order: Tuple[int, int] = (0, 1)) -> "_PyCurve2D":
+                return cls(int(bits[0]), "LEX")
+
+            def count(self, lower: Sequence[int], upper: Sequence[int]) -> int:
+                q = ((int(lower[0]), int(lower[1])), (int(upper[0]), int(upper[1])))
+                return analytical_crossings_reference(self._p, self._kind, q)
+
+        shim = types.ModuleType("sfc_crossings")
+        shim.Curve = _PyCurve2D  # type: ignore[attr-defined]
+        shim.backend_info = lambda: {"backend": "python-reference"}  # type: ignore[attr-defined]
+        shim.__path__ = [str(lib_src / "sfc_crossings")]  # allow importing sfc_crossings._reference!
+        sys.modules["sfc_crossings"] = shim
 
         _sfc2d.analytical_crossings = analytical_crossings_reference
         _sfc2d.analytical_boundary_crossings = analytical_crossings_reference
