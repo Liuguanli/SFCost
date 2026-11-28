@@ -1,7 +1,7 @@
 {
   "mode": "smoke",
-  "backend": "python-reference",
-  "elapsed_sec": 4.52,
+  "backend": "native-c",
+  "elapsed_sec": 4.05,
   "empty_query_multi_fanout": [
     {
       "p": 8,

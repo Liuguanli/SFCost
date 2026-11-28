@@ -6,7 +6,13 @@
 set -euo pipefail
 
 MODE="${1:-smoke}"
-WORKSPACE="${2:-artifacts/devbox_workspace}"
+shift || true
+if [[ $# -gt 0 && "$1" != -* ]]; then
+  WORKSPACE="$1"
+  shift
+else
+  WORKSPACE="artifacts/devbox_workspace"
+fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
@@ -31,4 +37,4 @@ else
   "$PYTHON_BIN" -m pip install -r requirements-dev.txt
 fi
 
-exec "$PYTHON_BIN" -B -m tools.eval_devbox_suite run --mode "$MODE" --workspace "$WORKSPACE" "${@:3}"
+exec "$PYTHON_BIN" -B -m tools.eval_devbox_suite run --mode "$MODE" --workspace "$WORKSPACE" "$@"

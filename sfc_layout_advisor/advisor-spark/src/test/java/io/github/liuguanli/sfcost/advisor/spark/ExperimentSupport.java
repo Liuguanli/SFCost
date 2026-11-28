@@ -46,6 +46,12 @@ public final class ExperimentSupport {
   /** System property: Parquet row-group byte target (default {@code 1} for 100-row groups). */
   public static final String RG_BYTES = "advisor.experiment.rgBytes";
 
+  /** System property: optional directory to stage written Parquet files for native SQL timing. */
+  public static final String STAGE_DIR = "advisor.experiment.stageDir";
+
+  /** System property: max held-out queries to time natively via Spark Hudi reader (default 24). */
+  public static final String SPARK_SQL_LIMIT = "advisor.experiment.sparkSqlQueries";
+
   /** System property: comma-separated task counts (default {@code 1,4}). */
   public static final String TASKS_PROP = "advisor.experiment.tasks";
 
@@ -388,8 +394,126 @@ public final class ExperimentSupport {
     r.put("actualA", list(actual));
     r.put("actualWideBytes", list(wideBytes));
     r.put("actualNarrowBytes", list(narrowBytes));
+    String staged = stageWrittenFiles(engine, dataset, c, files);
+    if (staged != null) {
+      r.put("stagedDir", staged);
+    }
     r.putAll(extra);
     return r;
+  }
+
+  /**
+   * Executes up to {@code advisor.experiment.sparkSqlQueries} held-out range queries natively
+   * through Spark (e.g., {@code spark.read().format("hudi").load(path)}) and returns their QIDs and
+   * wall-clock latencies in milliseconds (microseconds rounded to 2 decimals).
+   */
+  public static Map<String, Object> timeNativeSparkQueries(Dataset<Row> readerDf, String dataset) {
+    int limit = Integer.parseInt(System.getProperty(SPARK_SQL_LIMIT, "24"));
+    Map<String, Object> out = new LinkedHashMap<>();
+    if (limit <= 0) {
+      return out;
+    }
+    List<String> lines;
+    try {
+      lines =
+          Files.readAllLines(
+              dir().resolve("data").resolve(dataset).resolve("queries.csv"), StandardCharsets.UTF_8);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+    List<String> header = Arrays.asList(lines.get(0).split(","));
+    int iQid = header.indexOf("qid");
+    int iSplit = header.indexOf("split");
+    int iUlo = header.indexOf("u_lo");
+    int iUhi = header.indexOf("u_hi");
+    int iVlo = header.indexOf("v_lo");
+    int iVhi = header.indexOf("v_hi");
+    String aggCol = "nyc".equals(dataset) ? "Total_Amt" : "l_extendedprice";
+    boolean hasAgg = Arrays.asList(readerDf.columns()).contains(aggCol);
+
+    // Warm up Spark reader & metadata path on the first calibration query
+    for (String line : lines.subList(1, lines.size())) {
+      if (line.isEmpty()) {
+        continue;
+      }
+      String[] f = line.split(",");
+      if ("calibration".equals(f[iSplit])) {
+        String pred =
+            "u >= " + f[iUlo] + " AND u < " + f[iUhi] + " AND v >= " + f[iVlo] + " AND v < " + f[iVhi];
+        Dataset<Row> filtered = readerDf.filter(pred);
+        if (hasAgg) {
+          filtered
+              .agg(
+                  org.apache.spark.sql.functions.count("*"),
+                  org.apache.spark.sql.functions.sum(aggCol))
+              .collect();
+        } else {
+          filtered.count();
+        }
+        break;
+      }
+    }
+
+    List<Integer> qids = new ArrayList<>();
+    List<Double> msList = new ArrayList<>();
+    for (String line : lines.subList(1, lines.size())) {
+      if (line.isEmpty() || qids.size() >= limit) {
+        continue;
+      }
+      String[] f = line.split(",");
+      if (!"heldout".equals(f[iSplit])) {
+        continue;
+      }
+      String pred =
+          "u >= " + f[iUlo] + " AND u < " + f[iUhi] + " AND v >= " + f[iVlo] + " AND v < " + f[iVhi];
+      long t0 = System.nanoTime();
+      Dataset<Row> filtered = readerDf.filter(pred);
+      if (hasAgg) {
+        filtered
+            .agg(
+                org.apache.spark.sql.functions.count("*"),
+                org.apache.spark.sql.functions.sum(aggCol))
+            .collect();
+      } else {
+        filtered.count();
+      }
+      double elapsedMs = Math.round(((System.nanoTime() - t0) / 1_000_000.0) * 100.0) / 100.0;
+      qids.add(Integer.parseInt(f[iQid]));
+      msList.add(elapsedMs);
+    }
+    out.put("sparkNativeQids", qids);
+    out.put("sparkNativeMs", msList);
+    return out;
+  }
+
+  private static String stageWrittenFiles(
+      String engine, String dataset, CandidateResult c, List<ParquetUnits> files) {
+    String root = System.getProperty(STAGE_DIR, "");
+    if (root == null || root.trim().isEmpty() || files.isEmpty()) {
+      return null;
+    }
+    String tag =
+        (c.methodId == null ? "as_is" : c.methodId.replace('.', '_')) + "_T" + c.writer.tasks;
+    Path dstDir = Paths.get(root).toAbsolutePath().resolve(engine).resolve(dataset).resolve(tag);
+    org.apache.hadoop.conf.Configuration conf = new org.apache.hadoop.conf.Configuration();
+    try {
+      Files.createDirectories(dstDir);
+      int idx = 0;
+      for (ParquetUnits f : files) {
+        if (f.rows.size() == 0) {
+          continue;
+        }
+        org.apache.hadoop.fs.Path hp = new org.apache.hadoop.fs.Path(f.path);
+        org.apache.hadoop.fs.FileSystem fs = hp.getFileSystem(conf);
+        Path out = dstDir.resolve(String.format("part-%05d.parquet", idx++));
+        try (java.io.InputStream in = fs.open(hp)) {
+          Files.copy(in, out, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+      }
+      return idx > 0 ? dstDir.toString() : null;
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 
   /** A decision over all candidates: each one's calibration score and {@code V_q}, and the pick. */

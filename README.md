@@ -418,7 +418,7 @@ native library's 64-bit-per-axis limit.
 | [Parquet mechanism demo](examples/parquet_range_layout/README.md) | Small real files, row-group statistics, SQL results, and exact file-interface read ranges |
 | [Layout-estimation pilot](parquet_layout_pilot/README.md) | Reproducible synthetic datasets, structured/random layouts, query workloads, and separate byte/timing measurements |
 | [Parquet read-accounting guide](docs/parquet-range-layout.md) | Detailed explanation of the storage measurement boundary, with checked fixtures |
-| `tools/eval_devbox_suite.py` | End-to-end cross-platform suite (auto-provisions TPC-H & NYC Taxi, runs R-tree SLA/empty-query, 9-candidate Parquet vs. `SampleSort`, and byte-cut Hudi/Iceberg/Delta Lake with a live Go/No-Go `VERDICT.md`) |
+| `tools/eval_devbox_suite.py` | End-to-end cross-platform suite: auto-provisions TPC-H (`SF10`, ~60M rows) & NYC Taxi (~13.8M rows), runs R-tree SLA/empty-query ($B\in\{4,8,16\}, p\le 24$), 9-candidate full-schema Parquet selection + DuckDB SQL latency/break-even vs. `SampleSort`, Apache Hudi SFC-cost $\leftrightarrow$ physical layout correlation, and byte-cut Hudi/Iceberg/Delta Lake (`16 MB` RGs, `10M` wide rows) with a live Go/No-Go `VERDICT.md` |
 | `tools/eval_cost_speed.py`, `tools/eval_rankspace_bounds.py`, `tools/eval_parquet_layouts.py`, `tools/eval_engines.py` | Dedicated paper harnesses and figure generators (`tools/plot_eval_*.py`) |
 
 For the self-contained storage examples:

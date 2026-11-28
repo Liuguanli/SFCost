@@ -155,6 +155,10 @@ class HudiExperiment {
           ENGINE, ExperimentSupport.selection(ENGINE, dataset, req, d, ms, log.lines()));
       if (!recordedAsIs) {
         recordedAsIs = true;
+        Map<String, Object> asIsExtra = ExperimentSupport.adviseExtra(ms, log.lines());
+        asIsExtra.putAll(
+            ExperimentSupport.timeNativeSparkQueries(
+                spark.read().format("hudi").load(path), dataset));
         ExperimentSupport.write(
             ENGINE,
             ExperimentSupport.measured(
@@ -164,7 +168,7 @@ class HudiExperiment {
                 d.asIs,
                 null,
                 SparkTestSupport.parquetUnits(before, req),
-                ExperimentSupport.adviseExtra(ms, log.lines())));
+                asIsExtra));
       }
     }
     drop(name, path);
@@ -206,7 +210,8 @@ class HudiExperiment {
       } finally {
         ExperimentSupport.adaptive(spark, false);
       }
-      record(dataset, req, d, model, log, files(path), adviseMs, ExperimentSupport.millisSince(t1));
+      record(
+          dataset, req, d, model, log, path, files(path), adviseMs, ExperimentSupport.millisSince(t1));
     }
     ExperimentSupport.delete(path);
   }
@@ -249,7 +254,8 @@ class HudiExperiment {
         spark.conf().unset("hoodie.parquet.block.size");
         spark.conf().unset("hoodie.parquet.small.file.limit");
       }
-      record(dataset, req, d, model, log, files(path), adviseMs, ExperimentSupport.millisSince(t1));
+      record(
+          dataset, req, d, model, log, path, files(path), adviseMs, ExperimentSupport.millisSince(t1));
     }
     drop(name, path);
   }
@@ -267,6 +273,7 @@ class HudiExperiment {
       Decision d,
       LayoutModel model,
       OperationLog log,
+      String hudiPath,
       List<String> files,
       long adviseMs,
       long applyMs) {
@@ -279,6 +286,9 @@ class HudiExperiment {
     extra.put("applyMs", applyMs);
     extra.put("advisePhasesMs", ExperimentSupport.phases(log.lines()));
     extra.put("decisionId", d.decisionId);
+    extra.putAll(
+        ExperimentSupport.timeNativeSparkQueries(
+            spark.read().format("hudi").load(hudiPath), dataset));
     ExperimentSupport.write(
         ENGINE,
         ExperimentSupport.measured(
