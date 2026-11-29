@@ -3,9 +3,10 @@
 
 Produces (in artifacts/eval-devbox-figs/ as both .pdf and 240-dpi .png for visual inspection,
 and copies vector PDFs to paper/figs/ when --paper is passed):
-  1. eval_cost_speed.pdf       -- Section 6.2.2: C local-cost latency vs. run enumeration (2D p=8..32 & 2D-4D cubes)
-  2. eval_pq_multicol.pdf      -- Section 6.3:   SF10 (60M) & NYC (14M) 9-candidate Parquet selection, SQL time & correlation
-  3. eval_engines_bytecut.pdf  -- Section 6.4:   10M-row 16 MB byte-cut Hudi/Iceberg/Delta layouts & Apache Hudi SFC correlation
+  1. eval_cost_speed.pdf       -- Section 6.2.1: C local-cost latency vs. run enumeration (2D p=8..32 & 2D-4D cubes)
+  2. eval_rs_mechanisms.pdf    -- Section 6.2.2: R-tree certificate ablation, multi-fanout empty-cell scaling & SLA admission
+  3. eval_pq_multicol.pdf      -- Section 6.3:   SF10 (60M) & NYC (14M) 9-candidate Parquet selection, SQL speedup & regret
+  4. eval_engines_bytecut.pdf  -- Section 6.4:   10M-row 16 MB byte-cut Hudi/Iceberg/Delta layouts & Apache Hudi SFC correlation
 """
 from __future__ import annotations
 
@@ -115,6 +116,102 @@ def build_cost_speed(out_dir: Path) -> Path:
     return stem.with_suffix(".pdf")
 
 
+def build_rs_mechanisms(out_dir: Path) -> Path:
+    """R-tree mechanisms figure: (a) Certificate ablation, (b) SLA admission, (c) Multi-fanout empty-cell scaling."""
+    rt_doc = json.loads((EXP_DIR / "rtree_supplement.json").read_text(encoding="utf-8"))
+    plt.rcParams.update({
+        **paper_rc(**PLOT_SIZES),
+        "axes.linewidth": 0.5,
+        "xtick.major.width": 0.5,
+        "ytick.major.width": 0.5,
+    })
+
+    fig = plt.figure(figsize=(3.54, 2.34))
+    gs = fig.add_gridspec(2, 2, height_ratios=(1.0, 1.0), hspace=0.52, wspace=0.38)
+    ax_ab = fig.add_subplot(gs[0, 0])
+    ax_sl = fig.add_subplot(gs[0, 1])
+    ax_em = fig.add_subplot(gs[1, :])
+
+    # ---------- (a) Certificate Ablation on 10M OSM (B=102, ell=10) ----------
+    ab_labels = ["$K$-only", "Full", "+Loc.", "+Pos."]
+    hc_ab = [11.15, 19.41, 3.35, 3.07]
+    zc_ab = [11.38, 26.95, 3.38, 3.08]
+    xa = np.arange(len(ab_labels))
+    wa = 0.35
+    ax_ab.bar(xa - wa / 2, hc_ab, width=wa, color=CURVE_COLORS["HC"], label="HC")
+    ax_ab.bar(xa + wa / 2, zc_ab, width=wa, color=CURVE_COLORS["ZC"], label="ZC")
+    ax_ab.text(xa[3], 3.08 + 1.2, "3.1×", ha="center", va="bottom", fontsize=NOTE_PT - 0.3, fontweight="bold")
+    ax_ab.set_xticks(xa)
+    ax_ab.set_xticklabels(ab_labels, fontsize=BODY_PT - 1.2)
+    ax_ab.set_ylim(0, 31.5)
+    ax_ab.set_ylabel("mean slack $U/A$", labelpad=1.5)
+    ax_ab.set_title("(a) Certificate ablation", fontsize=BODY_PT - 0.5, fontweight="bold", pad=2.2)
+    ax_ab.grid(True, axis="y", lw=0.3, alpha=0.4)
+    ax_ab.legend(loc="upper right", frameon=False, fontsize=NOTE_PT - 0.2, handlelength=1.0, labelspacing=0.15)
+    ax_ab.tick_params(pad=1.2)
+
+    # ---------- (b) Pre-Search I/O SLA Safe-Query Recall (%) ----------
+    sla_hc = rt_doc["sla_and_baselines"]["HC"]
+    sla_zc = rt_doc["sla_and_baselines"]["ZC"]
+    m_specs = [
+        ("RSR_bound", "RSR"),
+        ("TS96_density", "TS96*"),
+        ("U_hist_cert", "$U_{\\mathcal{H}}$"),
+        ("BlockBox_V_ell", "$V_8$"),
+    ]
+    xs_s = np.arange(len(m_specs))
+    rec_hc = [sla_hc[k]["sla_safe_recall_pct"] for k, _ in m_specs]
+    rec_zc = [sla_zc[k]["sla_safe_recall_pct"] for k, _ in m_specs]
+    bars_h = ax_sl.bar(xs_s - wa / 2, rec_hc, width=wa, color=CURVE_COLORS["HC"])
+    bars_z = ax_sl.bar(xs_s + wa / 2, rec_zc, width=wa, color=CURVE_COLORS["ZC"])
+    bars_h[1].set_hatch("///")
+    bars_z[1].set_hatch("///")
+    bars_h[1].set_alpha(0.50)
+    bars_z[1].set_alpha(0.50)
+    ax_sl.text(0, 3.0, "0%", ha="center", va="bottom", fontsize=NOTE_PT - 0.3, color="#555555")
+    ax_sl.text(1, 73.5, "51% viol.", ha="center", va="bottom", fontsize=NOTE_PT - 0.5, color="#b91c1c")
+    ax_sl.set_xticks(xs_s)
+    ax_sl.set_xticklabels([lbl for _, lbl in m_specs], fontsize=BODY_PT - 1.2)
+    ax_sl.set_ylim(0, 115)
+    ax_sl.set_ylabel("SLA recall (%)", labelpad=1.2)
+    ax_sl.set_title("(b) Pre-search SLA admit", fontsize=BODY_PT - 0.5, fontweight="bold", pad=2.2)
+    ax_sl.grid(True, axis="y", lw=0.3, alpha=0.4)
+    ax_sl.tick_params(pad=1.2)
+
+    # ---------- (c) Multi-Fanout Empty-Cell Scaling (B in {4, 8, 16}, p=8..24) ----------
+    emp = rt_doc["empty_query_multi_fanout"]
+    p_vals = sorted({int(r["p"]) for r in emp})
+    fanout_styles = [(4, "-", 1.2), (8, "--", 0.95), (16, ":", 1.0)]
+    for curve_k in ("ZC", "HC"):
+        for fan_b, ls_b, lw_b in fanout_styles:
+            ys_e = [
+                next(r["reads_per_log_B_n"] for r in emp if r["curve"] == curve_k and r["fanout"] == fan_b and r["p"] == pv)
+                for pv in p_vals
+            ]
+            lbl = f"{curve_k} ($B{{=}}{fan_b}$)" if fan_b == 4 else (f"$B{{=}}{fan_b}$" if curve_k == "ZC" else None)
+            ax_em.plot(
+                p_vals, ys_e, color=CURVE_COLORS[curve_k], ls=ls_b, lw=lw_b,
+                marker=(CURVE_MARKERS["HILBERT"] if curve_k == "HC" else CURVE_MARKERS["ZORDER"]) if fan_b == 4 else None,
+                markersize=3.0, label=lbl,
+            )
+    ax_em.set_xticks(p_vals)
+    ax_em.set_xlim(7.2, 24.8)
+    ax_em.set_ylim(0, 20.5)
+    ax_em.set_xlabel("grid precision $p$ ($n=2^p$, empty $1\\times1$ cell)", labelpad=1.2)
+    ax_em.set_ylabel("$A / \\log_B n$", labelpad=1.5)
+    ax_em.set_title("(c) Empty-cell scaling across fanouts $B\\in\\{4,8,16\\}$", fontsize=BODY_PT - 0.5, fontweight="bold", pad=2.2)
+    ax_em.grid(True, lw=0.3, alpha=0.4)
+    ax_em.legend(loc="upper left", ncol=2, frameon=False, fontsize=NOTE_PT - 0.2,
+                 handlelength=1.6, columnspacing=0.9, handletextpad=0.35, labelspacing=0.15)
+    ax_em.tick_params(pad=1.2)
+
+    stem = out_dir / "eval_rs_mechanisms"
+    fig.savefig(stem.with_suffix(".pdf"), bbox_inches="tight", pad_inches=0.015)
+    fig.savefig(stem.with_suffix(".png"), bbox_inches="tight", pad_inches=0.015, dpi=240)
+    plt.close(fig)
+    return stem.with_suffix(".pdf")
+
+
 def build_parquet_multicol(out_dir: Path) -> Path:
     pq_doc = json.loads((EXP_DIR / "parquet_multicol.json").read_text(encoding="utf-8"))
     plt.rcParams.update({
@@ -124,8 +221,8 @@ def build_parquet_multicol(out_dir: Path) -> Path:
         "ytick.major.width": 0.5,
     })
 
-    fig = plt.figure(figsize=(3.54, 2.50))
-    gs = fig.add_gridspec(2, 2, height_ratios=(1.18, 0.94), hspace=0.45, wspace=0.34)
+    fig = plt.figure(figsize=(3.54, 2.72))
+    gs = fig.add_gridspec(2, 2, height_ratios=(1.20, 1.00), hspace=0.50, wspace=0.44)
 
     # ---------- Top Row: 9 Multi-Column Candidates Held-Out Wide GB (NYC 14M & TPC-H SF10 60M) ----------
     ds_specs = [
@@ -140,6 +237,7 @@ def build_parquet_multicol(out_dir: Path) -> Path:
         rep = pq_doc["datasets"][ds_key]
         layouts = rep["layouts"]
         picked = rep["selectors"]["Score_10"]["pick"]
+        sql_spd = rep["selectors"]["Score_10"]["picked_sql_speedup_vs_ingest"]
         ing_gb = layouts["INGEST"]["hold_wide_mb"] / 1e3
 
         x_base = np.arange(len(pair_labels))
@@ -160,10 +258,17 @@ def build_parquet_multicol(out_dir: Path) -> Path:
                 cid = f"{p_key}:{c_name}"
                 if cid == picked:
                     b = bars[p_idx]
+                    star_y = b.get_height() * 1.25 if ds_key == "tpch" else b.get_height() + max_gb * 0.07
                     ax.plot(
                         b.get_x() + b.get_width() / 2,
-                        b.get_height() * 1.22 if ds_key == "tpch" else b.get_height() + max_gb * 0.07,
+                        star_y,
                         marker="*", markersize=5.2, color="black", zorder=5,
+                    )
+                    lbl_y = star_y * 1.28 if ds_key == "tpch" else star_y + max_gb * 0.08
+                    ax.text(
+                        b.get_x() + b.get_width() / 2 + (0.34 if ds_key == "tpch" else -0.06),
+                        lbl_y, f"{sql_spd:.1f}× SQL",
+                        ha="center", va="bottom", fontsize=NOTE_PT - 0.5, fontweight="bold",
                     )
 
         ax.axhline(ing_gb, color=CURVE_COLORS["INGEST"], ls="--", lw=0.8, zorder=2)
@@ -230,32 +335,51 @@ def build_parquet_multicol(out_dir: Path) -> Path:
     ax_corr.legend(loc="lower right", frameon=False, fontsize=NOTE_PT, handlelength=1.4, labelspacing=0.2)
     ax_corr.tick_params(pad=1.2)
 
-    # ---------- Bottom-Right: Advising Latency (s) on SF10 & NYC vs SampleSort ----------
+    # ---------- Bottom-Right: Selector Advising Time vs. Byte Regret (replaces Table 8!) ----------
     ax_tm = fig.add_subplot(gs[1, 1])
-    sel_keys = [
-        ("SampleSort_1pct", "SS-1%"),
-        ("Score_8", "Sc.$_8$"),
-        ("Score_10", "Sc.$_{10}$"),
-        ("SampleSort_5pct", "SS-5%"),
+    sel_points = [
+        ("SampleSort_1pct", "SS-1%", "#7f7f7f", "o"),
+        ("Score_8", "Sc.$_8$", "#1f77b4", "^"),
+        ("Score_10", "Sc.$_{10}$", "#2ca02c", "D"),
+        ("SampleSort_5pct", "SS-5%", "#555555", "s"),
+        ("Cert_U_t", "$U_t$", "#ff7f0e", "v"),
+        ("Crossings_X", "$C_L/X$", "#d62728", "X"),
     ]
-    t_nyc = [
-        pq_doc["datasets"]["nyc"]["selectors"][k].get("time_ms", pq_doc["datasets"]["nyc"]["selectors"][k].get("time_ms_median")) / 1e3
-        for k, _ in sel_keys
-    ]
-    t_tpc = [
-        pq_doc["datasets"]["tpch"]["selectors"][k].get("time_ms", pq_doc["datasets"]["tpch"]["selectors"][k].get("time_ms_median")) / 1e3
-        for k, _ in sel_keys
-    ]
-    xt = np.arange(len(sel_keys))
-    w_s = 0.34
-    ax_tm.bar(xt - w_s / 2, t_nyc, width=w_s, color="#2ca02c", alpha=0.85, label="NYC")
-    ax_tm.bar(xt + w_s / 2, t_tpc, width=w_s, color="#1f77b4", alpha=0.85, label="SF10")
-    ax_tm.set_xticks(xt)
-    ax_tm.set_xticklabels([lbl for _, lbl in sel_keys])
-    ax_tm.set_ylabel("advise time (s)", labelpad=1.5)
-    ax_tm.set_ylim(0, max(t_tpc) * 1.22)
-    ax_tm.set_title("(d) Selector time (0% reg.)", fontsize=BODY_PT - 0.5, fontweight="bold", pad=2.5)
-    ax_tm.grid(True, axis="y", lw=0.3, alpha=0.4)
+    for sk, slbl, scol, smk in sel_points:
+        s_nyc = pq_doc["datasets"]["nyc"]["selectors"][sk]
+        s_tpc = pq_doc["datasets"]["tpch"]["selectors"][sk]
+        t_mean = 0.5 * (
+            s_nyc.get("time_ms", s_nyc.get("time_ms_median"))
+            + s_tpc.get("time_ms", s_tpc.get("time_ms_median"))
+        ) / 1e3
+        reg_max = max(
+            s_nyc.get("excess_wide_bytes_pct", s_nyc.get("max_excess_wide_bytes_pct", 0.0)),
+            s_tpc.get("excess_wide_bytes_pct", s_tpc.get("max_excess_wide_bytes_pct", 0.0)),
+        )
+        ax_tm.scatter([max(0.015, t_mean)], [reg_max], color=scol, marker=smk, s=16, zorder=4)
+        if slbl in ("$U_t$", "$C_L/X$"):
+            dx, dy, ha, va = (-4, 0, "right", "center") if slbl == "$U_t$" else (4, -1, "left", "top")
+            ax_tm.annotate(
+                slbl, (max(0.015, t_mean), reg_max),
+                xytext=(dx, dy), textcoords="offset points",
+                ha=ha, va=va, fontsize=NOTE_PT - 0.4, color=scol, fontweight="bold",
+            )
+    ax_tm.annotate(
+        "Sc.$_{8,10}$ & SS\n(0% reg.)",
+        xy=(4.8, 0.0), xytext=(0.45, 5.5),
+        fontsize=NOTE_PT - 0.5, fontweight="bold", color="#1b5e20", ha="center", va="bottom",
+        arrowprops=dict(arrowstyle="->", lw=0.5, color="#555555"),
+    )
+    ax_tm.set_xscale("log")
+    ax_tm.set_yscale("symlog", linthresh=1.5)
+    ax_tm.set_xlim(0.008, 250)
+    ax_tm.set_ylim(-0.6, 5800)
+    ax_tm.set_yticks([0, 10, 100, 1000])
+    ax_tm.set_yticklabels(["0%", "10%", "$10^2$", "$10^3$"])
+    ax_tm.set_xlabel("mean advise time (s)", labelpad=1.0)
+    ax_tm.set_ylabel("max regret (%)", labelpad=1.0)
+    ax_tm.set_title("(d) Regret vs. time", fontsize=BODY_PT - 0.5, fontweight="bold", pad=2.5)
+    ax_tm.grid(True, which="major", lw=0.3, alpha=0.4)
     ax_tm.tick_params(pad=1.2)
 
     stem = out_dir / "eval_pq_multicol"
@@ -459,6 +583,7 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     pdfs = [
         build_cost_speed(args.out),
+        build_rs_mechanisms(args.out),
         build_parquet_multicol(args.out),
         build_engines_bytecut(args.out),
     ]
