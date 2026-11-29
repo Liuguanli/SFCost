@@ -91,6 +91,9 @@ static int valid_tables(unsigned d, unsigned states, const uint8_t *orthant,
 
 /* boxes holds n rows of lo[0..d), hi[0..d). Returns 0, or -1 for invalid
  * input. */
+#ifdef _WIN32
+__declspec(dllexport)
+#endif
 int run_enum_count(unsigned d, unsigned p, unsigned states,
                    const uint8_t *orthant, const uint16_t *next,
                    const int64_t *boxes, size_t n, uint64_t *runs) {

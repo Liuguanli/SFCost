@@ -162,6 +162,8 @@ public final class ExperimentSupport {
 
   /** The dataset's rows as one input task per input file (id, u, v), each in sample order. */
   public static Dataset<Row> input(SparkSession spark, String dataset) {
+    spark.conf().set("spark.sql.files.minPartitionNum", "1");
+    spark.conf().set("spark.sql.files.maxPartitionBytes", String.valueOf(2L * 1024 * 1024 * 1024));
     List<String> parts;
     try (Stream<Path> s = Files.list(dir().resolve("data").resolve(dataset))) {
       parts =
@@ -178,7 +180,14 @@ public final class ExperimentSupport {
       out = out == null ? d : out.union(d);
     }
     if (out == null || SparkTestSupport.partitions(out) != parts.size()) {
-      throw new IllegalStateException("expected one input task per file of " + dataset);
+      throw new IllegalStateException(
+          "expected one input task per file of "
+              + dataset
+              + " (files="
+              + parts.size()
+              + ", partitions="
+              + (out == null ? 0 : SparkTestSupport.partitions(out))
+              + ")");
     }
     return out;
   }

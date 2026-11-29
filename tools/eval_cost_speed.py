@@ -132,17 +132,33 @@ def setup(kind, bits, dims):
     return curve, tables, ends
 
 
+def _default_compiler():
+    if os.environ.get("CC"):
+        return os.environ["CC"]
+    for cand in (("gcc", "clang", "cc") if sys.platform == "win32" else ("cc", "gcc", "clang")):
+        found = shutil.which(cand)
+        if found:
+            return found
+    return "cc"
+
+
 def build(directory):
-    compiler = os.environ.get("CC", "cc")
-    library = Path(directory) / "librun_enum.so"
-    subprocess.run([compiler, *CFLAGS, "-o", str(library), str(SOURCE)], check=True)
+    compiler = _default_compiler()
+    is_win = sys.platform == "win32"
+    flags = [f for f in CFLAGS if not (is_win and f == "-fPIC")]
+    if is_win and "gcc" in Path(compiler).name.lower():
+        flags.append("-static-libgcc")
+    library = Path(directory) / ("run_enum.dll" if is_win else "librun_enum.so")
+    subprocess.run([compiler, *flags, "-o", str(library), str(SOURCE)], check=True)
     version = subprocess.run([compiler, "--version"], capture_output=True,
                              text=True, check=True).stdout.splitlines()[0]
-    count = ctypes.CDLL(str(library)).run_enum_count
+    cdll = ctypes.CDLL(str(library))
+    count = cdll.run_enum_count
     count.argtypes = [ctypes.c_uint, ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p,
                       ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p]
     count.restype = ctypes.c_int
-    return count, {"compiler": compiler, "version": version, "flags": list(CFLAGS)}
+    count._cdll = cdll
+    return count, {"compiler": compiler, "version": version, "flags": flags}
 
 
 def queries_of(boxes):
@@ -253,11 +269,11 @@ def report(level):
                                             "ours_us", "enumeration_us", "speedup")}), flush=True)
 
 
-def bits_panel(count, run_dir, repeats):
-    summary_path, query_path = run_dir / "summary.json", run_dir / "queries_osm.csv"
+def bits_panel(count, run_dir, repeats, dataset="osm"):
+    summary_path, query_path = run_dir / "summary.json", run_dir / f"queries_{dataset}.csv"
     saved = json.loads(summary_path.read_text())
-    require(saved["n"] == 10_000_000, "this experiment uses OSM at 10M only")
-    source, finest = saved["datasets"]["osm"]["bits"], max(BITS)
+    require(saved["n"] == 10_000_000, f"this experiment uses {dataset} at 10M only")
+    source, finest = saved["datasets"][dataset]["bits"], max(BITS)
     with query_path.open(newline="") as handle:
         rows = [r for r in csv.DictReader(handle) if int(r["B"]) == DEFAULT["B"]]
     levels, unsampled = [], {}
@@ -280,8 +296,8 @@ def bits_panel(count, run_dir, repeats):
                 levels.append(time_level(count, kind, bits, np.ascontiguousarray(chosen), repeats, name))
                 report(levels[-1])
     protocol = {
-        "dataset": "osm", "records": saved["n"], "source_bits": source, "fanout": DEFAULT["B"],
-        "queries": "the saved OSM queries at B=102; outward rounding from 32 bits",
+        "dataset": dataset, "records": saved["n"], "source_bits": source, "fanout": DEFAULT["B"],
+        "queries": f"the saved {dataset.upper()} queries at B=102; outward rounding from 32 bits",
         "refinement": f"faces moved inward by U{{0..{(1 << (finest - source - 1)) - 1}}} cells of "
                       f"{finest} bits, numpy default_rng([{SEED}, curve index])",
         "sample": f"every {STRIDE}th query in order of C_L at {finest} bits, from position {STRIDE // 2}; "
@@ -307,12 +323,12 @@ def dims_panel(count, repeats):
     return levels, protocol
 
 
-def run(run_dir, output, repeats, panels):
+def run(run_dir, output, repeats, panels, dataset="osm"):
     require(repeats >= 1, "repeats must be positive")
     sources = [SOURCE, Path(__file__).resolve()]
     inputs = list(sources)
     if "bits" in panels:
-        inputs += [run_dir / "summary.json", run_dir / "queries_osm.csv"]
+        inputs += [run_dir / "summary.json", run_dir / f"queries_{dataset}.csv"]
     base = {
         "repeats": repeats, "created_utc": datetime.now(timezone.utc).isoformat(),
         "python": sys.version, "platform": platform.platform(),
@@ -338,12 +354,13 @@ def run(run_dir, output, repeats, panels):
         (output / snapshot).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, output / snapshot)
         base["source_snapshots"][str(path)] = str(snapshot)
-    with tempfile.TemporaryDirectory(prefix="sfc_run_enum_") as directory:
+    with tempfile.TemporaryDirectory(prefix="sfc_run_enum_", ignore_cleanup_errors=True) as directory:
         count, base["baseline_build"] = build(directory)
         for panel in panels:
-            load = os.getloadavg()
-            levels, protocol = bits_panel(count, run_dir, repeats) if panel == "bits" else dims_panel(count, repeats)
-            protocol["load_average_1_5_15min"] = {"start": load, "end": os.getloadavg()}
+            load = os.getloadavg() if hasattr(os, "getloadavg") else None
+            levels, protocol = (bits_panel(count, run_dir, repeats, dataset=dataset)
+                                if panel == "bits" else dims_panel(count, repeats))
+            protocol["load_average_1_5_15min"] = {"start": load, "end": os.getloadavg() if hasattr(os, "getloadavg") else None}
             for path, digest in base["fingerprints"].items():
                 require(sha256(path) == digest, f"input or source changed during the run: {path}")
             states = {f"{k} d={d}": len(curve_tables(k, d)[0]) for k in CURVES
@@ -465,12 +482,13 @@ def main():
     timing.add_argument("--output", type=Path, default=OUT / "cost_speed")
     timing.add_argument("--repeats", type=int, default=5)
     timing.add_argument("--panels", nargs="+", choices=PANELS, default=list(PANELS))
+    timing.add_argument("--dataset", default="osm")
     drawing = sub.add_parser("plot", help="draw the figure from the panel CSVs")
     drawing.add_argument("--output", type=Path, default=OUT / "cost_speed")
     drawing.add_argument("--paper", action="store_true", help="also copy the PDF to paper/figs")
     args = parser.parse_args()
     if args.command == "run":
-        run(args.run_dir, args.output, args.repeats, args.panels)
+        run(args.run_dir, args.output, args.repeats, args.panels, dataset=args.dataset)
     else:
         plot(args.output, args.paper)
 

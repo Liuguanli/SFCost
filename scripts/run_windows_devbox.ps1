@@ -48,14 +48,16 @@ if (-not $SkipEngines) {
     # Auto-discover JAVA_HOME on Windows if not set in current session
     if (-not $env:JAVA_HOME -or -not (Test-Path (Join-Path $env:JAVA_HOME "bin\java.exe"))) {
         $JdkRoots = @(
+            (Join-Path $Workspace "jdk\jdk-*"),
             "C:\Program Files\Microsoft\jdk-*",
             "C:\Program Files\Eclipse Adoptium\jdk-*",
             "C:\Program Files\Java\jdk-*",
-            "C:\Program Files\Amazon Corretto\jdk*"
+            "C:\Program Files\Amazon Corretto\jdk*",
+            "C:\Program Files\Android\openjdk\jdk-*"
         )
         $FoundJdk = Get-Item $JdkRoots -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -match '17|21' } |
-            Sort-Object Name -Descending |
+            Sort-Object @{Expression = { if ($_.Name -match '^jdk-17') { 0 } else { 1 } }}, @{Expression = { $_.Name }; Descending = $true} |
             Select-Object -First 1
         if ($FoundJdk) {
             $env:JAVA_HOME = $FoundJdk.FullName
@@ -108,11 +110,34 @@ if (-not (Test-Path $VenvPython)) {
 & $VenvPython -m pip install --quiet --upgrade pip
 & $VenvPython -m pip install --quiet numpy pyarrow duckdb matplotlib fsspec
 
+# Auto-discover WinLibs / MinGW64 / LLVM GCC or Clang on Windows for native-c (__int128)
+if (-not (Get-Command gcc -ErrorAction SilentlyContinue) -and -not (Get-Command clang -ErrorAction SilentlyContinue)) {
+    $CcBins = @(
+        "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\BrechtSanders.WinLibs*\mingw64\bin",
+        "C:\Program Files\LLVM\bin",
+        "C:\msys64\ucrt64\bin",
+        "C:\msys64\mingw64\bin"
+    )
+    $FoundCc = Get-Item $CcBins -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($FoundCc) {
+        $env:PATH = "$($FoundCc.FullName);$env:PATH"
+        Write-Host "Auto-detected C11 compiler: $($FoundCc.FullName)" -ForegroundColor Green
+    }
+}
+
+& $VenvPython -m pip install --quiet setuptools wheel
+
 # Optional: build C extension if clang/gcc is installed; otherwise pure-Python exact fallback is used automatically
 $PrevEap = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
-& $VenvPython -m pip install --quiet --no-build-isolation -e .\sfc_crossings_lib *> $null
-$BuildRc = $LASTEXITCODE
+& $VenvPython -c "import sfc_crossings._native" *> $null
+$HasNative = ($LASTEXITCODE -eq 0)
+if (-not $HasNative) {
+    & $VenvPython -m pip install --quiet --no-build-isolation -e .\sfc_crossings_lib *> $null
+    $BuildRc = $LASTEXITCODE
+} else {
+    $BuildRc = 0
+}
 $ErrorActionPreference = $PrevEap
 if ($BuildRc -ne 0) {
     Write-Host "Note: GCC/Clang (__int128) not found; using exact pure-Python 2D counter fallback." -ForegroundColor Yellow

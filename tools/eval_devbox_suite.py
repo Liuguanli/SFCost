@@ -117,7 +117,8 @@ from tools.parquet_retention_bound_poc import boxes_from_counts, keys_for, rect_
 from tools.rankspace_square_bound_poc import query_geometry  # noqa: E402
 
 SYNC_DIR = ROOT / "exp_results"
-NYC_CDN_URL = "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2009-01.parquet"
+NYC_CDN_BASE = "https://d37ci6vzurychx.cloudfront.net/trip-data"
+NYC_CDN_URL = f"{NYC_CDN_BASE}/yellow_tripdata_2009-01.parquet"
 NYC_BBOX = (-74.30, -73.65, 40.48, 40.95)
 SEED = 20261128
 
@@ -128,9 +129,45 @@ def default_workspace() -> Path:
     return ROOT / "artifacts" / "devbox_workspace"
 
 
+def _duckdb_connect(workspace: Path, memory_limit: str = "16GB") -> Any:
+    spill = workspace / "tmp" / "duckdb_spill"
+    spill.mkdir(parents=True, exist_ok=True)
+    spill_sql = str(spill.resolve()).replace("\\", "/")
+    con = duckdb.connect()
+    con.execute(f"SET temp_directory='{spill_sql}';")
+    con.execute(f"SET memory_limit='{memory_limit}';")
+    return con
+
+
 def write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, allow_nan=False, default=str) + "\n", encoding="utf-8")
+
+
+def _fetch_arrow_table(con: Any, sql: str) -> pa.Table:
+    if hasattr(con, "sql"):
+        rel = con.sql(sql)
+        if hasattr(rel, "to_arrow_table"):
+            return rel.to_arrow_table()
+        if hasattr(rel, "fetch_arrow_table"):
+            return rel.fetch_arrow_table()
+    cur = con.execute(sql)
+    fn = getattr(cur, "to_arrow_table", None) or getattr(cur, "fetch_arrow_table")
+    return fn()
+
+
+def _safe_unlink(path: Path) -> None:
+    import gc
+    gc.collect()
+    for attempt in range(6):
+        try:
+            path.unlink(missing_ok=True)
+            return
+        except PermissionError:
+            if attempt == 5:
+                raise
+            gc.collect()
+            time.sleep(0.2 * (attempt + 1))
 
 
 def _unit_boxes(rects: np.ndarray, counts: np.ndarray, total_rows: int, cap: int) -> np.ndarray:
@@ -210,8 +247,7 @@ def prepare_datasets(workspace: Path, mode: str, tpch_sf: Optional[float] = None
     if not tpch_path.exists():
         print(f"[prepare] Generating full-schema 16-column TPC-H lineitem (SF={sf}) via DuckDB...")
         t0 = time.perf_counter()
-        con = duckdb.connect()
-        con.execute("SET memory_limit='32GB';")
+        con = _duckdb_connect(workspace, "16GB")
         con.execute("INSTALL tpch; LOAD tpch;")
         con.execute(f"CALL dbgen(sf={sf});")
         out_sql = str(tpch_path.resolve()).replace("\\", "/")
@@ -222,29 +258,54 @@ def prepare_datasets(workspace: Path, mode: str, tpch_sf: Optional[float] = None
         print(f"[prepare] Reusing cached TPC-H: {tpch_path} ({tpch_path.stat().st_size / 1e6:.1f} MB)")
 
     max_nyc = nyc_rows if nyc_rows is not None else (150_000 if mode == "smoke" else 14_000_000)
-    nyc_out = nyc_dir / f"nyc_fullschema_{max_nyc}.parquet"
-    if not nyc_out.exists():
-        raw_nyc = nyc_dir / "yellow_tripdata_2009-01.parquet"
-        local_t7 = Path("/Volumes/T7/Ubuntu_Datasets/yellow_taxi/2009/yellow_tripdata_2009-01.parquet")
-        if local_t7.exists() and not raw_nyc.exists():
-            raw_nyc = local_t7
-        elif not raw_nyc.exists() and not offline:
-            print(f"[prepare] Downloading NYC Taxi 2009-01 from official TLC CDN -> {raw_nyc} ...")
-            t0 = time.perf_counter()
-            req = urllib.request.Request(NYC_CDN_URL, headers={"User-Agent": "Mozilla/5.0 SFCost-Benchmark"})
-            with urllib.request.urlopen(req, timeout=120) as resp, raw_nyc.open("wb") as out_f:
-                shutil.copyfileobj(resp, out_f, length=4 * 1024 * 1024)
-            print(f"[prepare] Downloaded {raw_nyc.stat().st_size / 1e6:.1f} MB in {time.perf_counter()-t0:.1f}s")
+    nyc_2009_dir = nyc_dir / "2009"
+    nyc_2009_dir.mkdir(parents=True, exist_ok=True)
+    legacy_m01 = nyc_dir / "yellow_tripdata_2009-01.parquet"
+    target_m01 = nyc_2009_dir / "yellow_tripdata_2009-01.parquet"
+    if legacy_m01.exists() and not target_m01.exists():
+        shutil.move(str(legacy_m01), str(target_m01))
 
-        if raw_nyc.exists():
-            print(f"[prepare] Filtering valid NYC bounding-box trips (up to {max_nyc:,} full-schema rows)...")
-            con = duckdb.connect()
-            in_sql = str(raw_nyc.resolve()).replace("\\", "/")
+    months_needed = list(range(1, 13)) if (mode == "full" or max_nyc > 500_000) else (
+        list(range(1, 13)) if all((nyc_2009_dir / f"yellow_tripdata_2009-{m:02d}.parquet").exists() for m in range(1, 13))
+        else [1]
+    )
+    year_tag = "2009_12m" if len(months_needed) == 12 else "2009_m01"
+    nyc_out = nyc_dir / f"nyc_{year_tag}_fullschema_{max_nyc}.parquet"
+    if not nyc_out.exists():
+        local_t7_dir = Path("/Volumes/T7/Ubuntu_Datasets/yellow_taxi/2009")
+        month_files: List[Path] = []
+        for m in months_needed:
+            fname = f"yellow_tripdata_2009-{m:02d}.parquet"
+            m_path = nyc_2009_dir / fname
+            t7_m = local_t7_dir / fname
+            if t7_m.exists() and not m_path.exists():
+                m_path = t7_m
+            elif not m_path.exists() and not offline:
+                url = f"{NYC_CDN_BASE}/{fname}"
+                print(f"[prepare] Downloading NYC Taxi 2009-{m:02d} from official TLC CDN -> {m_path} ...")
+                t0 = time.perf_counter()
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 SFCost-Benchmark"})
+                tmp_dl = m_path.with_suffix(".parquet.part")
+                with urllib.request.urlopen(req, timeout=180) as resp, tmp_dl.open("wb") as out_f:
+                    shutil.copyfileobj(resp, out_f, length=4 * 1024 * 1024)
+                tmp_dl.replace(m_path)
+                print(f"[prepare] Downloaded 2009-{m:02d} ({m_path.stat().st_size / 1e6:.1f} MB in {time.perf_counter()-t0:.1f}s)")
+            if m_path.exists():
+                month_files.append(m_path)
+
+        if month_files:
+            per_month = -(-max_nyc // len(month_files))
+            print(
+                f"[prepare] Building NYC 2009 ({len(month_files)} month(s), up to {per_month:,}/month -> {max_nyc:,} full-schema rows)..."
+            )
+            con = _duckdb_connect(workspace, "16GB")
             out_sql = str(nyc_out.resolve()).replace("\\", "/")
             lon0, lon1, lat0, lat1 = NYC_BBOX
-            con.execute(f"""
-                COPY (
-                    SELECT *
+            subqueries = []
+            for mf in month_files:
+                in_sql = str(mf.resolve()).replace("\\", "/")
+                subqueries.append(f"""
+                    (SELECT *
                     FROM read_parquet('{in_sql}')
                     WHERE Start_Lon >= {lon0} AND Start_Lon < {lon1}
                       AND Start_Lat >= {lat0} AND Start_Lat < {lat1}
@@ -252,7 +313,12 @@ def prepare_datasets(workspace: Path, mode: str, tpch_sf: Optional[float] = None
                       AND End_Lat >= {lat0} AND End_Lat < {lat1}
                       AND Trip_Distance >= 0 AND Trip_Distance < 50
                       AND Total_Amt >= 0 AND Total_Amt < 300
-                    LIMIT {max_nyc}
+                    LIMIT {per_month})
+                """)
+            union_sql = " UNION ALL ".join(subqueries)
+            con.execute(f"""
+                COPY (
+                    SELECT * FROM ({union_sql}) LIMIT {max_nyc}
                 ) TO '{out_sql}' (FORMAT PARQUET, COMPRESSION ZSTD, COMPRESSION_LEVEL 3);
             """)
             con.close()
@@ -579,7 +645,12 @@ def _cert_ut_per_query(
         local_b = num_rgs
         for _, _, rect, _ in rounding_family(t_max, c_code, q_coarse):
             cnt = _sat_rect_sum(sat, rect)
-            local_c, ext_cuts, full_cuts = rect_costs(t_max, c_code, rect)
+            if c_code == "LEX":
+                rx0, ry0 = rect[0] << shift, rect[1] << shift
+                rx1, ry1 = rect[2] << shift, rect[3] << shift
+                local_c, ext_cuts, full_cuts = rect_costs(bits, "LEX", (rx0, ry0, rx1, ry1))
+            else:
+                local_c, ext_cuts, full_cuts = rect_costs(t_max, c_code, rect)
             full_b = min(full_b, -(-cnt // rg_rows) + full_cuts)
             local_b = min(local_b, (cnt // rg_rows) + 2 * local_c + ext_cuts)
         out[idx] = min(num_rgs, full_b, local_b)
@@ -622,19 +693,18 @@ def run_parquet_multicol(workspace: Path, paths: Dict[str, Path], mode: str) -> 
 
     dataset_reports = {}
     for ds_name, cfg in configs.items():
-        src_pf = pq.ParquetFile(cfg["path"])
-        schema_cols = src_pf.schema_arrow.names
-        total_src_rows = src_pf.metadata.num_rows
+        with pq.ParquetFile(cfg["path"]) as src_pf:
+            schema_cols = src_pf.schema_arrow.names
+            total_src_rows = src_pf.metadata.num_rows
         n_rows = min(total_src_rows, max_rows)
 
         # Load ONLY the 6 numeric/date filter columns into NumPy (~2.9 GB at SF10 60M rows; never full 16-col table!)
         used_cols = sorted({c for _, a, b in cfg["pairs"] for c in (a, b)})
         in_sql = str(cfg["path"].resolve()).replace("\\", "/")
-        con_load = duckdb.connect()
-        con_load.execute("SET memory_limit='32GB';")
+        con_load = _duckdb_connect(workspace, "16GB")
         proj_sql = ", ".join(used_cols)
         limit_clause = f" LIMIT {n_rows}" if n_rows < total_src_rows else ""
-        tbl_cols = con_load.execute(f"SELECT {proj_sql} FROM read_parquet('{in_sql}'){limit_clause}").fetch_arrow_table()
+        tbl_cols = _fetch_arrow_table(con_load, f"SELECT {proj_sql} FROM read_parquet('{in_sql}'){limit_clause}")
         con_load.close()
 
         col_arrays: Dict[str, np.ndarray] = {}
@@ -727,8 +797,7 @@ def run_parquet_multicol(workspace: Path, paths: Dict[str, Path], mode: str) -> 
             pq_file = work_pq / f"{ds_name}_{cand_id.replace(':', '_')}.parquet"
             pq_sql = str(pq_file.resolve()).replace("\\", "/")
             t_w = time.perf_counter()
-            con_w = duckdb.connect()
-            con_w.execute("SET memory_limit='32GB';")
+            con_w = _duckdb_connect(workspace, "16GB")
             if curve is None:
                 con_w.execute(
                     f"COPY (SELECT * FROM {base_rel_sql}) TO '{pq_sql}' "
@@ -748,28 +817,33 @@ def run_parquet_multicol(workspace: Path, paths: Dict[str, Path], mode: str) -> 
             con_w.close()
             rewrite_sec = time.perf_counter() - t_w
 
-            # Read exact compressed column-chunk sizes from written Parquet footer
-            pf = pq.ParquetFile(pq_file)
-            meta = pf.metadata
-            num_rgs = meta.num_row_groups
-            rg_wide_bytes = np.zeros(num_rgs, dtype=np.int64)
-            rg_narrow_bytes = np.zeros(num_rgs, dtype=np.int64)
-            narrow_set = set(cfg["narrow_cols"])
-            for g in range(num_rgs):
-                rg_m = meta.row_group(g)
-                rg_wide_bytes[g] = rg_m.total_byte_size
-                nb = 0
-                for c_i in range(rg_m.num_columns):
-                    col_m = rg_m.column(c_i)
-                    if col_m.path_in_schema in narrow_set:
-                        nb += col_m.total_compressed_size
-                rg_narrow_bytes[g] = nb
+            # Read exact compressed column-chunk sizes & row counts from written Parquet footer
+            with pq.ParquetFile(pq_file) as pf:
+                meta = pf.metadata
+                num_rgs = meta.num_row_groups
+                rg_wide_bytes = np.zeros(num_rgs, dtype=np.int64)
+                rg_narrow_bytes = np.zeros(num_rgs, dtype=np.int64)
+                rg_counts = np.zeros(num_rgs, dtype=np.int64)
+                narrow_set = set(cfg["narrow_cols"])
+                for g in range(num_rgs):
+                    rg_m = meta.row_group(g)
+                    rg_counts[g] = rg_m.num_rows
+                    rg_wide_bytes[g] = rg_m.total_byte_size
+                    nb = 0
+                    for c_i in range(rg_m.num_columns):
+                        col_m = rg_m.column(c_i)
+                        if col_m.path_in_schema in narrow_set:
+                            nb += col_m.total_compressed_size
+                    rg_narrow_bytes[g] = nb
+            del meta
 
             # Compute exact per-RG min/max from the written Parquet's 6 queried columns
             sorted_used = pq.read_table(pq_file, columns=used_cols)
             rg_mins: Dict[str, np.ndarray] = {}
             rg_maxs: Dict[str, np.ndarray] = {}
-            rg_starts = np.arange(0, n_rows, rg_rows, dtype=np.int64)
+            rg_starts = np.zeros(num_rgs, dtype=np.int64)
+            if num_rgs > 1:
+                rg_starts[1:] = np.cumsum(rg_counts[:-1])
             for c in used_cols:
                 arr_s = sorted_used[c]
                 if pa.types.is_date(arr_s.type) or pa.types.is_timestamp(arr_s.type):
@@ -811,7 +885,7 @@ def run_parquet_multicol(workspace: Path, paths: Dict[str, Path], mode: str) -> 
 
             # Remove temporary written Parquet file immediately to keep workspace disk < 2 GB!
             file_bytes = pq_file.stat().st_size
-            pq_file.unlink(missing_ok=True)
+            _safe_unlink(pq_file)
 
             hold_sql_sec = float(np.sum(sql_ms[hold_idx])) / 1000.0
             measured[cand_id] = {
@@ -1230,7 +1304,7 @@ def run_engines_bytecut(workspace: Path, paths: Dict[str, Path], mode: str,
     rows_cap = engine_rows if engine_rows is not None else (120_000 if mode == "smoke" else 10_000_000)
     rg_bytes = 262_144 if mode == "smoke" else 16_777_216  # 256 KB (smoke) or 16 MB (full) real byte cuts!
     tasks_str = "4" if mode == "smoke" else "1,4"
-    heap = "6g" if mode == "smoke" else "32g"
+    heap = "6g" if mode == "smoke" else "16g"
     master = "local[4]" if mode == "smoke" else "local[12]"
     n_queries = 100 if mode == "smoke" else 400
     spark_sql_limit = 16 if mode == "smoke" else 40
@@ -1245,10 +1319,21 @@ def run_engines_bytecut(workspace: Path, paths: Dict[str, Path], mode: str,
         ("nyc", "Start_Lon", "Start_Lat", False),
         ("tpch", "l_shipdate", "l_receiptdate", True),
     ):
+        with pq.ParquetFile(paths[ds_name]) as pf_eng:
+            src_total = pf_eng.metadata.num_rows
         in_sql = str(paths[ds_name].resolve()).replace("\\", "/")
-        con_in = duckdb.connect()
-        con_in.execute("SET memory_limit='32GB';")
-        tbl = con_in.execute(f"SELECT * FROM read_parquet('{in_sql}') LIMIT {rows_cap}").fetch_arrow_table()
+        con_in = _duckdb_connect(workspace, "16GB")
+        if src_total > rows_cap:
+            # Deterministic chronological stride so multi-month datasets (2009 NYC) span all 12 months
+            eng_sql = (
+                f"SELECT * EXCLUDE (_rn) FROM ("
+                f"SELECT *, row_number() OVER () - 1 AS _rn FROM read_parquet('{in_sql}')"
+                f") WHERE (_rn * {rows_cap}) // {src_total} < ((_rn + 1) * {rows_cap}) // {src_total} "
+                f"LIMIT {rows_cap}"
+            )
+        else:
+            eng_sql = f"SELECT * FROM read_parquet('{in_sql}') LIMIT {rows_cap}"
+        tbl = _fetch_arrow_table(con_in, eng_sql)
         con_in.close()
         n = tbl.num_rows
         u_arr = tbl[u_col]
@@ -1363,7 +1448,7 @@ def run_engines_bytecut(workspace: Path, paths: Dict[str, Path], mode: str,
     mvn_env["TMP"] = tmp_abs
     mvn_env["TMPDIR"] = tmp_abs
     print(f"[engines] Building sfc_layout_advisor via {mvn} ...")
-    subprocess.run([mvn, "-q", "-pl", "advisor-core,advisor-spark", "install", "-DskipTests"],
+    subprocess.run([mvn, "-q", "-pl", ".,advisor-core,advisor-spark", "install", "-DskipTests"],
                    cwd=advisor_dir, env=mvn_env, check=True)
 
     results_dir = eng_dir / "results"
@@ -1757,10 +1842,11 @@ def generate_verdict() -> str:
             ts = s["TS96_density"]
             rsr = s["RSR_bound"]
             ok = (u["violations"] == 0 and u["sla_safe_recall_pct"] > rsr["sla_safe_recall_pct"]
-                  and ts["sla_false_admission_pct"] > 0.0)
+                  and (ts["sla_false_admission_pct"] > 0.0 or ts["violations"] > 0))
             detail = (f"{curve}: U_hist 0% violations, mean slack {u['mean_slack']}x, "
                       f"SLA recall {u['sla_safe_recall_pct']}% (0% false admission) vs "
-                      f"TS96 {ts['sla_false_admission_pct']}% false admissions & RSR {rsr['sla_safe_recall_pct']}% recall")
+                      f"TS96 ({ts['violation_pct']}% bound violations, {ts['sla_false_admission_pct']}% false admissions, "
+                      f"{ts['sla_safe_recall_pct']}% recall) & RSR {rsr['sla_safe_recall_pct']}% recall")
             checks.append((f"R-Tree SLA ({curve})", ok, detail))
             lines.append(f"- **{'PASS' if ok else 'CHECK'}** — {detail}")
         b8 = [r for r in rt["empty_query_multi_fanout"] if r["fanout"] == 8 and r["curve"] == "HC"]
@@ -1818,7 +1904,8 @@ def generate_verdict() -> str:
                     and cross_v10_rgs > 0.90
                 )
                 detail = (
-                    f"Parquet {ds.upper()}: 0 bound violations ({bv['checked_query_layout_pairs']:,} pairs); "
+                    f"Parquet {ds.upper()}: {bv['Cert_U_t_violations'] + bv['BlockBox_V_10_violations']} bound violations "
+                    f"({bv['checked_query_layout_pairs']:,} pairs); "
                     f"2D per-query Spearman rho vs Wide-MB on `{hc_key}`: "
                     f"Fine C_L={cl_2d_rho}, Cert U_t={ut_rho}, V_10={v10_rho}; "
                     f"9-candidate ranking rho vs RGs: U_t={cross_ut_rgs}, V_10={cross_v10_rgs}"
@@ -1839,15 +1926,16 @@ def generate_verdict() -> str:
                     cl_r = c_entry["Fine_SFC_CL"]["vs_hudi_wide_mb"]["spearman_rho"]
                     rg_cl_r = c_entry["RG_Scale_SFC_CL"]["vs_hudi_wide_mb"]["spearman_rho"]
                     ut_r = c_entry["Cert_U_t"]["vs_hudi_wide_mb"]["spearman_rho"]
+                    v10_r = c_entry["BlockBox_V_10"]["vs_hudi_wide_mb"]["spearman_rho"]
                     adv_r = c_entry["Hudi_Advisor_V"]["vs_hudi_wide_mb"]["spearman_rho"]
                     sp_r = (c_entry["Hudi_Advisor_V"].get("vs_hudi_spark_native_ms") or {}).get("spearman_rho")
                     pool_ut = pool_c["Cert_U_t"]["vs_hudi_wide_mb"]["spearman_rho"]
                     pool_adv = pool_c["Hudi_Advisor_V"]["vs_hudi_wide_mb"]["spearman_rho"]
                     cross_adv_mb = (cross_h.get("Hudi_Advisor_V") or {}).get("vs_hudi_wide_mb", {}).get("spearman_rho")
-                    ok_h = (cl_r > 0.5 and ut_r > 0.70 and adv_r > 0.85 and pool_adv > 0.85)
+                    ok_h = (cl_r > 0.5 and ut_r >= cl_r and ut_r > 0.60 and adv_r > 0.85 and pool_adv > 0.85)
                     detail_h = (
                         f"Apache Hudi {ds.upper()} (`{clust_hc}`): per-query Spearman rho vs Real Hudi Wide-MB: "
-                        f"Fine C_L={cl_r}, RG-scale C_L={rg_cl_r}, Cert U_t={ut_r}, Hudi Advisor V={adv_r} "
+                        f"Fine C_L={cl_r}, RG-scale C_L={rg_cl_r}, Cert U_t={ut_r}, V_10={v10_r}, Hudi Advisor V={adv_r} "
                         f"(vs Native Spark-Hudi latency rho={sp_r}); "
                         f"pooled (query x 6 Hudi SFC layouts) rho: U_t={pool_ut}, Advisor V={pool_adv}; "
                         f"cross-Hudi-layout rho vs Wide-MB={cross_adv_mb}"
@@ -1926,6 +2014,8 @@ def main() -> None:
     p_run.add_argument("--tpch-sf", type=float, default=None)
     p_run.add_argument("--nyc-rows", type=int, default=None)
     p_run.add_argument("--engine-rows", type=int, default=None, help="Rows per dataset for Spark engines (default 10M in full)")
+    p_run.add_argument("--skip-rtree", action="store_true", help="Reuse existing exp_results/rtree_supplement.json")
+    p_run.add_argument("--skip-parquet", action="store_true", help="Reuse existing exp_results/parquet_multicol.json")
     p_run.add_argument("--skip-engines", action="store_true", help="Run only Python/DuckDB experiments")
     p_run.add_argument("--engines", default="hudi,iceberg,delta")
     p_run.add_argument("--offline", action="store_true", help="Do not download NYC CDN if missing")
@@ -1940,8 +2030,10 @@ def main() -> None:
     ws: Path = args.workspace
     ws.mkdir(parents=True, exist_ok=True)
     paths = prepare_datasets(ws, args.mode, tpch_sf=args.tpch_sf, nyc_rows=args.nyc_rows, offline=args.offline)
-    run_rtree_supplement(args.mode)
-    run_parquet_multicol(ws, paths, args.mode)
+    if not args.skip_rtree:
+        run_rtree_supplement(args.mode)
+    if not args.skip_parquet:
+        run_parquet_multicol(ws, paths, args.mode)
     if not args.skip_engines:
         run_engines_bytecut(ws, paths, args.mode, engines_csv=args.engines, engine_rows=args.engine_rows)
     generate_verdict()

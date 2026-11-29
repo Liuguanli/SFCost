@@ -1,0 +1,48 @@
+{
+  "machine_type": "Local Windows 11 Workstation/Laptop (non-DevBox; workspace on C:\\sfc_workspace outside OneDrive)",
+  "system_model": "LENOVO 21QSS08A09",
+  "cpu": {
+    "model": "AMD Ryzen AI 7 PRO 350 w/ Radeon 860M",
+    "physical_cores": 8,
+    "logical_threads": 16,
+    "architecture": "AMD64"
+  },
+  "memory": {
+    "installed_physical_gb": 64.0,
+    "os_usable_gb": 55.65,
+    "automatic_managed_pagefile": true
+  },
+  "os": {
+    "caption": "Microsoft Windows 11 Pro (Version 10.0.26300, Build 26300)",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "workspace": {
+    "path": "C:\\sfc_workspace",
+    "onedrive_synced": false
+  },
+  "software": {
+    "python": "3.12.10",
+    "jdk": "openjdk version \"17.0.21.1\" 2026-11-17 LTS",
+    "java_home": "C:\\sfc_workspace\\jdk\\jdk-17.0.21.1+2",
+    "maven": "Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937)",
+    "c_compiler": "gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0",
+    "spark": "4.1.3",
+    "scala_binary": "2.13",
+    "hudi": "1.2.1",
+    "iceberg": "1.12.0",
+    "delta": "4.4.1",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "sfc_crossings_backend": {
+      "source_sha256": "8877dba9e2ff658d274829ce4a56ab7cde2f7eb0f16084c3cce9e88836fa4467",
+      "compiler": "16.2.0",
+      "api_version": 2,
+      "count_capacity_bits": 416,
+      "core": "C11",
+      "crossing_semantics": "endpoint-membership-v1",
+      "extension_sha256": "392a04fb7403880bd21920c2ce24c9b36ec40a8259798fafc05ad3cd3d3ef5a2"
+    }
+  }
+}
