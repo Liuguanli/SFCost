@@ -8,6 +8,10 @@
 
 An engine-neutral layout advisor that selects a 2D space-filling-curve sort layout (`Linear`, `Z-Order`, or `Hilbert`) for **Apache Hudi**, **Apache Iceberg**, and **Delta Lake** tables without modifying engine internals or running trial rewrites.
 
+<p align="center">
+  <img src="../docs/assets/hudi-sfc-method.png" width="100%" alt="SFCost Two-Pass Layout Advisor in Apache Hudi">
+</p>
+
 ```mermaid
 flowchart LR
   Req["AdvisorRequest<br/>(engine, version, SQL workload, writer)"] --> Cap["Capability Registry<br/>(supported methods)"]

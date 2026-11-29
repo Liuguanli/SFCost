@@ -14,19 +14,51 @@
 ![OS](https://img.shields.io/badge/OS-macOS%20%7C%20Linux%20%7C%20Windows-4B5563)
 [![Agent Ready](https://img.shields.io/badge/AI%20Agent%20Ready-AGENTS.md-7C3AED)](AGENTS.md)
 
-[**Quick Start**](#quick-start) · [**Entrypoints**](#choose-your-entrypoint) · [**Architecture**](#architecture) · [**Benchmarks**](#reproducing-paper-experiments) · [**Documentation**](#documentation-hub)
+[**Highlights**](#at-a-glance) · [**How It Works**](#how-sfcost-works) · [**Key Results**](#key-experimental-results) · [**Entrypoints**](#choose-your-entrypoint) · [**Quick Start**](#quick-start) · [**Benchmarks**](#reproducing-paper-experiments) · [**Docs**](#documentation-hub--repository-layout)
 
 </div>
 
 ---
 
-`SFCost` computes exact $O(p)$ endpoint-membership crossings ($X$) and contiguous local run counts ($C_L$) for **Hilbert**, **Z-order (Morton)**, **Linear (Lexicographical)**, and **Bit-Merging Curves (BMC)** in 2–6 dimensions (up to 64 bits per axis via checked 416-bit C11 arithmetic). Building on exact curve locality, it provides zero-violation **packed R-tree** and **Parquet row-group** access bounds alongside an engine-neutral **Java/Spark layout advisor** for **Apache Hudi**, **Apache Iceberg**, and **Delta Lake**.
+<a id="at-a-glance"></a>
 
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <b>⚡ Sub-Microsecond O(p) Core</b><br>
+      <sub>Computes exact 2D Hilbert local cost in <b>0.6–2.3 µs</b> (up to <b>760,000× faster</b> than Lawder–King run enumeration at <i>p</i>=32, and <b>410×–10,000×</b> faster on 4D cubes) in checked 416-bit C11 arithmetic.</sub>
+    </td>
+    <td width="33%" valign="top">
+      <b>🛡️ Certified R-Tree I/O Bounds</b><br>
+      <sub>Replaces position-blind full-line bounds with localized runs and exterior separators: <b>0 violations across 312,320 searches</b> on up to 62.2M spatial records (<b>1.6–3.1×</b> mean slack vs. <b>96–691×</b> for RSR).</sub>
+    </td>
+    <td width="34%" valign="top">
+      <b>🚀 >90% Lakehouse Pruning</b><br>
+      <sub>Two-pass Java/Spark advisor models row-group <i>run absorption</i> to rank <b>Apache Hudi</b>, <b>Iceberg</b>, and <b>Delta Lake</b> layouts without trial writes—cutting scanned bytes by <b>90.5%–95.3%</b> with <b>0% regret</b>.</sub>
+    </td>
+  </tr>
+</table>
+
+## How `SFCost` Works
+
+### 1. Position-Sensitive Node-Read Certificates in Packed R-Trees
+<p align="center">
+  <img src="docs/assets/rtree-sfc-method.png" width="100%" alt="SFCost in Packed R-Trees: Hilbert Rank-Space Packing, Localized Charging, and Position-Sweep Certificates">
+</p>
+
+### 2. Zero-Trial-Write Layout Advising & Pruning in Apache Hudi
+<p align="center">
+  <img src="docs/assets/hudi-sfc-method.png" width="100%" alt="SFCost in Apache Hudi: Two-Pass Layout Advising, Run Absorption, and Real Parquet Pruning">
+</p>
+
+<details>
+<summary><b>View 2D Z-Order & 3D Hilbert Endpoint-Membership Crossing Primitives</b></summary>
+<br>
 <table>
   <tr>
     <td align="center" width="50%">
       <img src="docs/assets/crossings-2d.png" width="96%" alt="2D Z-order crossings"><br>
-      <sub><b>2D Z-Order (8×8, <code>YXYXYX</code>):</b> 4 endpoint crossings (outside jumps unmarked)</sub>
+      <sub><b>2D Z-Order (8×8, <code>YXYXYX</code>):</b> 4 endpoint crossings (outside-to-outside jumps unmarked)</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/crossings-3d.png" width="96%" alt="3D Hilbert crossings"><br>
@@ -34,6 +66,13 @@
     </td>
   </tr>
 </table>
+</details>
+
+## Key Experimental Results
+
+<p align="center">
+  <img src="docs/assets/key-results-overview.png" width="100%" alt="SFCost Key Experimental Results: Speedup, R-Tree Bound Slack, and Lakehouse Byte Pruning">
+</p>
 
 ## Choose Your Entrypoint
 

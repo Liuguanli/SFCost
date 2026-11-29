@@ -79,8 +79,7 @@ htmlcov/
 /images_with_worst_case.md
 *.png
 *.pdf
-!/docs/assets/crossings-2d.png
-!/docs/assets/crossings-3d.png
+!/docs/assets/*.png
 
 # Third-party engine sources (Hudi, Iceberg, Delta) fetched by
 # sfc_layout_advisor/scripts/fetch_frameworks.sh; never commit them.
