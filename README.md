@@ -26,15 +26,15 @@
   <tr>
     <td width="33%" valign="top">
       <b>⚡ Sub-Microsecond O(p) Core</b><br>
-      <sub>Computes exact 2D Hilbert local cost in <b>0.6–2.3 µs</b> (up to <b>760,000× faster</b> than Lawder–King run enumeration at <i>p</i>=32, and <b>410×–10,000×</b> faster on 4D cubes) in checked 416-bit C11 arithmetic.</sub>
+      <sub>Computes exact 2D Hilbert local cost in <b>1.2–3.2 µs</b> (up to <b>1,240,000× faster</b> than Lawder–King run enumeration at <i>p</i>=32, and <b>401×–6,121×</b> faster on 4D cubes) in checked 416-bit C11 arithmetic.</sub>
     </td>
     <td width="33%" valign="top">
       <b>🛡️ Certified R-Tree I/O Bounds</b><br>
       <sub>Replaces position-blind full-line bounds with localized runs and exterior separators: <b>0 violations across 312,320 searches</b> on up to 62.2M spatial records (<b>1.6–3.1×</b> mean slack vs. <b>96–691×</b> for RSR).</sub>
     </td>
     <td width="34%" valign="top">
-      <b>🚀 >90% Lakehouse Pruning</b><br>
-      <sub>Two-pass Java/Spark advisor models row-group <i>run absorption</i> to rank <b>Apache Hudi</b>, <b>Iceberg</b>, and <b>Delta Lake</b> layouts without trial writes—cutting scanned bytes by <b>90.5%–95.3%</b> with <b>0% regret</b>.</sub>
+      <b>🚀 74%–95% Lakehouse Pruning</b><br>
+      <sub>Two-pass Java/Spark advisor models row-group <i>run absorption</i> to rank 10M–60M-row <b>Parquet</b>, <b>Apache Hudi</b>, <b>Iceberg</b>, and <b>Delta Lake</b> layouts without trial writes—achieving <b>0% byte regret</b> and <b>3.3–10.5× faster SQL</b>.</sub>
     </td>
   </tr>
 </table>

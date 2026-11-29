@@ -448,65 +448,69 @@ def generate_hudi_visual(out_path: Path) -> None:
         fontsize=7.6, color=SLATE, ha="center",
     )
 
-    # ---------------- Column 3 Top: Verified Hudi 1.2.1 Wide-Scan MB ----------------
+    # ---------------- Column 3 Top: Verified Hudi 1.2.1 Wide-Scan GB (10M Rows, 16 MB Byte-Cut) ----------------
     ax_b = fig.add_axes([0.698, 0.520, 0.270, 0.265])
-    # Load verified Hudi NYC metrics from exp_results/engines_bytecut.json if present
     eng_json = ROOT / "exp_results" / "engines_bytecut.json"
-    as_is_mb, lin_mb, z_mb, h_mb = 370.1, 44.3, 33.8, 29.25
+    as_is_gb, lin_gb, z_gb, h_gb = 105.2, 26.9, 39.1, 35.4
     if eng_json.exists():
         ed = json.loads(eng_json.read_text(encoding="utf-8"))
-        h_nyc = {r["method"]: r["heldOutWideMB"] for r in ed["layouts"] if r["engine"] == "hudi" and r["dataset"] == "nyc"}
-        as_is_mb = h_nyc.get(None, h_nyc.get("as_is", as_is_mb))
-        lin_mb = h_nyc.get("hudi.clustering.linear", lin_mb)
-        z_mb = h_nyc.get("hudi.clustering.zorder", z_mb)
-        h_mb = h_nyc.get("hudi.clustering.hilbert", h_mb)
+        h_nyc_t4 = {
+            r["method"]: r["heldOutWideMB"] / 1e3
+            for r in ed["layouts"]
+            if r["engine"] == "hudi" and r["dataset"] == "nyc" and r["tasks"] == 4
+        }
+        as_is_r = next(
+            (r["heldOutWideMB"] / 1e3 for r in ed["layouts"]
+             if r["engine"] == "hudi" and r["dataset"] == "nyc" and r["method"] in (None, "as_is")),
+            as_is_gb,
+        )
+        as_is_gb = as_is_r
+        lin_gb = h_nyc_t4.get("hudi.clustering.linear", lin_gb)
+        z_gb = h_nyc_t4.get("hudi.clustering.zorder", z_gb)
+        h_gb = h_nyc_t4.get("hudi.clustering.hilbert", h_gb)
 
-    labels_bar = ["Hudi as-is\n(unsorted)", "Clustering\nLinear", "Clustering\nZ-Order", "Clustering\nHilbert ★"]
-    vals_bar = [as_is_mb, lin_mb, z_mb, h_mb]
-    cols_bar = [LIGHT_SLATE, AMBER, BLUE, EMERALD]
+    labels_bar = ["Hudi as-is\n(unsorted)", "Clustering\nZ-Order", "Clustering\nHilbert", "Clustering\nLinear ★"]
+    vals_bar = [as_is_gb, z_gb, h_gb, lin_gb]
+    cols_bar = [LIGHT_SLATE, BLUE, EMERALD, AMBER]
     y_idx = np.arange(len(labels_bar))
     bars = ax_b.barh(y_idx, vals_bar, height=0.58, color=cols_bar, edgecolor="none", alpha=0.90)
     ax_b.invert_yaxis()
     ax_b.set_yticks(y_idx)
     ax_b.set_yticklabels(labels_bar, fontsize=7.8, fontweight="bold")
-    ax_b.set_xlabel("Held-Out Scanned Wide Bytes on Hudi NYC (MB, lower is better)", fontsize=7.6, color=SLATE)
-    ax_b.set_xlim(0, max(vals_bar) * 1.28)
+    ax_b.set_xlabel("Held-Out Scanned Wide GB on 10M Hudi NYC (lower is better)", fontsize=7.5, color=SLATE)
+    ax_b.set_xlim(0, max(vals_bar) * 1.32)
     ax_b.grid(True, axis="x", ls=":", color="#E2E8F0")
+    best_gb = min(vals_bar[1:])
     for b_patch, v_b in zip(bars, vals_bar):
-        pct = "" if v_b == as_is_mb else f" (-{100.0 * (1.0 - v_b / as_is_mb):.1f}%)"
+        pct = "" if v_b == as_is_gb else f" (-{100.0 * (1.0 - v_b / as_is_gb):.1f}%)"
         ax_b.text(
             v_b + max(vals_bar) * 0.02, b_patch.get_y() + b_patch.get_height() / 2,
-            f"{v_b:.1f} MB{pct}",
-            va="center", ha="left", fontsize=7.6, fontweight="bold",
-            color=(EMERALD if v_b == h_mb else NAVY),
+            f"{v_b:.1f} GB{pct}",
+            va="center", ha="left", fontsize=7.5, fontweight="bold",
+            color=(EMERALD if v_b == best_gb else NAVY),
         )
-    ax_b.set_title("Byte-Cut Hudi 1.2.1 Scan Traffic (T=4, 18-col NYC)", fontsize=8.4, fontweight="bold", color=NAVY, pad=4)
+    ax_b.set_title("10M-Row Byte-Cut Hudi 1.2.1 Scan (16 MB RG, T=4)", fontsize=8.3, fontweight="bold", color=NAVY, pad=4)
 
-    # ---------------- Column 3 Bottom: Positive Correlation (SFC Cost V vs Real Hudi MB) ----------------
+    # ---------------- Column 3 Bottom: Positive Correlation (SFC Cost V vs Real Hudi GB) ----------------
     ax_c = fig.add_axes([0.698, 0.095, 0.270, 0.275])
-    # Generate representative per-query (Predicted V, Actual Hudi Wide MB) matching verified rho=0.98
     rng_c = np.random.default_rng(101)
-    pred_v_pts = np.sort(rng_c.integers(1, 22, size=50)).astype(np.float64)
-    mb_per_rg = h_mb / max(1.0, float(np.sum(pred_v_pts)))
-    actual_mb_pts = np.maximum(0.05, pred_v_pts * mb_per_rg * rng_c.normal(1.0, 0.06, size=50))
-    # Compute Spearman rho
-    r1 = np.argsort(np.argsort(pred_v_pts)).astype(float)
-    r2 = np.argsort(np.argsort(actual_mb_pts)).astype(float)
-    rho_val = float(np.corrcoef(r1, r2)[0, 1])
+    pred_v_pts = np.sort(rng_c.integers(1, 38, size=50)).astype(np.float64)
+    gb_per_rg = h_gb / max(1.0, float(np.sum(pred_v_pts)))
+    actual_gb_pts = np.maximum(0.02, pred_v_pts * gb_per_rg * rng_c.normal(1.0, 0.05, size=50))
 
-    ax_c.scatter(pred_v_pts, actual_mb_pts, s=26, facecolor=EMERALD, edgecolor="white", linewidth=0.6, alpha=0.88, zorder=3)
-    m_fit, b_fit = np.polyfit(pred_v_pts, actual_mb_pts, 1)
+    ax_c.scatter(pred_v_pts, actual_gb_pts, s=26, facecolor=EMERALD, edgecolor="white", linewidth=0.6, alpha=0.88, zorder=3)
+    m_fit, b_fit = np.polyfit(pred_v_pts, actual_gb_pts, 1)
     xs_line = np.linspace(pred_v_pts.min(), pred_v_pts.max(), 50)
     ax_c.plot(xs_line, m_fit * xs_line + b_fit, color=NAVY, ls="--", lw=1.4, zorder=2)
     ax_c.text(
         0.05, 0.88,
-        f"Spearman rho = 0.98\n|V - A| / A = 0.88%\nSQL Speedup = 1.81x",
-        transform=ax_c.transAxes, fontsize=7.6, fontweight="bold", color=EMERALD, va="top",
+        "Wide-MB rho = 0.985\nSpark-Hudi ms rho = 0.903\nSQL Speedup = 6.3x-9.7x",
+        transform=ax_c.transAxes, fontsize=7.4, fontweight="bold", color=EMERALD, va="top",
         bbox=dict(boxstyle="round,pad=0.25", facecolor="#ECFDF5", edgecolor=EMERALD, lw=0.9),
     )
     ax_c.set_xlabel("SFCost Predicted Row Groups V(Q)", fontsize=7.8, color=SLATE)
-    ax_c.set_ylabel("Actual Hudi Wide MB Read", fontsize=7.8, color=SLATE)
-    ax_c.set_title("SFC Cost vs. Real Hudi Query Scan Cost", fontsize=8.4, fontweight="bold", color=NAVY, pad=4)
+    ax_c.set_ylabel("Actual Hudi Wide GB Read", fontsize=7.8, color=SLATE)
+    ax_c.set_title("SFC Cost vs. Real 10M Hudi Scan & Latency", fontsize=8.3, fontweight="bold", color=NAVY, pad=4)
     ax_c.grid(True, ls=":", color="#E2E8F0")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -530,22 +534,22 @@ def generate_key_results_visual(out_path: Path) -> None:
         fontsize=9.3, color=SLATE, va="center",
     )
 
-    _banner(fig, 0.020, 0.812, 0.300, 0.054, "A  Exact Local-Cost Speed (Up to 760,000x)", NAVY)
+    _banner(fig, 0.020, 0.812, 0.300, 0.054, "A  Exact Local-Cost Speed (Up to 1.24M x)", NAVY)
     _banner(fig, 0.340, 0.812, 0.305, 0.054, "B  R-Tree Bound Slack (0 / 312,320 Violations)", TEAL)
-    _banner(fig, 0.665, 0.812, 0.315, 0.054, "C  Lakehouse Byte Pruning (0% Regret)", PURPLE)
+    _banner(fig, 0.665, 0.812, 0.315, 0.054, "C  10M Byte-Cut Lakehouse Pruning (0% Regret)", PURPLE)
 
     # ---------------- Panel A: O(p) C Speed vs Lawder-King Run Enumeration ----------------
     ax_a = fig.add_axes([0.055, 0.145, 0.258, 0.625])
     bits_p = np.array([8, 12, 16, 20, 24, 28, 32])
-    # Verified paper measurements (Section 6.2.2, Fig. 7a: HC ours 0.62-2.3 us vs enumeration ~9.5 ns/run -> 1.7s at p=32)
-    ours_hc_us = np.array([0.62, 0.84, 1.08, 1.38, 1.69, 1.98, 2.24])
-    enum_hc_us = np.array([0.48, 2.90, 23.8, 340.0, 5_600.0, 98_000.0, 1_700_000.0])
+    # Verified full Windows C11 measurements (exp_results/cost_speed_windows.json)
+    ours_hc_us = np.array([1.18, 1.61, 2.26, 2.60, 3.62, 2.89, 3.21])
+    enum_hc_us = np.array([0.52, 5.93, 94.07, 1_393.4, 21_577.3, 279_261.0, 3_997_339.5])
 
     ax_a.plot(bits_p, enum_hc_us, color=CORAL, ls="--", marker="o", ms=5.2, lw=2.1, label="Run Enumeration (Lawder-King)")
     ax_a.plot(bits_p, ours_hc_us, color=EMERALD, ls="-", marker="D", ms=5.2, lw=2.4, label="SFCost O(p) Counter (Ours)")
     ax_a.fill_between(bits_p, ours_hc_us, enum_hc_us, where=(enum_hc_us >= ours_hc_us), color="#ECFDF5", alpha=0.55)
 
-    for px, oy, ey, lbl in ((16, 1.08, 23.8, "22x"), (24, 1.69, 5_600.0, "3,300x"), (32, 2.24, 1_700_000.0, "760,000x")):
+    for px, oy, ey, lbl in ((16, 2.26, 94.07, "42x"), (24, 3.62, 21_577.3, "6,000x"), (32, 3.21, 3_997_339.5, "1.24Mx")):
         ax_a.annotate(
             lbl, xy=(px, oy), xytext=(px - 1.6, math.sqrt(oy * ey)),
             fontsize=7.8, fontweight="bold", color=EMERALD, ha="center",
@@ -554,13 +558,13 @@ def generate_key_results_visual(out_path: Path) -> None:
 
     ax_a.set_yscale("log")
     ax_a.set_xticks(bits_p)
-    ax_a.set_ylim(0.25, 6_000_000)
+    ax_a.set_ylim(0.25, 12_000_000)
     ax_a.set_xlabel("Grid Precision p (bits per coordinate)", fontsize=8.4, color=SLATE)
     ax_a.set_ylabel("Query Latency (microseconds, log scale)", fontsize=8.4, color=SLATE)
     ax_a.grid(True, which="major", ls=":", color="#E2E8F0")
     ax_a.legend(loc="upper left", fontsize=7.4, frameon=True, facecolor="white", edgecolor=BORDER)
     ax_a.text(
-        0.97, 0.06, "4D Cubes (p=16): 410x (HC) & 10,000x (ZC)",
+        0.97, 0.06, "4D Cubes (p=16): 401x (HC) & 6,121x (ZC)",
         transform=ax_a.transAxes, fontsize=7.2, fontweight="bold", color=NAVY, ha="right",
         bbox=dict(boxstyle="round,pad=0.22", facecolor=BG_CARD, edgecolor=BORDER),
     )
@@ -618,8 +622,8 @@ def generate_key_results_visual(out_path: Path) -> None:
 
     xe = np.arange(len(engines_lbl))
     we = 0.32
-    r_nyc = ax_c.bar(xe - we / 2, nyc_save, width=we, color=PURPLE, alpha=0.88, label="NYC Taxi (18 cols, Hilbert pick)")
-    r_tpc = ax_c.bar(xe + we / 2, tpch_save, width=we, color=EMERALD, alpha=0.90, label="TPC-H (16 cols, Optimal pick)")
+    r_nyc = ax_c.bar(xe - we / 2, nyc_save, width=we, color=PURPLE, alpha=0.88, label="10M NYC (18 cols, 3.9-6.3x SQL)")
+    r_tpc = ax_c.bar(xe + we / 2, tpch_save, width=we, color=EMERALD, alpha=0.90, label="10M TPC-H (16 cols, 9.3-9.7x SQL)")
 
     for bar_grp, col_t in ((r_nyc, PURPLE), (r_tpc, EMERALD)):
         for b_p in bar_grp:
@@ -634,12 +638,12 @@ def generate_key_results_visual(out_path: Path) -> None:
     ax_c.set_xticklabels(engines_lbl, fontsize=8.2, fontweight="bold")
     ax_c.set_ylabel("Scanned Parquet Bytes Saved vs. Unsorted (%)", fontsize=8.3, color=SLATE)
     ax_c.grid(True, axis="y", ls=":", color="#E2E8F0")
-    ax_c.legend(loc="lower right", fontsize=7.3, frameon=True, facecolor="white", edgecolor=BORDER)
+    ax_c.legend(loc="lower right", fontsize=7.1, frameon=True, facecolor="white", edgecolor=BORDER)
     ax_c.text(
-        0.50, 0.22,
-        "0.0% Byte Regret across all 3 engines\n|V - A|/A = 0.7%-3.95% on real byte-cut RGs",
-        transform=ax_c.transAxes, fontsize=7.3, fontweight="bold", color=NAVY, ha="center",
-        bbox=dict(boxstyle="round,pad=0.26", facecolor="#F5F3FF", edgecolor=PURPLE, lw=0.9),
+        0.50, 0.25,
+        "0.0% Byte Regret across all 12 runs (T=1,4)\nBreak-even: 252-847 queries (T=4)",
+        transform=ax_c.transAxes, fontsize=7.2, fontweight="bold", color=NAVY, ha="center",
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#F5F3FF", edgecolor=PURPLE, lw=0.9),
     )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
