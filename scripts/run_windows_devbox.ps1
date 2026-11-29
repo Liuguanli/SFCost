@@ -17,7 +17,13 @@
 param(
     [ValidateSet("smoke", "full")]
     [string]$Mode = "smoke",
+    [ValidateSet("1", "2", "3", "all")]
+    [string]$Batch = "all",
+    [string]$Only = "",
     [string]$Workspace = "C:\sfc_workspace",
+    [string]$RgMbList = "64,128",
+    [string]$S3Endpoint = "",
+    [switch]$PreserveExisting,
     [switch]$SkipEngines,
     [switch]$GitPush
 )
@@ -143,8 +149,11 @@ if ($BuildRc -ne 0) {
     Write-Host "Note: GCC/Clang (__int128) not found; using exact pure-Python 2D counter fallback." -ForegroundColor Yellow
 }
 
-Write-Host "=== [4/4] Running evaluation suite (Mode=$Mode, Workspace=$Workspace) ===" -ForegroundColor Cyan
-$ArgsList = @("-B", "-m", "tools.eval_devbox_suite", "run", "--mode", $Mode, "--workspace", $Workspace)
+Write-Host "=== [4/4] Running evaluation suite (Mode=$Mode, Batch=$Batch, Only='$Only', Workspace=$Workspace) ===" -ForegroundColor Cyan
+$ArgsList = @("-B", "-m", "tools.eval_devbox_suite", "run", "--mode", $Mode, "--batch", $Batch, "--workspace", $Workspace, "--rg-mb-list", $RgMbList)
+if ($Only -ne "") { $ArgsList += @("--only", $Only) }
+if ($PreserveExisting) { $ArgsList += "--preserve-existing" }
+if ($S3Endpoint -ne "") { $ArgsList += @("--s3-endpoint", $S3Endpoint) }
 if ($SkipEngines) { $ArgsList += "--skip-engines" }
 & $VenvPython @ArgsList
 if ($LASTEXITCODE -ne 0) {

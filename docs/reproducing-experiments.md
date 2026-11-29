@@ -37,8 +37,13 @@ Confirm `exp_results/VERDICT.md` reports `OVERALL VERDICT: READY TO PUSH TO GIT 
   ```
   `full` mode automatically generates `TPC-H SF10` (~60M rows, 16 columns) via DuckDB, downloads `NYC Taxi` (~13.8M rows, 18 columns) from the official TLC CDN, runs R-tree SLA admission & multi-fanout ($B\in\{4,8,16\}, p\le 24$) empty-query checks, evaluates 9-candidate full-schema Parquet selection + DuckDB SQL latency/break-even vs. `SampleSort`, runs 10M-row byte-cut (`16 MB` RG, $T\in\{1,4\}$) Hudi/Iceberg/Delta Lake benchmarks, and verifies SFC-cost positive correlations on Apache Hudi.
 
-  Useful flags on `python -B -m tools.eval_devbox_suite run`:
-  - `--skip-engines` (or `-SkipEngines` in PowerShell): run only Python/DuckDB R-tree & Parquet experiments without Spark/Maven.
+  Useful flags on `python -B -m tools.eval_devbox_suite run` (and `scripts\run_windows_devbox.ps1`):
+  - `--batch {1,2,3,all}` (`-Batch` in PowerShell): run Batch 1 (all 5 foundation fixes: C `<0.3 ms` $U_\pi(Q;\mathcal H)$ + Moore [30] + $d=2..6$, virtual `Lemma 8` up to $p=36, B\le 256$ + `10M` SLA/NYC, `NULL/NaN` & `Page Index` ablations, OS-cache-evicted Cold DuckDB I/O with fair `60/25/15` 3-pair weights, and symmetric native Spark SQL + `16/64/128 MB` RGs across Hudi/Iceberg/Delta) or Batch 2/3 (`SF=1..100` & NYC `1M..168.4M` incremental $\Delta\mathcal H$ crossover, Hudi `Q1–Q6` query archetypes + `V_∪` OR + 4-phase workload shift, `D1–D3` streaming/doubling/delete-vector maintenance, and $d=1..4$ clustering + uneven BMC).
+  - `--only <stages>` (`-Only` in PowerShell): run specific comma-separated stages from `c_cert_dims,rtree,parquet_ablations,parquet_multicol,engines,engines_rg_sweep,hudi_workloads,scale_dynamic`.
+  - `--preserve-existing` (`-PreserveExisting` in PowerShell): skip stages whose output JSON already exists in `exp_results/`.
+  - `--rg-mb-list 64,128` (`-RgMbList` in PowerShell): production Parquet RG targets for `engines_rg_sweep`.
+  - `--s3-endpoint <host:port>` (`-S3Endpoint` in PowerShell): benchmark cold S3/MinIO HTTP range-GET I/O alongside local NVMe cold I/O.
+  - `--skip-engines` (or `-SkipEngines` in PowerShell): run only Python/C/DuckDB experiments without Spark/Maven.
   - `--engines hudi,iceberg,delta`: run a subset of Lakehouse engines.
   - `--tpch-sf <float>` / `--nyc-rows <int>` / `--engine-rows <int>`: customize dataset scales.
   - `--offline`: synthesize an 18-column NYC hotspot fixture when running without internet access.
@@ -47,7 +52,13 @@ Confirm `exp_results/VERDICT.md` reports `OVERALL VERDICT: READY TO PUSH TO GIT 
 
 | Script / Directory | Purpose |
 |---|---|
-| `tools/eval_devbox_suite.py` | Turnkey cross-platform runner producing `exp_results/*.json` and `exp_results/VERDICT.md` |
+| `tools/eval_devbox_suite.py` | Turnkey cross-platform orchestrator (`--batch 1/2/3/all`, `--only`, `--preserve-existing`) producing `exp_results/*.json` and `exp_results/VERDICT.md` |
+| `tools/eval_c_cert_and_dims.py` | Native C `<0.3 ms` $U_\pi(Q;\mathcal H)$ certificate, Doug Moore [30] box-extremes (`tools/csrc/cert_and_moore.c`), and $d=2..6$ counter selectivity sweep |
+| `tools/eval_rtree_upgrades.py` | Exact $O(pH)$ virtual `Lemma 8` up to $p=36$ ($B\in\{4,16,64,102,256\}$), `10M` SLA admission with fair `H_Local_Uniform`, and `10M` NYC packed R-tree metrics |
+| `tools/eval_parquet_ablations.py` | Lemma 9 `NULL/NaN` ($z>0$) soundness & Parquet `Page Index` (`1,024`-row pages) sub-RG skipping ablation |
+| `tools/eval_hudi_workloads.py` | Apache Hudi `Q1–Q6` query archetypes (incl. disjunctive `V_∪`), native Spark Hudi `column_stats` (`HudiArchetypesExperiment.java`), and 4-phase workload shift |
+| `tools/eval_scale_and_dynamic.py` | `SF=1..100` & NYC `1M..168.4M` incremental $\Delta\mathcal H$ crossover, `D1–D3` dynamic maintenance ($N\to 2N$ doubling, delete vectors), and $d=1..4$ clustering + uneven BMC |
+| `tools/os_cache.py` | Cross-platform OS page/standby cache eviction (Win32 `FILE_FLAG_NO_BUFFERING` + `NtSetSystemInformation`, Linux `POSIX_FADV_DONTNEED`, macOS `F_NOCACHE`, S3/MinIO) |
 | `tools/eval_cost_speed.py` | Single-threaded C local-cost microbenchmark vs. quadtree/octree run enumeration (`tools/csrc/run_enum.c`) |
 | `tools/eval_rankspace_bounds.py` | Packed R-tree node-read traversal and certificate/all-position bound evaluation (`tools/plot_eval_rankspace.py`) |
 | `tools/eval_parquet_layouts.py` | Parquet file/RG/page pruning and DuckDB `TraceFS` byte-read harness (`tools/plot_eval_parquet.py`) |

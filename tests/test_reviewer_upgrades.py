@@ -1,0 +1,128 @@
+"""Unit tests for all PVLDB reviewer-upgrade modules (C certificate, virtual Lemma 8, dynamic & multi-dim)."""
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from tools.eval_c_cert_and_dims import (
+    compile_c_libs, fast_curve_tables, find_c_compiler, pack_histogram_pyramid, verify_c_rect_costs_exact,
+)
+from tools.eval_hudi_workloads import _score_disjunctive_v_union
+from tools.eval_rankspace_bounds import Histogram, PackedTree, RankSpace, certificate_levels
+from tools.eval_rtree_upgrades import exact_virtual_lemma8_reads
+from tools.eval_scale_and_dynamic import (
+    _bboxes_from_hist2d, _dyadic_double_histogram_zero_rescan, _skilling_hilbert_keys_nd,
+    _sparse_nd_block_boxes, _uneven_bmc_keys_nd, _zorder_keys_nd,
+)
+from tools.os_cache import evict_os_page_cache
+from tools.rankspace_square_bound_poc import query_geometry
+
+
+class ReviewerUpgradesTest(unittest.TestCase):
+    def test_virtual_lemma8_exact_against_packed_tree_and_p36(self):
+        for p in (8, 10):
+            n = 1 << p
+            sigma = (n - 1) // 3
+            xs = np.arange(n, dtype=np.int64)
+            for curve in ("HC", "ZC"):
+                ys = (xs + sigma) % n if curve == "HC" else (sigma - 1 - xs) % n
+                qx, qy = (sigma, 2 * sigma + 1) if curve == "HC" else (2 * sigma, 2 * sigma + 1)
+                rs = RankSpace(xs, ys)
+                virt = exact_virtual_lemma8_reads(p, curve, (4, 16, 64, 102, 256))
+                for B in (4, 16, 64, 102, 256):
+                    tree = PackedTree(rs, curve, B)
+                    lv, k = tree.search((qx, qy, qx + 1, qy + 1))
+                    self.assertEqual(k, 0)
+                    self.assertEqual(virt[B]["per_level"], [int(v) for v in lv])
+
+        # Verify large precision p=36 across B in {4, 16, 64, 102, 256} grows super-logarithmically
+        v36_hc = exact_virtual_lemma8_reads(36, "HC", (4, 16, 64, 102, 256))
+        v16_hc = exact_virtual_lemma8_reads(16, "HC", (4, 16, 64, 102, 256))
+        for B in (4, 16, 64, 102, 256):
+            self.assertGreater(v36_hc[B]["reads_per_log_B_n"], v16_hc[B]["reads_per_log_B_n"])
+
+    def test_c_certificate_and_moore_exact(self):
+        if find_c_compiler() is None:
+            self.skipTest("No C compiler available")
+        with tempfile.TemporaryDirectory() as tmp:
+            cdll_cert, cdll_enum, _ = compile_c_libs(Path(tmp))
+            checked = verify_c_rect_costs_exact(cdll_cert)
+            self.assertGreater(checked, 100)
+
+            # Verify C U_pi(Q; H) bit-exact agreement with Python certificate_levels
+            rng = np.random.default_rng(42)
+            rs = RankSpace(rng.uniform(0, 1, 1024), rng.uniform(0, 1, 1024))
+            hist = Histogram(rs, 4)
+            info = [(8, -(-1024 // 8)), (64, -(-1024 // 64))]
+            caps = np.array([c for c, _ in info], dtype=np.int64)
+            nodes = np.array([m for _, m in info], dtype=np.int64)
+            rects = np.array([[10, 20, 90, 100], [0, 0, 64, 64], [123, 456, 789, 900]], dtype=np.int64)
+
+            for curve in ("HC", "ZC"):
+                geom = query_geometry(rs.bits, curve, [tuple(int(v) for v in r) for r in rects])
+                expected = 1 + certificate_levels(geom, rects, hist.bound(rects), rs.n, info, hist=hist, curve=curve).sum(1)
+                sat, pst, pct, poff = pack_histogram_pyramid(hist, curve)
+                out_u = np.empty(len(rects), dtype=np.int64)
+                rc = cdll_cert.cert_u_hist_batch(
+                    rs.bits, 1 if curve == "HC" else 0, rs.n,
+                    hist.h, sat.ctypes.data, pst.ctypes.data, pct.ctypes.data, poff.ctypes.data,
+                    len(info), caps.ctypes.data, nodes.ctypes.data,
+                    rects.ctypes.data, len(rects), out_u.ctypes.data,
+                )
+                self.assertEqual(rc, 0)
+                np.testing.assert_array_equal(out_u, expected)
+
+            # Verify Doug Moore [30] run stepping matches Lawder-King enumeration in 3D and 4D
+            for d in (3, 4):
+                orth, nxt = fast_curve_tables("HC", d)
+                boxes = np.array([[1, 2, 0, 1, 6, 7, 5, 4][: 2 * d]], dtype=np.int64)
+                # Ensure lo < hi
+                boxes = np.hstack([np.zeros((1, d), dtype=np.int64) + 1, np.zeros((1, d), dtype=np.int64) + 5])
+                r_enum = np.empty(1, dtype=np.uint64)
+                r_moore = np.empty(1, dtype=np.uint64)
+                span_m = np.empty(1, dtype=np.uint64)
+                self.assertEqual(cdll_enum.run_enum_count(d, 4, len(orth), orth.ctypes.data, nxt.ctypes.data, boxes.ctypes.data, 1, r_enum.ctypes.data), 0)
+                self.assertEqual(cdll_cert.moore_box_runs_batch(d, 4, len(orth), orth.ctypes.data, nxt.ctypes.data, boxes.ctypes.data, 1, r_moore.ctypes.data), 0)
+                self.assertEqual(cdll_cert.moore_box_extremes_batch(d, 4, len(orth), orth.ctypes.data, nxt.ctypes.data, boxes.ctypes.data, 1, span_m.ctypes.data), 0)
+                self.assertEqual(int(r_enum[0]), int(r_moore[0]))
+                self.assertGreaterEqual(int(span_m[0]), 4 ** d)
+
+    def test_disjunctive_v_union_and_dyadic_doubling_and_sparse_nd(self):
+        # 1. Disjunctive V_union <= V_additive on overlapping OR boxes
+        bboxes = np.array([[0, 0, 16, 16], [16, 0, 32, 16]], dtype=np.int64)
+        vu, va = _score_disjunctive_v_union(bboxes, [[(1, 1, 4, 4), (5, 5, 8, 8)]])
+        self.assertEqual(int(vu[0]), 1)
+        self.assertEqual(int(va[0]), 2)
+
+        # 2. Zero-rescan dyadic grid doubling preserves exact total row count in quadrant (0, 0)
+        H = np.arange(64, dtype=np.int64).reshape(8, 8)
+        H2 = _dyadic_double_histogram_zero_rescan(H)
+        self.assertEqual(int(H2.sum()), int(H.sum()))
+        self.assertEqual(int(H2[4:, :].sum() + H2[:, 4:].sum()), 0)
+
+        # 3. Sparse 4D block-box bound has 0 violations against exact RG bounds
+        rng = np.random.default_rng(7)
+        pts = rng.integers(0, 32, size=(500, 4), dtype=np.int64)
+        keys_hc = _skilling_hilbert_keys_nd(pts, 5)
+        keys_zc = _zorder_keys_nd(pts, 5)
+        keys_bmc = _uneven_bmc_keys_nd(pts[:, :3], (5, 5, 5), [0, 1, 2] * 5)
+        self.assertEqual(len(keys_hc), 500)
+        self.assertEqual(len(keys_zc), 500)
+        self.assertEqual(len(keys_bmc), 500)
+        bmin, bmax = _sparse_nd_block_boxes(pts, keys_hc, rg_rows=50)
+        self.assertEqual(bmin.shape, (10, 4))
+        self.assertTrue(bool(np.all(bmax > bmin)))
+
+        # 4. OS cache eviction helper runs safely on temporary file
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "sample.bin"
+            f.write_bytes(b"x" * 8192)
+            info = evict_os_page_cache([f])
+            self.assertEqual(info["files_requested"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

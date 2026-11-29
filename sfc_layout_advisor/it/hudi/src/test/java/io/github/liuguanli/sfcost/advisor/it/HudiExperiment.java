@@ -65,6 +65,7 @@ class HudiExperiment {
 
   /** Copy-on-write table with configured Parquet row-group byte size; one task writes one file. */
   private static Map<String, String> options(String name) {
+    boolean colStats = Boolean.parseBoolean(System.getProperty("advisor.hudi.columnStats", "false"));
     Map<String, String> o = new LinkedHashMap<>();
     o.put("hoodie.table.name", name);
     o.put("hoodie.datasource.write.recordkey.field", "id");
@@ -73,11 +74,24 @@ class HudiExperiment {
         "hoodie.datasource.write.keygenerator.class",
         "org.apache.hudi.keygen.NonpartitionedKeyGenerator");
     o.put("hoodie.datasource.write.table.type", "COPY_ON_WRITE");
-    o.put("hoodie.metadata.enable", "false");
+    o.put("hoodie.metadata.enable", Boolean.toString(colStats));
+    if (colStats) {
+      o.put("hoodie.metadata.index.column.stats.enable", "true");
+    }
     o.put("hoodie.parquet.block.size", Long.toString(ExperimentSupport.rgBytes()));
     o.put("hoodie.parquet.max.file.size", Long.toString(1L << 34));
     o.put("hoodie.parquet.small.file.limit", "0");
     return o;
+  }
+
+  private static Dataset<Row> nativeRead(String path) {
+    boolean colStats = Boolean.parseBoolean(System.getProperty("advisor.hudi.columnStats", "false"));
+    return spark
+        .read()
+        .option("hoodie.metadata.enable", Boolean.toString(colStats))
+        .option("hoodie.enable.data.skipping", Boolean.toString(colStats))
+        .format("hudi")
+        .load(path);
   }
 
   private static String path(String name) {
@@ -156,9 +170,7 @@ class HudiExperiment {
       if (!recordedAsIs) {
         recordedAsIs = true;
         Map<String, Object> asIsExtra = ExperimentSupport.adviseExtra(ms, log.lines());
-        asIsExtra.putAll(
-            ExperimentSupport.timeNativeSparkQueries(
-                spark.read().format("hudi").load(path), dataset));
+        asIsExtra.putAll(ExperimentSupport.timeNativeSparkQueries(nativeRead(path), dataset));
         ExperimentSupport.write(
             ENGINE,
             ExperimentSupport.measured(
@@ -286,9 +298,7 @@ class HudiExperiment {
     extra.put("applyMs", applyMs);
     extra.put("advisePhasesMs", ExperimentSupport.phases(log.lines()));
     extra.put("decisionId", d.decisionId);
-    extra.putAll(
-        ExperimentSupport.timeNativeSparkQueries(
-            spark.read().format("hudi").load(hudiPath), dataset));
+    extra.putAll(ExperimentSupport.timeNativeSparkQueries(nativeRead(hudiPath), dataset));
     ExperimentSupport.write(
         ENGINE,
         ExperimentSupport.measured(

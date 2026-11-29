@@ -146,6 +146,10 @@ class DeltaExperiment {
           ENGINE, ExperimentSupport.selection(ENGINE, dataset, req, d, ms, log.lines()));
       if (!recordedAsIs) {
         recordedAsIs = true;
+        Map<String, Object> asIsExtra = ExperimentSupport.adviseExtra(ms, log.lines());
+        asIsExtra.putAll(
+            ExperimentSupport.timeNativeSparkQueries(
+                spark.read().format("delta").load(path), dataset));
         ExperimentSupport.write(
             ENGINE,
             ExperimentSupport.measured(
@@ -155,7 +159,7 @@ class DeltaExperiment {
                 d.asIs,
                 null,
                 SparkTestSupport.parquetUnits(before, req),
-                ExperimentSupport.adviseExtra(ms, log.lines())));
+                asIsExtra));
       }
     }
     drop(name, path);
@@ -203,6 +207,9 @@ class DeltaExperiment {
       extra.put("applyMs", applyMs);
       extra.put("advisePhasesMs", ExperimentSupport.phases(log.lines()));
       extra.put("decisionId", d.decisionId);
+      extra.putAll(
+          ExperimentSupport.timeNativeSparkQueries(
+              spark.read().format("delta").load(path), dataset));
       ExperimentSupport.write(
           ENGINE,
           ExperimentSupport.measured(

@@ -365,11 +365,35 @@ public final class ExperimentSupport {
     }
     Collections.sort(rgSizes);
     int violations = 0;
+    long maxUnderUnits = 0;
+    double maxActOverV = 1.0;
     for (int q = 0; q < actual.length; q++) {
       if (actual[q] > c.v[q]) {
         violations++;
+        long diff = actual[q] - c.v[q];
+        if (diff > maxUnderUnits) {
+          maxUnderUnits = diff;
+        }
+        double ratio = (double) actual[q] / Math.max(1.0, (double) c.v[q]);
+        if (ratio > maxActOverV) {
+          maxActOverV = ratio;
+        }
       }
     }
+    long totalFiles = Math.max(1L, LayoutChecks.units(files, UnitLevel.FILE));
+    long totalRgs = Math.max(1L, LayoutChecks.units(files, UnitLevel.ROW_GROUP));
+    long[] keptFiles = LayoutChecks.kept(request.workload, files, UnitLevel.FILE);
+    long[] keptRgs = LayoutChecks.kept(request.workload, files, UnitLevel.ROW_GROUP);
+    double sumKeptFiles = 0.0;
+    double sumKeptRgs = 0.0;
+    for (int q = 0; q < actual.length; q++) {
+      sumKeptFiles += keptFiles[q];
+      sumKeptRgs += keptRgs[q];
+    }
+    double meanFileSkipPct =
+        actual.length == 0 ? 0.0 : 100.0 * (1.0 - (sumKeptFiles / actual.length) / totalFiles);
+    double meanRgSkipPct =
+        actual.length == 0 ? 0.0 : 100.0 * (1.0 - (sumKeptRgs / actual.length) / totalRgs);
     Map<String, Object> r = header(engine, dataset, "layout");
     r.put("candidate", c.id);
     r.put("method", c.methodId);
@@ -397,8 +421,17 @@ public final class ExperimentSupport {
     r.put("overlap", model == null ? null : LayoutChecks.overlap(model, files));
     r.put("predictedUnits", c.units);
     r.put("actualUnits", LayoutChecks.units(files, level));
+    r.put("totalDataFiles", LayoutChecks.units(files, UnitLevel.FILE));
+    r.put("totalRowGroups", LayoutChecks.units(files, UnitLevel.ROW_GROUP));
+    r.put("meanFileSkipPct", Math.round(meanFileSkipPct * 100.0) / 100.0);
+    r.put("meanRgSkipPct", Math.round(meanRgSkipPct * 100.0) / 100.0);
     r.put("score", c.score);
     r.put("violations", violations);
+    r.put(
+        "violationPct",
+        actual.length == 0 ? 0.0 : Math.round((10000.0 * violations) / actual.length) / 100.0);
+    r.put("maxUnderestimateUnits", maxUnderUnits);
+    r.put("maxActualOverVRatio", Math.round(maxActOverV * 1000.0) / 1000.0);
     r.put("predictedV", list(c.v));
     r.put("actualA", list(actual));
     r.put("actualWideBytes", list(wideBytes));

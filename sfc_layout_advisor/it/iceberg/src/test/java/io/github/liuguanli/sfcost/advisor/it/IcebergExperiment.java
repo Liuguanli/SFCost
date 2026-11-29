@@ -168,6 +168,8 @@ class IcebergExperiment {
           ENGINE, ExperimentSupport.selection(ENGINE, dataset, req, d, ms, log.lines()));
       if (!recordedAsIs) {
         recordedAsIs = true;
+        Map<String, Object> asIsExtra = ExperimentSupport.adviseExtra(ms, log.lines());
+        asIsExtra.putAll(ExperimentSupport.timeNativeSparkQueries(spark.table(table), dataset));
         ExperimentSupport.write(
             ENGINE,
             ExperimentSupport.measured(
@@ -177,7 +179,7 @@ class IcebergExperiment {
                 d.asIs,
                 null,
                 SparkTestSupport.parquetUnits(before, req),
-                ExperimentSupport.adviseExtra(ms, log.lines())));
+                asIsExtra));
       }
     }
     drop(table);
@@ -214,7 +216,8 @@ class IcebergExperiment {
       } finally {
         ExperimentSupport.adaptive(spark, false);
       }
-      record(dataset, req, d, model, log, files(table), adviseMs, ExperimentSupport.millisSince(t1));
+      record(
+          dataset, req, d, model, log, table, files(table), adviseMs, ExperimentSupport.millisSince(t1));
     }
     drop(table);
   }
@@ -250,7 +253,8 @@ class IcebergExperiment {
       } finally {
         ExperimentSupport.adaptive(spark, false);
       }
-      record(dataset, req, d, model, log, files(table), adviseMs, ExperimentSupport.millisSince(t1));
+      record(
+          dataset, req, d, model, log, table, files(table), adviseMs, ExperimentSupport.millisSince(t1));
     }
     drop(table);
   }
@@ -268,6 +272,7 @@ class IcebergExperiment {
       Decision d,
       LayoutModel model,
       OperationLog log,
+      String table,
       List<String> files,
       long adviseMs,
       long applyMs) {
@@ -280,6 +285,7 @@ class IcebergExperiment {
     extra.put("applyMs", applyMs);
     extra.put("advisePhasesMs", ExperimentSupport.phases(log.lines()));
     extra.put("decisionId", d.decisionId);
+    extra.putAll(ExperimentSupport.timeNativeSparkQueries(spark.table(table), dataset));
     ExperimentSupport.write(
         ENGINE,
         ExperimentSupport.measured(

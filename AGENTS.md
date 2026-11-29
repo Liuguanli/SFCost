@@ -12,6 +12,53 @@
 | **Advise Apache Hudi / Iceberg / Delta Lake layouts** | `sfc_layout_advisor/` (`advisor-core` Java 11+, `advisor-spark` JDK 17/21 + Spark 4.1.3) | `(cd sfc_layout_advisor && mvn test)` or `mvn -Pit verify` |
 | **Run cross-platform paper benchmarks (`smoke` / `full`)** | `tools/eval_devbox_suite.py`, `scripts/run_unix.sh`, `scripts/run_windows_devbox.ps1` | `./scripts/run_unix.sh smoke` or `.\scripts\run_windows_devbox.ps1 -Mode smoke` |
 
+## 1B. Native Windows DevBox Agent Runbook (`C:\sfc_workspace`)
+
+When asked to run or update the full PVLDB benchmark suite on a Windows machine (`PowerShell`, 64 GB RAM, JDK 17+, Maven, WinLibs GCC/Clang):
+
+1. **Pull latest code & run 2-minute smoke sanity check (isolated in `C:\sfc_workspace\smoke_results`, never overwrites `exp_results/`):**
+   ```powershell
+   git pull origin main
+   powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode smoke
+   ```
+2. **Run all full-scale benchmarks (keep valid existing files such as `hardware_env.json` & `cost_speed_windows.json`, re-run fixed stages, and execute all new expansion modules):**
+   - **Option A — Run everything in one unattended command and auto-push `exp_results/`:**
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode full -GitPush
+     ```
+   - **Option B — Run in 2 resumable batches (recommended for progress inspection):**
+     ```powershell
+     # Batch 1: All 5 Reviewer Bug Fixes (C <0.3ms U_pi(Q;H) + Moore [30] + d=2..6,
+     #          Virtual Lemma 8 up to p=36 & B<=256 + 10M NYC/SLA + H_Local_Uniform,
+     #          Lemma 9 NULL/NaN + Page Index, Cold NTFS-evicted Parquet 60/25/15 weights,
+     #          Symmetric Spark SQL on Hudi/Iceberg/Delta + 16/64/128 MB RGs)
+     powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode full -Batch 1
+
+     # Batch 2 & 3: Scale-Up Crossover (SF=1..100 & NYC 1M..168.4M + Incremental Delta-H),
+     #              Hudi Q1-Q6 Archetypes (incl. OR V_union & column_stats) + 4-Phase Shift,
+     #              Dynamic Maintenance (D1 50-batch, D2 N->2N doubling, D3 Delete Vectors),
+     #              and d=1..4 Multi-Dim Lakehouse Clustering + LBMC Uneven BMC
+     powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode full -Batch 2
+     ```
+   - **Re-run a single stage or resume interrupted work without repeating completed stages:**
+     ```powershell
+     # Resume skipping any stage whose JSON is already in .\exp_results\:
+     powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode full -PreserveExisting
+
+     # Or target specific stage(s) from:
+     #   c_cert_dims, rtree, parquet_ablations, parquet_multicol,
+     #   engines, engines_rg_sweep, hudi_workloads, scale_dynamic
+     powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode full -Only "c_cert_dims,rtree,parquet_ablations"
+     ```
+   - **Tip for Windows OS Standby Cache Purge:** Running PowerShell **As Administrator** additionally enables global `NtSetSystemInformation(MemoryPurgeStandbyList)` alongside per-file `FILE_FLAG_NO_BUFFERING` NTFS cache eviction.
+3. **Commit & push compact summaries (`exp_results/*.json` + `exp_results/VERDICT.md`):**
+   ```powershell
+   git status -s exp_results
+   git add exp_results
+   git commit -m "Update full Windows DevBox PVLDB evaluation results"
+   git push origin main
+   ```
+
 ## 2. Critical API & Mathematical Invariants (Do Not Violate)
 
 1. **Half-open grid boxes `[lower, upper)`:** Coordinates satisfy `0 <= lower[i] <= upper[i] <= 2**bits[i]`. **Never add `+1` to `upper`** unless converting legacy inclusive cell indices via `sfc_crossings.inclusive_cell_bounds`.
