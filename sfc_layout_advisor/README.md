@@ -1,24 +1,20 @@
-# SFC layout advisor (Java)
+[← Back to Root README](../README.md) · [AI Agent Guide (`AGENTS.md`)](../AGENTS.md) · [Benchmark Guide](../docs/reproducing-experiments.md)
 
-The advisor picks a sort layout for two numeric columns of a lakehouse table.
-Given a weighted query set and two scans of the data, it:
+# SFC Layout Advisor (Java / Spark)
 
-1. finds the layout methods that the table's engine and version support;
-2. scores each one with the block-box bound from the paper;
-3. chooses a method;
-4. emits that engine's own configuration;
-5. logs every step.
+![Java 11+ | JDK 17/21](https://img.shields.io/badge/Java-11%2B%20(core)%20%7C%20JDK%2017%2F21%20(Spark)-ED8B00?logo=openjdk&logoColor=white)
+![Spark 4.1 | 3.5](https://img.shields.io/badge/Spark-4.1.3%20%7C%203.5.6-E25A1C?logo=apachespark&logoColor=white)
+![Engines](https://img.shields.io/badge/Engines-Hudi%201.2.1%20%C2%B7%20Iceberg%201.12.0%20%C2%B7%20Delta%204.4.1-0F766E)
 
-Hudi, Iceberg, and Delta Lake are not modified. The advisor computes a cost
-first and then fills in configuration that the engines already accept.
+An engine-neutral layout advisor that selects a 2D space-filling-curve sort layout (`Linear`, `Z-Order`, or `Hilbert`) for **Apache Hudi**, **Apache Iceberg**, and **Delta Lake** tables without modifying engine internals or running trial rewrites.
 
-```text
-request (system, version, queries, writer)
-  -> capability map           methods this release supports
-  -> pass 1 over the data     value sample -> key models and blocks
-  -> pass 2 over the data     per-task block counts and boxes
-  -> score every candidate    Score = sum of weight x V (units kept per query)
-  -> decision                 engine configuration + sfc.layout.* record + operation log
+```mermaid
+flowchart LR
+  Req["AdvisorRequest<br/>(engine, version, SQL workload, writer)"] --> Cap["Capability Registry<br/>(supported methods)"]
+  Cap --> P1["Pass 1 Scan<br/>(domain & quantile intervals)"]
+  P1 --> P2["Pass 2 Scan<br/>(exact block counts & min/max boxes)"]
+  P2 --> Score["Block-Box Scorer<br/>Score = ∑ w_q · V_q"]
+  Score --> Emit["Decision<br/>Native Engine Options/SQL + JSONL Log"]
 ```
 
 ## Modules

@@ -1,9 +1,13 @@
-# sfc-crossings
+[← Back to Root README](../README.md) · [AI Agent Guide (`AGENTS.md`)](../AGENTS.md) · [Detailed Python Usage](../docs/usage-and-compatibility.md)
 
-An independently installable Python library with a standalone C counting core.
-It counts consecutive full-grid **cell centers** whose query membership
-differs. Exactly one endpoint inside means one crossing; two endpoints outside
-mean zero, even when their straight segment passes through the query.
+# `sfc-crossings` — Standalone C11 Core & Python Package
+
+![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
+![C11 Core](https://img.shields.io/badge/ABI-C11%20(416--bit%20exact)-00599C?logo=c&logoColor=white)
+![Dimensions 2–6D](https://img.shields.io/badge/Dimensions-2--6D%20(0--64%20bits%2Faxis)-0F766E)
+
+An independently installable Python library backed by a zero-dependency C11 counting core (`csrc/sfc_crossings.h`).
+It counts consecutive full-grid **cell centers** whose query membership differs: **exactly one endpoint inside** contributes `1` crossing; two endpoints outside contribute `0`, even when their straight segment passes through the query.
 
 ```bash
 python -m pip install --upgrade pip

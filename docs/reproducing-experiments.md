@@ -1,3 +1,5 @@
+[← Back to Root README](../README.md) · [AI Agent Guide (`AGENTS.md`)](../AGENTS.md) · [Synced Results (`exp_results/`)](../exp_results/README.md)
+
 # Reproducing Paper Experiments, Platform Notes, and Troubleshooting
 
 This guide documents cross-platform setup (`macOS`, `Linux`, and `Native Windows`),

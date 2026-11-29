@@ -1,3 +1,5 @@
+[← Back to Root README](../README.md) · [AI Agent Guide (`AGENTS.md`)](../AGENTS.md) · [`sfc_crossings` Package](../sfc_crossings_lib/README.md)
+
 # Detailed Python API, Plotting, and Compatibility Guide
 
 This document covers curve configuration options, batching, resource limits,

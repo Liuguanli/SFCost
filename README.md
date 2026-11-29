@@ -1,38 +1,84 @@
+<div align="center">
+
 # SFCost
 
-**Exact space-filling-curve crossings and layout optimization for R-trees, Parquet, and Lakehouses.**
+**Exact $O(p)$ Space-Filling Curve Costs, R-Tree & Parquet Access Bounds, and Lakehouse Layout Optimization**
 
 [![Tests](https://github.com/Liuguanli/SFCost/actions/workflows/tests.yml/badge.svg)](https://github.com/Liuguanli/SFCost/actions/workflows/tests.yml)
-![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB)
-![C11 (__int128)](https://img.shields.io/badge/Core-C11%20(__int128)-00599C)
-![Java 11+ | JDK 17/21](https://img.shields.io/badge/Java-11%2B%20%7C%20JDK%2017%2F21%20(Spark)-ED8B00)
-![Maven 3.9+](https://img.shields.io/badge/Maven-3.9%2B-C71A36)
-![Spark 4.1 | Hudi · Iceberg · Delta](https://img.shields.io/badge/Lakehouse-Spark%204.1%20%7C%20Hudi%20%C2%B7%20Iceberg%20%C2%B7%20Delta-E25A1C)
-![2 to 6 dimensions](https://img.shields.io/badge/Dimensions-2--6-0F766E)
-![OS: macOS · Linux · Windows](https://img.shields.io/badge/OS-macOS%20%7C%20Linux%20%7C%20Windows-4B5563)
+![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
+![C11 Core](https://img.shields.io/badge/Core-C11%20(__int128)-00599C?logo=c&logoColor=white)
+![Java 11+ | JDK 17/21](https://img.shields.io/badge/Java-11%2B%20%7C%20JDK%2017%2F21-ED8B00?logo=openjdk&logoColor=white)
+![Maven 3.9+](https://img.shields.io/badge/Maven-3.9%2B-C71A36?logo=apachemaven&logoColor=white)<br>
+![Spark 4.1 | Hudi · Iceberg · Delta](https://img.shields.io/badge/Lakehouse-Spark%204.1%20%7C%20Hudi%20%C2%B7%20Iceberg%20%C2%B7%20Delta-E25A1C?logo=apachespark&logoColor=white)
+![Dimensions 2–6D](https://img.shields.io/badge/Dimensions-2--6D%20(64--bit%2Faxis)-0F766E)
+![OS](https://img.shields.io/badge/OS-macOS%20%7C%20Linux%20%7C%20Windows-4B5563)
+[![Agent Ready](https://img.shields.io/badge/AI%20Agent%20Ready-AGENTS.md-7C3AED)](AGENTS.md)
 
-`SFCost` computes exact $O(p)$ endpoint-membership crossings and local run counts for Hilbert, Z-order, Linear, and Bit-Merging Curves (2–6D, up to 64 bits/axis in checked 416-bit C11 arithmetic), together with certified R-tree/Parquet access bounds and an engine-neutral Java layout advisor for **Apache Hudi**, **Apache Iceberg**, and **Delta Lake**.
+[**Quick Start**](#quick-start) · [**Entrypoints**](#choose-your-entrypoint) · [**Architecture**](#architecture) · [**Benchmarks**](#reproducing-paper-experiments) · [**Documentation**](#documentation-hub)
 
-<p align="center">
-  <img src="docs/assets/crossings-2d.png" width="49%" alt="2D Z-order: four endpoint-membership crossings of a finite rectangle">
-  <img src="docs/assets/crossings-3d.png" width="49%" alt="3D Hilbert: twelve endpoint-membership crossings of a finite box">
-</p>
+</div>
+
+---
+
+`SFCost` computes exact $O(p)$ endpoint-membership crossings ($X$) and contiguous local run counts ($C_L$) for **Hilbert**, **Z-order (Morton)**, **Linear (Lexicographical)**, and **Bit-Merging Curves (BMC)** in 2–6 dimensions (up to 64 bits per axis via checked 416-bit C11 arithmetic). Building on exact curve locality, it provides zero-violation **packed R-tree** and **Parquet row-group** access bounds alongside an engine-neutral **Java/Spark layout advisor** for **Apache Hudi**, **Apache Iceberg**, and **Delta Lake**.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/crossings-2d.png" width="96%" alt="2D Z-order crossings"><br>
+      <sub><b>2D Z-Order (8×8, <code>YXYXYX</code>):</b> 4 endpoint crossings (outside jumps unmarked)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/crossings-3d.png" width="96%" alt="3D Hilbert crossings"><br>
+      <sub><b>3D Hilbert (4×4×4):</b> 12 exact endpoint-membership crossings</sub>
+    </td>
+  </tr>
+</table>
+
+## Choose Your Entrypoint
+
+| If you want to... | Go to | Quick Command / API |
+|---|---|---|
+| **Count exact SFC crossings / runs in Python** | [`sfc_crossings_lib/`](sfc_crossings_lib/README.md) | `pip install -e ./sfc_crossings_lib` → `Curve.hilbert(bits=16, dimensions=2).count(lo, hi)` |
+| **Embed the zero-dependency C11 core** | [`sfc_crossings.h`](sfc_crossings_lib/csrc/sfc_crossings.h) | Compile `csrc/{wideint,bmc,hilbert_2d,hilbert_nd,sfc_crossings}.c` |
+| **Recommend Hudi / Iceberg / Delta layouts** | [`sfc_layout_advisor/`](sfc_layout_advisor/README.md) | `SparkLayoutAdvisor.adviseTable(df, req, log)` (2 scans, zero trial writes) |
+| **Reproduce paper benchmarks (`macOS/Linux/Win`)** | [`eval_devbox_suite.py`](docs/reproducing-experiments.md) | `./scripts/run_unix.sh smoke` or `.\scripts\run_windows_devbox.ps1 -Mode smoke` |
+| **Use an AI coding agent on this repo** | [`AGENTS.md`](AGENTS.md) | Auto-loaded routing, invariants, and test commands |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Core["Exact SFC Primitives (C11 + Python)"]
+    C["sfc_crossings C11 Core<br/>Hilbert · Z-Order · BMC · Linear"]
+  end
+  subgraph Bounds["Analytical Bounds & Scoring"]
+    B1["R-Tree Certificates U_π(Q; H)<br/>& All-Position Bounds"]
+    B2["Parquet RG Certificate U_t<br/>& Cut-Aware Block Boxes V_ℓ"]
+  end
+  subgraph Systems["Storage & Lakehouse Targets"]
+    S1["Packed R-Trees & DuckDB/Parquet"]
+    S2["Spark 4.1 Layout Advisor<br/>Hudi 1.2 · Iceberg 1.12 · Delta 4.4"]
+  end
+  C --> B1 & B2
+  B1 --> S1
+  B2 --> S1 & S2
+```
 
 ## Requirements
 
-| Module / Workload | Toolchain & Versions | Notes |
+| Component | Required Toolchain | Notes |
 |---|---|---|
-| **`sfc_crossings`** *(C11 + Python)* | **Python 3.9+**, GCC/Clang C11 compiler with `unsigned __int128` | Zero runtime Python dependencies (`matplotlib` optional for `[plot]`). Pure-Python 2D fallback included when MSVC lacks `__int128` |
-| **`advisor-core`** *(Java library)* | **Java 11+**, **Maven 3.9+** | Standalone layout advisor (`sfc_layout_advisor/advisor-core`); no Spark dependency |
-| **`advisor-spark` & Engine ITs** | **JDK 17 or 21** (`JAVA_HOME` set), **Maven 3.9+** | Pulls **Spark 4.1.3**, **Hudi 1.2.1**, **Iceberg 1.12.0**, **Delta Lake 4.4.1** (`-Pit`). Auto-provisions Hadoop `winutils.exe` on Windows |
-| **Full Paper Suite** *(`eval_devbox_suite.py`)* | Above + `numpy`, `pyarrow`, `duckdb`, `fsspec`, `matplotlib` | `smoke`: >=8 GB RAM, <2 GB disk (~2 min); `full` (`TPC-H SF10` ~60M + NYC ~13.8M): **32–64 GB RAM**, >=20 GB free disk |
+| **`sfc_crossings`** *(C11 + Python)* | **Python 3.9+**, C11 compiler with `unsigned __int128` (`clang` / `gcc`) | Zero runtime Python dependencies (`matplotlib` optional for `[plot]`); pure-Python 2D fallback on MSVC |
+| **`advisor-core`** *(Java)* | **Java 11+**, **Maven 3.9+** | Pure Java layout advisor; no Spark/Hadoop dependency |
+| **`advisor-spark` & Engine ITs** | **JDK 17 or 21** (`JAVA_HOME`), **Maven 3.9+** | Pulls Spark 4.1.3, Hudi 1.2.1, Iceberg 1.12.0, Delta 4.4.1 (`-Pit`) |
+| **Paper Suite** *(`eval_devbox_suite.py`)* | Above + `numpy`, `pyarrow`, `duckdb`, `fsspec`, `matplotlib` | `smoke`: ≥8 GB RAM (~2 min); `full` (`TPC-H SF10` 60M + NYC 13.8M): **32–64 GB RAM**, ≥20 GB free disk |
 
-## Quick Start (`sfc_crossings`)
+## Quick Start
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e "./sfc_crossings_lib[plot]"   # omit [plot] for count-only install
+python -m pip install --upgrade pip && python -m pip install -e "./sfc_crossings_lib[plot]"
 ```
 
 ```python
@@ -42,56 +88,62 @@ from sfc_crossings import Curve
 hc  = Curve.hilbert(bits=3, dimensions=2)
 zc  = Curve.z_order(bits=(3, 3), axis_order=(1, 0))
 bmc = Curve.bmc(bits=(3, 3), sequence="YXYXYX")
-lex = Curve.linear(bits=(3, 3), axis_order=(0, 1))
 
 assert hc.count((2, 2), (4, 5)) == zc.count((2, 2), (4, 5)) == bmc.count((2, 2), (4, 5)) == 4
 assert zc.count_many([((2, 2), (4, 5)), ((0, 0), (8, 8))]) == [4, 0]
 ```
 
-- **Counting contract:** `count()` counts adjacent cell pairs with **one endpoint inside and one outside** (`2 * C_L = X + inside(start) + inside(end)`). Outside-to-outside passages contribute `0` (call `boundary_intersections()` only for the geometric diagnostic).
+> [!IMPORTANT]
+> `count()` measures **endpoint-membership transitions** ($X$), where `2 * C_L = X + inside(start) + inside(end)`. Outside-to-outside jumps contribute `0` (use `boundary_intersections()` only for straight-segment diagnostics).
 
-## Reproducing Paper Experiments (macOS / Linux / Windows)
+## Reproducing Paper Experiments
 
-Prerequisites: **Python 3.9+**, **JDK 17** (`JAVA_HOME` set), and **Maven 3.9+** (install commands and platform details in [`docs/reproducing-experiments.md`](docs/reproducing-experiments.md)).
-
-- **Native Windows (PowerShell — stores datasets, venv, and temp files in `C:\sfc_workspace`):**
+- **Native Windows (PowerShell — auto-provisions datasets, venv & Hadoop `winutils` in `C:\sfc_workspace`):**
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode smoke
   powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode full -GitPush
   ```
-- **macOS / Linux (stores workspace files in git-ignored `artifacts/devbox_workspace`):**
+- **macOS / Linux (workspace in git-ignored `artifacts/devbox_workspace`):**
   ```bash
   ./scripts/run_unix.sh smoke
   ./scripts/run_unix.sh full
   ```
 
-Check `exp_results/VERDICT.md` for `PASS` across all benchmarks, and commit **only** `exp_results/` (`< 250 KB`).
+<details>
+<summary><b>One-line OS prerequisite installers & test commands</b></summary>
 
-## Documentation & Guides
+- **Windows (WinGet):** `winget install -e --id Python.Python.3.11 && winget install -e --id Microsoft.OpenJDK.17 && winget install -e --id Apache.Maven`
+- **macOS (Homebrew):** `xcode-select --install 2>/dev/null || true; brew install python openjdk@17 maven`
+- **Ubuntu / Debian:** `sudo apt-get update && sudo apt-get install -y build-essential python3-venv python3-dev openjdk-17-jdk maven`
+- **Run all unit test suites:**
+  ```bash
+  python -m pip install -r requirements-dev.txt
+  python -B -m unittest discover -s sfc_crossings_lib/tests && python -B -m unittest discover -s tests
+  (cd sfc_layout_advisor && mvn test)
+  ```
+</details>
 
-- **Python / C API, plotting & legacy adapters:** [`docs/usage-and-compatibility.md`](docs/usage-and-compatibility.md) · [`sfc_crossings_lib/README.md`](sfc_crossings_lib/README.md)
-- **Cross-OS experiment reproduction & troubleshooting:** [`docs/reproducing-experiments.md`](docs/reproducing-experiments.md)
-- **Java Lakehouse Layout Advisor (Hudi, Iceberg, Delta):** [`sfc_layout_advisor/README.md`](sfc_layout_advisor/README.md)
-- **Theory & storage measurement notes:** [`docs/geometric-crossings.md`](docs/geometric-crossings.md) · [`docs/parquet-range-layout.md`](docs/parquet-range-layout.md) · [`docs/hilbert-patterns.html`](docs/hilbert-patterns.html) · [`docs/hilbert-nd-crossings.html`](docs/hilbert-nd-crossings.html)
+## Documentation Hub & Repository Layout
 
-## Verification & Repository Layout
-
-```bash
-python -m pip install -r requirements-dev.txt
-python -B -m unittest discover -s sfc_crossings_lib/tests
-python -B -m unittest discover -s tests
-(cd sfc_layout_advisor && mvn test)
-```
+| Guide | Topics Covered |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | AI agent entrypoint routing, API invariants, and workspace rules |
+| [`docs/usage-and-compatibility.md`](docs/usage-and-compatibility.md) | Curve axis/bit conventions, batching, `max_states`, 2D/3D plotting, and legacy callers |
+| [`docs/reproducing-experiments.md`](docs/reproducing-experiments.md) | Cross-OS setup matrix, individual paper harnesses, artifact policy, and troubleshooting |
+| [`sfc_crossings_lib/README.md`](sfc_crossings_lib/README.md) | Standalone C11 ABI (`sfc_crossings.h`), 416-bit arithmetic, and carry-family notes |
+| [`sfc_layout_advisor/README.md`](sfc_layout_advisor/README.md) | Two-pass Spark/CLI advisor for Hudi, Iceberg, and Delta Lake |
+| [`docs/geometric-crossings.md`](docs/geometric-crossings.md) · [`docs/parquet-range-layout.md`](docs/parquet-range-layout.md) | Mathematical derivations, Parquet read accounting, plus interactive [`2D`](docs/hilbert-patterns.html) & [`ND`](docs/hilbert-nd-crossings.html) HTML guides |
 
 ```text
 SFCost/
-|-- sfc_crossings_lib/        Standalone C11 core (csrc/) and Python package (sfc_crossings)
-|-- sfc_layout_advisor/       Java layout advisor (core, Spark 4.1 adapter, Hudi/Iceberg/Delta ITs)
-|-- tools/                    Evaluation suite (eval_devbox_suite.py), paper harnesses, and plotters
-|-- scripts/                  Turnkey runners: run_windows_devbox.ps1 (Windows) and run_unix.sh (Unix)
-|-- exp_results/              Git-tracked compact JSON summaries and Go/No-Go VERDICT.md
-|-- docs/                     API/experiment guides, derivations, and interactive HTML illustrations
-|-- examples/                 Self-contained Parquet range-pruning mechanism demo
-|-- parquet_layout_pilot/     Controlled synthetic storage-layout pilot
-`-- tests/                    Unit tests for 2D/ND references, access bounds, and harnesses
+├── AGENTS.md                 AI agent context, routing table, and API invariants
+├── sfc_crossings_lib/        Standalone C11 core (csrc/) and Python package (sfc_crossings)
+├── sfc_layout_advisor/       Java layout advisor (core, Spark 4.1 adapter, Hudi/Iceberg/Delta ITs)
+├── tools/                    Turnkey benchmark suite (eval_devbox_suite.py), harnesses, and plotters
+├── scripts/                  One-command runners: run_windows_devbox.ps1 & run_unix.sh
+├── exp_results/              Git-tracked compact JSON summaries and Go/No-Go VERDICT.md
+├── docs/                     API/benchmark guides, derivations, and interactive HTML illustrations
+├── examples/                 Self-contained Parquet min/max pruning mechanism demo
+├── parquet_layout_pilot/     Controlled synthetic storage-layout pilot
+└── tests/                    Unit tests for 2D/ND references, access bounds, and harnesses
 ```
