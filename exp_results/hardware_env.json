@@ -42,7 +42,7 @@
       "count_capacity_bits": 416,
       "core": "C11",
       "crossing_semantics": "endpoint-membership-v1",
-      "extension_sha256": "392a04fb7403880bd21920c2ce24c9b36ec40a8259798fafc05ad3cd3d3ef5a2"
+      "extension_sha256": "6a8d307c7cf87bb3c526faba7828e32bcb35de499419d9a9ef8aadf165f9c475"
     }
   }
 }

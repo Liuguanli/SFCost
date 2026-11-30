@@ -495,33 +495,39 @@ def benchmark_nd_counters_and_moore(cdll_cert: ctypes.CDLL, cdll_enum: ctypes.CD
             moore_span_us = (time.perf_counter_ns() - t0) / 1e3 / len(boxes)
             assert rc_m == 0 and np.all(spans_out > 0)
 
-            # 3. Lawder-King [22] Run Enumeration & Moore [30] Run-Stepping (cap batch size if C_L > 5e6!)
+            # 3. Lawder-King [22] Run Enumeration & Moore [30] Run-Stepping (cap batch size; skip brute-force >8e7 runs)
             mean_cl_hc = float(np.mean(hc_runs))
-            sub_n = len(boxes) if mean_cl_hc < 500_000 else max(1, min(4, len(boxes)))
-            enum_hc_out = np.empty(sub_n, dtype=np.uint64)
-            t0 = time.perf_counter_ns()
-            rc_e = cdll_enum.run_enum_count(
-                d, p, len(orth_hc), orth_hc.ctypes.data, nxt_hc.ctypes.data,
-                boxes[:sub_n].ctypes.data, sub_n, enum_hc_out.ctypes.data,
-            )
-            enum_hc_us = (time.perf_counter_ns() - t0) / 1e3 / sub_n
-            assert rc_e == 0
-            assert np.array_equal(enum_hc_out.astype(np.int64), hc_runs[:sub_n]), "HC runs mismatch vs enumeration"
+            mean_cl_zc = float(np.mean(zc_runs))
+            max_mean_cl = max(mean_cl_hc, mean_cl_zc)
+            enum_hc_us: Optional[float] = None
+            enum_zc_us: Optional[float] = None
+            if max_mean_cl <= 80_000_000:
+                sub_n = len(boxes) if max_mean_cl < 500_000 else (4 if max_mean_cl < 10_000_000 else 1)
+                enum_hc_out = np.empty(sub_n, dtype=np.uint64)
+                t0 = time.perf_counter_ns()
+                rc_e = cdll_enum.run_enum_count(
+                    d, p, len(orth_hc), orth_hc.ctypes.data, nxt_hc.ctypes.data,
+                    boxes[:sub_n].ctypes.data, sub_n, enum_hc_out.ctypes.data,
+                )
+                enum_hc_us = (time.perf_counter_ns() - t0) / 1e3 / sub_n
+                assert rc_e == 0
+                assert np.array_equal(enum_hc_out.astype(np.int64), hc_runs[:sub_n]), "HC runs mismatch vs enumeration"
 
-            orth_zc, nxt_zc = zc_tables
-            enum_zc_out = np.empty(sub_n, dtype=np.uint64)
-            t0 = time.perf_counter_ns()
-            rc_ez = cdll_enum.run_enum_count(
-                d, p, len(orth_zc), orth_zc.ctypes.data, nxt_zc.ctypes.data,
-                boxes[:sub_n].ctypes.data, sub_n, enum_zc_out.ctypes.data,
-            )
-            enum_zc_us = (time.perf_counter_ns() - t0) / 1e3 / sub_n
-            assert rc_ez == 0
-            assert np.array_equal(enum_zc_out.astype(np.int64), zc_runs[:sub_n]), "ZC runs mismatch vs enumeration"
+                orth_zc, nxt_zc = zc_tables
+                enum_zc_out = np.empty(sub_n, dtype=np.uint64)
+                t0 = time.perf_counter_ns()
+                rc_ez = cdll_enum.run_enum_count(
+                    d, p, len(orth_zc), orth_zc.ctypes.data, nxt_zc.ctypes.data,
+                    boxes[:sub_n].ctypes.data, sub_n, enum_zc_out.ctypes.data,
+                )
+                enum_zc_us = (time.perf_counter_ns() - t0) / 1e3 / sub_n
+                assert rc_ez == 0
+                assert np.array_equal(enum_zc_out.astype(np.int64), zc_runs[:sub_n]), "ZC runs mismatch vs enumeration"
 
             moore_runs_us = None
             if mean_cl_hc < 150_000 and d * p <= 120:
-                m_sub = min(sub_n, 4 if mean_cl_hc > 20_000 else sub_n)
+                sub_m_cap = len(boxes) if mean_cl_hc < 20_000 else min(4, len(boxes))
+                m_sub = max(1, sub_m_cap)
                 m_runs_out = np.empty(m_sub, dtype=np.uint64)
                 t0 = time.perf_counter_ns()
                 rc_mr = cdll_cert.moore_box_runs_batch(
@@ -538,24 +544,28 @@ def benchmark_nd_counters_and_moore(cdll_cert: ctypes.CDLL, cdll_enum: ctypes.CD
                 "selectivity": sel,
                 "box_side": box_side,
                 "mean_CL_HC": round(mean_cl_hc, 1),
-                "mean_CL_ZC": round(float(np.mean(zc_runs)), 1),
+                "mean_CL_ZC": round(mean_cl_zc, 1),
                 "ours_HC_us": round(hc_us, 2),
                 "ours_ZC_us": round(zc_us, 2),
                 "ours_uneven_BMC_us": round(bmc_us, 2),
                 "moore_global_span_us": round(moore_span_us, 3),
                 "moore_run_stepping_us": moore_runs_us,
-                "lawder_king_enum_HC_us": round(enum_hc_us, 2),
-                "lawder_king_enum_ZC_us": round(enum_zc_us, 2),
-                "speedup_HC_vs_enum": round(enum_hc_us / max(1e-4, hc_us), 2),
-                "speedup_ZC_vs_enum": round(enum_zc_us / max(1e-4, zc_us), 2),
+                "lawder_king_enum_HC_us": round(enum_hc_us, 2) if enum_hc_us is not None else None,
+                "lawder_king_enum_ZC_us": round(enum_zc_us, 2) if enum_zc_us is not None else None,
+                "speedup_HC_vs_enum": round(enum_hc_us / max(1e-4, hc_us), 2) if enum_hc_us is not None else None,
+                "speedup_ZC_vs_enum": round(enum_zc_us / max(1e-4, zc_us), 2) if enum_zc_us is not None else None,
                 "mean_active_states_HC": mean_states,
                 "worst_case_d_fact_8_pow_d": worst_theory_states,
             }
             rows_out.append(row)
+            enum_str = (
+                f"{row['lawder_king_enum_HC_us']:.1f} us ({row['speedup_HC_vs_enum']}x), ZC={row['ours_ZC_us']:.1f} us ({row['speedup_ZC_vs_enum']}x)"
+                if row["lawder_king_enum_HC_us"] is not None
+                else f"TIMEOUT(>8e7 runs), ZC={row['ours_ZC_us']:.1f} us"
+            )
             print(
-                f"  [d={d}, p={p}, sel={sel*100:.2f}%] C_L(HC)={row['mean_CL_HC']:.0f}: "
-                f"Ours HC={row['ours_HC_us']:.1f} us vs Enum={row['lawder_king_enum_HC_us']:.1f} us "
-                f"({row['speedup_HC_vs_enum']}x), ZC={row['ours_ZC_us']:.1f} us ({row['speedup_ZC_vs_enum']}x), "
+                f"  [d={d}, p={p}, sel={sel*100:.4f}%] C_L(HC)={row['mean_CL_HC']:.0f}: "
+                f"Ours HC={row['ours_HC_us']:.1f} us vs Enum={enum_str}, "
                 f"Moore span={row['moore_global_span_us']:.2f} us, states={mean_states}"
             )
 
@@ -564,7 +574,7 @@ def benchmark_nd_counters_and_moore(cdll_cert: ctypes.CDLL, cdll_enum: ctypes.CD
 
 def run_c_cert_and_dims(mode: str = "smoke", out_dir: Optional[Path] = None) -> Dict[str, Any]:
     t0 = time.perf_counter()
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         cdll_cert, cdll_enum, cc_meta = compile_c_libs(Path(tmp))
         exact_2d_checks = verify_c_rect_costs_exact(cdll_cert)
         cert_rep = benchmark_c_certificate(cdll_cert, mode)

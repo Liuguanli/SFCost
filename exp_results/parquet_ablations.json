@@ -1,0 +1,101 @@
+{
+  "mode": "full",
+  "elapsed_sec": 16.43,
+  "null_nan_lemma9": [
+    {
+      "unkeyed_rate": 0.0,
+      "policy": "A1_unkeyed_last",
+      "total_rgs": 62,
+      "unkeyed_rgs_z": 0,
+      "nan_corrupted_rgs": 0,
+      "mean_retained_rgs": 12.02,
+      "mean_lemma9_bound": 12.09,
+      "lemma9_violations": 0
+    },
+    {
+      "unkeyed_rate": 0.0,
+      "policy": "naive_interleaved_unkeyed",
+      "total_rgs": 62,
+      "unkeyed_rgs_z": 0,
+      "nan_corrupted_rgs": 0,
+      "mean_retained_rgs": 59.45,
+      "mean_lemma9_bound": null,
+      "lemma9_violations": null
+    },
+    {
+      "unkeyed_rate": 0.005,
+      "policy": "A1_unkeyed_last",
+      "total_rgs": 62,
+      "unkeyed_rgs_z": 2,
+      "nan_corrupted_rgs": 2,
+      "mean_retained_rgs": 13.81,
+      "mean_lemma9_bound": 13.95,
+      "lemma9_violations": 0
+    },
+    {
+      "unkeyed_rate": 0.005,
+      "policy": "naive_interleaved_unkeyed",
+      "total_rgs": 62,
+      "unkeyed_rgs_z": 62,
+      "nan_corrupted_rgs": 62,
+      "mean_retained_rgs": 62.0,
+      "mean_lemma9_bound": null,
+      "lemma9_violations": null
+    },
+    {
+      "unkeyed_rate": 0.02,
+      "policy": "A1_unkeyed_last",
+      "total_rgs": 62,
+      "unkeyed_rgs_z": 3,
+      "nan_corrupted_rgs": 3,
+      "mean_retained_rgs": 14.7,
+      "mean_lemma9_bound": 14.79,
+      "lemma9_violations": 0
+    },
+    {
+      "unkeyed_rate": 0.02,
+      "policy": "naive_interleaved_unkeyed",
+      "total_rgs": 62,
+      "unkeyed_rgs_z": 62,
+      "nan_corrupted_rgs": 62,
+      "mean_retained_rgs": 62.0,
+      "mean_lemma9_bound": null,
+      "lemma9_violations": null
+    }
+  ],
+  "page_index_ablation": [
+    {
+      "layout": "LINEAR",
+      "rows": 1400000,
+      "rg_rows": 32768,
+      "page_rows": 1024,
+      "rg_only_scanned_row_pct": 15.413,
+      "page_index_scanned_row_pct": 13.125,
+      "additional_page_pruning_reduction_pct": 14.84,
+      "mean_sql_ms_page_index_off": 10.51,
+      "mean_sql_ms_page_index_on": 10.014
+    },
+    {
+      "layout": "ZORDER",
+      "rows": 1400000,
+      "rg_rows": 32768,
+      "page_rows": 1024,
+      "rg_only_scanned_row_pct": 16.993,
+      "page_index_scanned_row_pct": 3.306,
+      "additional_page_pruning_reduction_pct": 80.55,
+      "mean_sql_ms_page_index_off": 10.015,
+      "mean_sql_ms_page_index_on": 7.187
+    },
+    {
+      "layout": "HILBERT",
+      "rows": 1400000,
+      "rg_rows": 32768,
+      "page_rows": 1024,
+      "rg_only_scanned_row_pct": 12.241,
+      "page_index_scanned_row_pct": 2.889,
+      "additional_page_pruning_reduction_pct": 76.4,
+      "mean_sql_ms_page_index_off": 7.801,
+      "mean_sql_ms_page_index_on": 7.017
+    }
+  ]
+}

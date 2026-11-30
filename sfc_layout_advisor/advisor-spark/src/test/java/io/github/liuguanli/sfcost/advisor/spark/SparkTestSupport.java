@@ -76,6 +76,9 @@ public final class SparkTestSupport {
     if (localDir != null) {
       b.config("spark.local.dir", localDir);
     }
+    if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")) {
+      b.config("spark.hadoop.fs.file.impl", WindowsSafeLocalFileSystem.class.getName());
+    }
     if (kryo) {
       b.config("spark.serializer", "org.apache.spark.serializer.KryoSerializer")
           .config("spark.kryo.registrationRequired", "true");

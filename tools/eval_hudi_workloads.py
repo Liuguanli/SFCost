@@ -412,6 +412,10 @@ def run_q1_to_q6_archetypes(
 
         mvn = (shutil.which("mvn.cmd") or shutil.which("mvn.bat") or shutil.which("mvn") or "mvn") if platform.system() == "Windows" else (shutil.which("mvn") or "mvn")
         mvn_env = os.environ.copy()
+        if platform.system() == "Windows":
+            mvn_env["HOODIE_ENV_fs_DOT_file_DOT_impl"] = (
+                "io.github.liuguanli.sfcost.advisor.spark.WindowsSafeLocalFileSystem"
+            )
         if platform.system() == "Darwin" and not mvn_env.get("JAVA_HOME") and Path("/opt/homebrew/opt/openjdk@17").exists():
             mvn_env["JAVA_HOME"] = "/opt/homebrew/opt/openjdk@17"
         subprocess.run(

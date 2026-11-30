@@ -1832,12 +1832,13 @@ def run_engines_bytecut(workspace: Path, paths: Dict[str, Path], mode: str,
                 "cross_hudi_layout_correlations": cross_hudi_corr,
             }
 
-        write_json(SYNC_DIR / "hudi_sfc_correlation.json", {
-            "mode": mode,
-            "backend": BACKEND,
-            "rg_bytes_target": rg_bytes,
-            "datasets": hudi_verification,
-        })
+        if output_filename == "engines_bytecut.json":
+            write_json(SYNC_DIR / "hudi_sfc_correlation.json", {
+                "mode": mode,
+                "backend": BACKEND,
+                "rg_bytes_target": rg_bytes,
+                "datasets": hudi_verification,
+            })
 
     # Compute SQL speedup, break-even queries (E5), and cross-layout correlation (E6) per dataset
     cross_engine_corr: Dict[str, Any] = {}

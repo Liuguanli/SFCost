@@ -2,42 +2,42 @@
   "mode": "full",
   "rg_bytes_target": 16777216,
   "rows_per_dataset": 10000000,
-  "elapsed_sec": 5988.13,
+  "elapsed_sec": 15127.58,
   "cross_layout_correlations": {
     "nyc": {
       "num_layouts": 29,
       "V_vs_ActualRGs": {
-        "pearson_r": 0.973,
-        "spearman_rho": 0.9569,
-        "kendall_tau": 0.8586
+        "pearson_r": 0.975,
+        "spearman_rho": 0.9639,
+        "kendall_tau": 0.8699
       },
       "V_vs_WideMB": {
         "pearson_r": 0.9994,
-        "spearman_rho": 0.9882,
-        "kendall_tau": 0.9356
+        "spearman_rho": 0.9793,
+        "kendall_tau": 0.8861
       },
       "V_vs_SqlSec": {
-        "pearson_r": 0.9749,
-        "spearman_rho": 0.7672,
-        "kendall_tau": 0.6025
+        "pearson_r": 0.9093,
+        "spearman_rho": 0.4765,
+        "kendall_tau": 0.3704
       }
     },
     "tpch": {
       "num_layouts": 29,
       "V_vs_ActualRGs": {
         "pearson_r": 0.9998,
-        "spearman_rho": 0.981,
-        "kendall_tau": 0.9204
+        "spearman_rho": 0.9822,
+        "kendall_tau": 0.9227
       },
       "V_vs_WideMB": {
-        "pearson_r": 0.9997,
-        "spearman_rho": 0.9793,
-        "kendall_tau": 0.9111
+        "pearson_r": 0.9993,
+        "spearman_rho": 0.9714,
+        "kendall_tau": 0.8815
       },
       "V_vs_SqlSec": {
-        "pearson_r": 0.9908,
-        "spearman_rho": 0.4225,
-        "kendall_tau": 0.2885
+        "pearson_r": 0.9934,
+        "spearman_rho": 0.7284,
+        "kendall_tau": 0.5499
       }
     }
   },
@@ -48,7 +48,7 @@
       "tasks": 1,
       "chosen": "hudi.clustering.linear[v,u]",
       "chosenMethod": "hudi.clustering.linear",
-      "adviseMs": 16060
+      "adviseMs": 13509
     },
     {
       "engine": "hudi",
@@ -56,7 +56,7 @@
       "tasks": 4,
       "chosen": "hudi.clustering.linear[v,u]",
       "chosenMethod": "hudi.clustering.linear",
-      "adviseMs": 15179
+      "adviseMs": 14081
     },
     {
       "engine": "hudi",
@@ -64,7 +64,7 @@
       "tasks": 1,
       "chosen": "hudi.clustering.linear[u,v]",
       "chosenMethod": "hudi.clustering.linear",
-      "adviseMs": 10889
+      "adviseMs": 14366
     },
     {
       "engine": "hudi",
@@ -72,7 +72,7 @@
       "tasks": 4,
       "chosen": "hudi.clustering.linear[u,v]",
       "chosenMethod": "hudi.clustering.linear",
-      "adviseMs": 11981
+      "adviseMs": 10970
     },
     {
       "engine": "iceberg",
@@ -80,7 +80,7 @@
       "tasks": 1,
       "chosen": "iceberg.rewrite.sort.linear[v,u]",
       "chosenMethod": "iceberg.rewrite.sort.linear",
-      "adviseMs": 8554
+      "adviseMs": 7658
     },
     {
       "engine": "iceberg",
@@ -88,7 +88,7 @@
       "tasks": 4,
       "chosen": "iceberg.rewrite.sort.linear[v,u]",
       "chosenMethod": "iceberg.rewrite.sort.linear",
-      "adviseMs": 5965
+      "adviseMs": 5212
     },
     {
       "engine": "iceberg",
@@ -96,7 +96,7 @@
       "tasks": 1,
       "chosen": "iceberg.rewrite.sort.linear[u,v]",
       "chosenMethod": "iceberg.rewrite.sort.linear",
-      "adviseMs": 5601
+      "adviseMs": 4759
     },
     {
       "engine": "iceberg",
@@ -104,7 +104,7 @@
       "tasks": 4,
       "chosen": "iceberg.rewrite.sort.linear[u,v]",
       "chosenMethod": "iceberg.rewrite.sort.linear",
-      "adviseMs": 5139
+      "adviseMs": 4363
     },
     {
       "engine": "delta",
@@ -112,7 +112,7 @@
       "tasks": 1,
       "chosen": "delta.liquid.hilbert.sorted[u,v]",
       "chosenMethod": "delta.liquid.hilbert.sorted",
-      "adviseMs": 16603
+      "adviseMs": 16948
     },
     {
       "engine": "delta",
@@ -120,7 +120,7 @@
       "tasks": 4,
       "chosen": "delta.liquid.hilbert.sorted[v,u]",
       "chosenMethod": "delta.liquid.hilbert.sorted",
-      "adviseMs": 16277
+      "adviseMs": 15870
     },
     {
       "engine": "delta",
@@ -128,7 +128,7 @@
       "tasks": 1,
       "chosen": "delta.optimize.zorder.sorted[u,v]",
       "chosenMethod": "delta.optimize.zorder.sorted",
-      "adviseMs": 13044
+      "adviseMs": 13139
     },
     {
       "engine": "delta",
@@ -136,7 +136,7 @@
       "tasks": 4,
       "chosen": "delta.optimize.zorder.sorted[u,v]",
       "chosenMethod": "delta.optimize.zorder.sorted",
-      "adviseMs": 12959
+      "adviseMs": 13331
     }
   ],
   "layouts": [
@@ -146,22 +146,31 @@
       "method": "as_is",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 40,
       "predictedUnits": 40,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 0.0,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
       "rgRowsMin": 24012,
       "rgRowsMedian": 270100,
       "rgRowsMax": 314938,
-      "tableMB": 530.23,
+      "tableMB": 530.19,
       "heldOutPredictedV": 8000,
       "heldOutActualRGs": 8000,
       "relTotalErrorPct": 0.0,
-      "heldOutWideMB": 105207.84,
+      "heldOutWideMB": 105200.34,
       "heldOutNarrowMB": 24801.55,
-      "heldOutSqlSec": 38.836,
-      "heldOutMeanSqlMs": 194.18,
-      "sparkNativeMeanMs": 863.98,
-      "adviseMs": 16060,
+      "heldOutSqlSec": 462.416,
+      "heldOutMeanSqlMs": 2312.08,
+      "heldOutColdSqlSec": 462.416,
+      "heldOutWarmSqlSec": 450.505,
+      "sparkNativeMeanMs": 896.84,
+      "adviseMs": 13509,
       "applyMs": null,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.0,
@@ -182,23 +191,32 @@
       "method": "hudi.bulk_insert.linear",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 30,
       "predictedUnits": 38,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 70.87,
+      "byteCutViolationsHeldOut": 6,
+      "byteCutViolationPct": 3.0,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 193144,
       "rgRowsMedian": 339812,
       "rgRowsMax": 339812,
-      "tableMB": 433.16,
+      "tableMB": 433.18,
       "heldOutPredictedV": 2147,
       "heldOutActualRGs": 1751,
       "relTotalErrorPct": 22.62,
-      "heldOutWideMB": 25451.05,
+      "heldOutWideMB": 25451.97,
       "heldOutNarrowMB": 3890.01,
-      "heldOutSqlSec": 5.79,
-      "heldOutMeanSqlMs": 28.95,
-      "sparkNativeMeanMs": 266.4,
-      "adviseMs": 5259,
-      "applyMs": 96800,
+      "heldOutSqlSec": 129.538,
+      "heldOutMeanSqlMs": 647.69,
+      "heldOutColdSqlSec": 129.538,
+      "heldOutWarmSqlSec": 101.922,
+      "sparkNativeMeanMs": 287.05,
+      "adviseMs": 5245,
+      "applyMs": 96426,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9972,
         "spearman_rho": 0.9854
@@ -208,11 +226,12 @@
         "spearman_rho": 0.9853
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9798,
-        "spearman_rho": 0.9597
+        "pearson_r": 0.9957,
+        "spearman_rho": 0.9869
       },
-      "sqlSpeedupVsAsIs": 6.71,
-      "breakEvenQueries": 618
+      "sparkNativeSpeedupVsAsIs": 3.12,
+      "sqlSpeedupVsAsIs": 3.57,
+      "breakEvenQueries": 62
     },
     {
       "engine": "hudi",
@@ -220,9 +239,16 @@
       "method": "hudi.clustering.linear",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 32,
       "predictedUnits": 37,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 71.12,
+      "byteCutViolationsHeldOut": 3,
+      "byteCutViolationPct": 1.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 193072,
       "rgRowsMedian": 317981,
       "rgRowsMax": 317981,
@@ -230,13 +256,15 @@
       "heldOutPredictedV": 2140,
       "heldOutActualRGs": 1857,
       "relTotalErrorPct": 15.24,
-      "heldOutWideMB": 26880.64,
+      "heldOutWideMB": 26880.45,
       "heldOutNarrowMB": 3869.96,
-      "heldOutSqlSec": 5.821,
-      "heldOutMeanSqlMs": 29.1,
-      "sparkNativeMeanMs": 360.41,
-      "adviseMs": 5527,
-      "applyMs": 119981,
+      "heldOutSqlSec": 131.13,
+      "heldOutMeanSqlMs": 655.65,
+      "heldOutColdSqlSec": 131.13,
+      "heldOutWarmSqlSec": 105.269,
+      "sparkNativeMeanMs": 263.61,
+      "adviseMs": 5330,
+      "applyMs": 119338,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9973,
         "spearman_rho": 0.9866
@@ -246,11 +274,12 @@
         "spearman_rho": 0.983
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9794,
-        "spearman_rho": 0.958
+        "pearson_r": 0.9904,
+        "spearman_rho": 0.9834
       },
-      "sqlSpeedupVsAsIs": 6.67,
-      "breakEvenQueries": 761
+      "sparkNativeSpeedupVsAsIs": 3.4,
+      "sqlSpeedupVsAsIs": 3.53,
+      "breakEvenQueries": 76
     },
     {
       "engine": "hudi",
@@ -258,23 +287,32 @@
       "method": "hudi.bulk_insert.zorder",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 32,
       "predictedUnits": 38,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 58.29,
+      "byteCutViolationsHeldOut": 9,
+      "byteCutViolationPct": 4.5,
+      "maxUnderestimateRGs": 3,
+      "maxActualOverVRatio": 1.5,
       "rgRowsMin": 168396,
       "rgRowsMedian": 316369,
       "rgRowsMax": 339812,
-      "tableMB": 452.67,
+      "tableMB": 452.73,
       "heldOutPredictedV": 3079,
       "heldOutActualRGs": 2664,
       "relTotalErrorPct": 15.58,
-      "heldOutWideMB": 37529.04,
+      "heldOutWideMB": 37533.77,
       "heldOutNarrowMB": 6497.38,
-      "heldOutSqlSec": 6.603,
-      "heldOutMeanSqlMs": 33.01,
-      "sparkNativeMeanMs": 314.44,
-      "adviseMs": 5793,
-      "applyMs": 121048,
+      "heldOutSqlSec": 131.088,
+      "heldOutMeanSqlMs": 655.44,
+      "heldOutColdSqlSec": 131.088,
+      "heldOutWarmSqlSec": 102.816,
+      "sparkNativeMeanMs": 296.08,
+      "adviseMs": 4802,
+      "applyMs": 128949,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9923,
         "spearman_rho": 0.9801
@@ -284,11 +322,12 @@
         "spearman_rho": 0.9783
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9589,
-        "spearman_rho": 0.9242
+        "pearson_r": 0.9772,
+        "spearman_rho": 0.957
       },
-      "sqlSpeedupVsAsIs": 5.88,
-      "breakEvenQueries": 788
+      "sparkNativeSpeedupVsAsIs": 3.03,
+      "sqlSpeedupVsAsIs": 3.53,
+      "breakEvenQueries": 81
     },
     {
       "engine": "hudi",
@@ -296,23 +335,32 @@
       "method": "hudi.clustering.zorder",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 33,
       "predictedUnits": 37,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 58.14,
+      "byteCutViolationsHeldOut": 38,
+      "byteCutViolationPct": 19.0,
+      "maxUnderestimateRGs": 3,
+      "maxActualOverVRatio": 1.5,
       "rgRowsMin": 89330,
       "rgRowsMedian": 310100,
       "rgRowsMax": 310100,
-      "tableMB": 481.7,
+      "tableMB": 481.69,
       "heldOutPredictedV": 2917,
       "heldOutActualRGs": 2773,
       "relTotalErrorPct": 5.19,
-      "heldOutWideMB": 40038.46,
+      "heldOutWideMB": 40037.61,
       "heldOutNarrowMB": 6502.92,
-      "heldOutSqlSec": 6.398,
-      "heldOutMeanSqlMs": 31.99,
-      "sparkNativeMeanMs": 400.78,
-      "adviseMs": 3724,
-      "applyMs": 151708,
+      "heldOutSqlSec": 133.228,
+      "heldOutMeanSqlMs": 666.14,
+      "heldOutColdSqlSec": 133.228,
+      "heldOutWarmSqlSec": 106.325,
+      "sparkNativeMeanMs": 297.72,
+      "adviseMs": 4054,
+      "applyMs": 156720,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9955,
         "spearman_rho": 0.9847
@@ -322,11 +370,12 @@
         "spearman_rho": 0.9836
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.969,
-        "spearman_rho": 0.9408
+        "pearson_r": 0.9797,
+        "spearman_rho": 0.9685
       },
-      "sqlSpeedupVsAsIs": 6.07,
-      "breakEvenQueries": 959
+      "sparkNativeSpeedupVsAsIs": 3.01,
+      "sqlSpeedupVsAsIs": 3.47,
+      "breakEvenQueries": 98
     },
     {
       "engine": "hudi",
@@ -334,37 +383,47 @@
       "method": "hudi.bulk_insert.hilbert",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 32,
       "predictedUnits": 38,
-      "rgRowsMin": 104589,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 64.01,
+      "byteCutViolationsHeldOut": 26,
+      "byteCutViolationPct": 13.0,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 1.667,
+      "rgRowsMin": 102977,
       "rgRowsMedian": 316369,
       "rgRowsMax": 375700,
-      "tableMB": 450.24,
+      "tableMB": 450.23,
       "heldOutPredictedV": 2559,
-      "heldOutActualRGs": 2327,
-      "relTotalErrorPct": 9.97,
-      "heldOutWideMB": 33037.29,
-      "heldOutNarrowMB": 5685.21,
-      "heldOutSqlSec": 6.249,
-      "heldOutMeanSqlMs": 31.24,
-      "sparkNativeMeanMs": 288.59,
-      "adviseMs": 6040,
-      "applyMs": 133905,
+      "heldOutActualRGs": 2325,
+      "relTotalErrorPct": 10.06,
+      "heldOutWideMB": 33005.46,
+      "heldOutNarrowMB": 5680.04,
+      "heldOutSqlSec": 134.894,
+      "heldOutMeanSqlMs": 674.47,
+      "heldOutColdSqlSec": 134.894,
+      "heldOutWarmSqlSec": 107.277,
+      "sparkNativeMeanMs": 272.79,
+      "adviseMs": 7037,
+      "applyMs": 136043,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9937,
-        "spearman_rho": 0.9842
+        "spearman_rho": 0.9843
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9936,
-        "spearman_rho": 0.9827
+        "pearson_r": 0.9935,
+        "spearman_rho": 0.9825
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9775,
-        "spearman_rho": 0.9292
+        "pearson_r": 0.9862,
+        "spearman_rho": 0.9684
       },
-      "sqlSpeedupVsAsIs": 6.21,
-      "breakEvenQueries": 859
+      "sparkNativeSpeedupVsAsIs": 3.29,
+      "sqlSpeedupVsAsIs": 3.43,
+      "breakEvenQueries": 88
     },
     {
       "engine": "hudi",
@@ -372,9 +431,16 @@
       "method": "hudi.clustering.hilbert",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 33,
       "predictedUnits": 37,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 64.29,
+      "byteCutViolationsHeldOut": 33,
+      "byteCutViolationPct": 16.5,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 108063,
       "rgRowsMedian": 310100,
       "rgRowsMax": 316369,
@@ -382,13 +448,15 @@
       "heldOutPredictedV": 2542,
       "heldOutActualRGs": 2383,
       "relTotalErrorPct": 6.67,
-      "heldOutWideMB": 34641.47,
+      "heldOutWideMB": 34641.52,
       "heldOutNarrowMB": 5581.27,
-      "heldOutSqlSec": 6.381,
-      "heldOutMeanSqlMs": 31.91,
-      "sparkNativeMeanMs": 354.4,
-      "adviseMs": 7665,
-      "applyMs": 170139,
+      "heldOutSqlSec": 148.36,
+      "heldOutMeanSqlMs": 741.8,
+      "heldOutColdSqlSec": 148.36,
+      "heldOutWarmSqlSec": 99.054,
+      "sparkNativeMeanMs": 268.32,
+      "adviseMs": 7573,
+      "applyMs": 167428,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9952,
         "spearman_rho": 0.9848
@@ -398,11 +466,12 @@
         "spearman_rho": 0.9829
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.973,
-        "spearman_rho": 0.9158
+        "pearson_r": 0.9844,
+        "spearman_rho": 0.9616
       },
-      "sqlSpeedupVsAsIs": 6.09,
-      "breakEvenQueries": 1096
+      "sparkNativeSpeedupVsAsIs": 3.34,
+      "sqlSpeedupVsAsIs": 3.12,
+      "breakEvenQueries": 112
     },
     {
       "engine": "hudi",
@@ -410,37 +479,47 @@
       "method": "hudi.bulk_insert.linear",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 32,
       "predictedUnits": 40,
-      "rgRowsMin": 3702,
+      "meanFileSkipPct": 51.37,
+      "meanRgSkipPct": 70.77,
+      "byteCutViolationsHeldOut": 3,
+      "byteCutViolationPct": 1.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 23033,
       "rgRowsMedian": 339812,
       "rgRowsMax": 339812,
-      "tableMB": 437.38,
+      "tableMB": 437.37,
       "heldOutPredictedV": 2281,
-      "heldOutActualRGs": 1857,
-      "relTotalErrorPct": 22.83,
-      "heldOutWideMB": 25503.43,
-      "heldOutNarrowMB": 3888.22,
-      "heldOutSqlSec": 6.206,
-      "heldOutMeanSqlMs": 31.03,
-      "sparkNativeMeanMs": 267.73,
-      "adviseMs": 5455,
-      "applyMs": 35479,
+      "heldOutActualRGs": 1878,
+      "relTotalErrorPct": 21.46,
+      "heldOutWideMB": 25451.23,
+      "heldOutNarrowMB": 3884.17,
+      "heldOutSqlSec": 145.554,
+      "heldOutMeanSqlMs": 727.77,
+      "heldOutColdSqlSec": 145.554,
+      "heldOutWarmSqlSec": 115.783,
+      "sparkNativeMeanMs": 249.77,
+      "adviseMs": 6138,
+      "applyMs": 36187,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9965,
-        "spearman_rho": 0.9866
+        "pearson_r": 0.9969,
+        "spearman_rho": 0.99
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9963,
-        "spearman_rho": 0.9857
+        "pearson_r": 0.9969,
+        "spearman_rho": 0.9892
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9807,
-        "spearman_rho": 0.9605
+        "pearson_r": 0.9759,
+        "spearman_rho": 0.9757
       },
-      "sqlSpeedupVsAsIs": 6.26,
-      "breakEvenQueries": 251
+      "sparkNativeSpeedupVsAsIs": 3.59,
+      "sqlSpeedupVsAsIs": 3.18,
+      "breakEvenQueries": 27
     },
     {
       "engine": "hudi",
@@ -448,37 +527,47 @@
       "method": "hudi.clustering.linear",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 34,
       "predictedUnits": 40,
-      "rgRowsMin": 2048,
-      "rgRowsMedian": 317981,
+      "meanFileSkipPct": 51.81,
+      "meanRgSkipPct": 71.29,
+      "byteCutViolationsHeldOut": 7,
+      "byteCutViolationPct": 3.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 36412,
+      "rgRowsMedian": 314938,
       "rgRowsMax": 317981,
-      "tableMB": 464.27,
+      "tableMB": 464.43,
       "heldOutPredictedV": 2278,
-      "heldOutActualRGs": 2005,
-      "relTotalErrorPct": 13.62,
-      "heldOutWideMB": 26932.17,
-      "heldOutNarrowMB": 3884.82,
-      "heldOutSqlSec": 6.176,
-      "heldOutMeanSqlMs": 30.88,
-      "sparkNativeMeanMs": 338.82,
-      "adviseMs": 5222,
-      "applyMs": 46990,
+      "heldOutActualRGs": 1962,
+      "relTotalErrorPct": 16.11,
+      "heldOutWideMB": 26915.07,
+      "heldOutNarrowMB": 3878.8,
+      "heldOutSqlSec": 136.412,
+      "heldOutMeanSqlMs": 682.06,
+      "heldOutColdSqlSec": 136.412,
+      "heldOutWarmSqlSec": 117.927,
+      "sparkNativeMeanMs": 279.82,
+      "adviseMs": 5775,
+      "applyMs": 51011,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9975,
-        "spearman_rho": 0.9899
+        "pearson_r": 0.9964,
+        "spearman_rho": 0.9864
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9969,
-        "spearman_rho": 0.9884
+        "pearson_r": 0.9965,
+        "spearman_rho": 0.9856
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9623,
-        "spearman_rho": 0.9456
+        "pearson_r": 0.9892,
+        "spearman_rho": 0.9801
       },
-      "sqlSpeedupVsAsIs": 6.29,
-      "breakEvenQueries": 320
+      "sparkNativeSpeedupVsAsIs": 3.21,
+      "sqlSpeedupVsAsIs": 3.39,
+      "breakEvenQueries": 35
     },
     {
       "engine": "hudi",
@@ -486,37 +575,47 @@
       "method": "hudi.bulk_insert.zorder",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
-      "actualUnits": 33,
+      "actualUnits": 32,
       "predictedUnits": 40,
-      "rgRowsMin": 117451,
+      "meanFileSkipPct": 24.12,
+      "meanRgSkipPct": 58.33,
+      "byteCutViolationsHeldOut": 19,
+      "byteCutViolationPct": 9.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 1.5,
+      "rgRowsMin": 91030,
       "rgRowsMedian": 319532,
       "rgRowsMax": 330100,
-      "tableMB": 457.82,
+      "tableMB": 457.99,
       "heldOutPredictedV": 3083,
-      "heldOutActualRGs": 2746,
-      "relTotalErrorPct": 12.27,
-      "heldOutWideMB": 37901.53,
-      "heldOutNarrowMB": 6500.49,
-      "heldOutSqlSec": 6.78,
-      "heldOutMeanSqlMs": 33.9,
-      "sparkNativeMeanMs": 322.48,
-      "adviseMs": 5012,
-      "applyMs": 60287,
+      "heldOutActualRGs": 2668,
+      "relTotalErrorPct": 15.55,
+      "heldOutWideMB": 38175.29,
+      "heldOutNarrowMB": 6542.62,
+      "heldOutSqlSec": 143.766,
+      "heldOutMeanSqlMs": 718.83,
+      "heldOutColdSqlSec": 143.766,
+      "heldOutWarmSqlSec": 123.242,
+      "sparkNativeMeanMs": 328.14,
+      "adviseMs": 4653,
+      "applyMs": 58129,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9945,
-        "spearman_rho": 0.9873
+        "pearson_r": 0.9934,
+        "spearman_rho": 0.986
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9945,
-        "spearman_rho": 0.9849
+        "pearson_r": 0.9929,
+        "spearman_rho": 0.9807
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9698,
-        "spearman_rho": 0.9448
+        "pearson_r": 0.9612,
+        "spearman_rho": 0.9536
       },
-      "sqlSpeedupVsAsIs": 5.73,
-      "breakEvenQueries": 408
+      "sparkNativeSpeedupVsAsIs": 2.73,
+      "sqlSpeedupVsAsIs": 3.22,
+      "breakEvenQueries": 40
     },
     {
       "engine": "hudi",
@@ -524,37 +623,47 @@
       "method": "hudi.clustering.zorder",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 34,
       "predictedUnits": 40,
-      "rgRowsMin": 49714,
+      "meanFileSkipPct": 20.81,
+      "meanRgSkipPct": 58.51,
+      "byteCutViolationsHeldOut": 19,
+      "byteCutViolationPct": 9.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 1.2,
+      "rgRowsMin": 147361,
       "rgRowsMedian": 310100,
-      "rgRowsMax": 335388,
-      "tableMB": 483.75,
-      "heldOutPredictedV": 3097,
-      "heldOutActualRGs": 2794,
-      "relTotalErrorPct": 10.84,
-      "heldOutWideMB": 39133.76,
-      "heldOutNarrowMB": 6376.27,
-      "heldOutSqlSec": 6.753,
-      "heldOutMeanSqlMs": 33.76,
-      "sparkNativeMeanMs": 421.89,
-      "adviseMs": 3612,
-      "applyMs": 83773,
+      "rgRowsMax": 310100,
+      "tableMB": 484.54,
+      "heldOutPredictedV": 3098,
+      "heldOutActualRGs": 2819,
+      "relTotalErrorPct": 9.9,
+      "heldOutWideMB": 40052.53,
+      "heldOutNarrowMB": 6502.14,
+      "heldOutSqlSec": 149.462,
+      "heldOutMeanSqlMs": 747.31,
+      "heldOutColdSqlSec": 149.462,
+      "heldOutWarmSqlSec": 128.928,
+      "sparkNativeMeanMs": 356.62,
+      "adviseMs": 3634,
+      "applyMs": 87594,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9938,
-        "spearman_rho": 0.9886
+        "pearson_r": 0.9955,
+        "spearman_rho": 0.9902
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9933,
-        "spearman_rho": 0.9834
+        "pearson_r": 0.9952,
+        "spearman_rho": 0.9872
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.975,
-        "spearman_rho": 0.9301
+        "pearson_r": 0.9819,
+        "spearman_rho": 0.9698
       },
-      "sqlSpeedupVsAsIs": 5.75,
-      "breakEvenQueries": 545
+      "sparkNativeSpeedupVsAsIs": 2.51,
+      "sqlSpeedupVsAsIs": 3.09,
+      "breakEvenQueries": 59
     },
     {
       "engine": "hudi",
@@ -562,37 +671,47 @@
       "method": "hudi.bulk_insert.hilbert",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 34,
       "predictedUnits": 40,
-      "rgRowsMin": 19430,
+      "meanFileSkipPct": 27.44,
+      "meanRgSkipPct": 65.39,
+      "byteCutViolationsHeldOut": 19,
+      "byteCutViolationPct": 9.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 67127,
       "rgRowsMedian": 316369,
       "rgRowsMax": 317981,
-      "tableMB": 454.33,
+      "tableMB": 454.23,
       "heldOutPredictedV": 2671,
-      "heldOutActualRGs": 2454,
-      "relTotalErrorPct": 8.84,
-      "heldOutWideMB": 33604.79,
-      "heldOutNarrowMB": 5733.94,
-      "heldOutSqlSec": 6.637,
-      "heldOutMeanSqlMs": 33.19,
-      "sparkNativeMeanMs": 294.92,
-      "adviseMs": 6382,
-      "applyMs": 78357,
+      "heldOutActualRGs": 2368,
+      "relTotalErrorPct": 12.8,
+      "heldOutWideMB": 31874.74,
+      "heldOutNarrowMB": 5412.66,
+      "heldOutSqlSec": 150.582,
+      "heldOutMeanSqlMs": 752.91,
+      "heldOutColdSqlSec": 150.582,
+      "heldOutWarmSqlSec": 117.991,
+      "sparkNativeMeanMs": 288.65,
+      "adviseMs": 6145,
+      "applyMs": 80086,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9922,
-        "spearman_rho": 0.9786
+        "pearson_r": 0.9941,
+        "spearman_rho": 0.9838
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.991,
-        "spearman_rho": 0.974
+        "pearson_r": 0.9931,
+        "spearman_rho": 0.9825
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9722,
-        "spearman_rho": 0.9265
+        "pearson_r": 0.9793,
+        "spearman_rho": 0.9616
       },
-      "sqlSpeedupVsAsIs": 5.85,
-      "breakEvenQueries": 527
+      "sparkNativeSpeedupVsAsIs": 3.11,
+      "sqlSpeedupVsAsIs": 3.07,
+      "breakEvenQueries": 56
     },
     {
       "engine": "hudi",
@@ -600,37 +719,47 @@
       "method": "hudi.clustering.hilbert",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
-      "actualUnits": 34,
+      "actualUnits": 33,
       "predictedUnits": 40,
-      "rgRowsMin": 18813,
+      "meanFileSkipPct": 25.69,
+      "meanRgSkipPct": 64.68,
+      "byteCutViolationsHeldOut": 3,
+      "byteCutViolationPct": 1.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 1.2,
+      "rgRowsMin": 221918,
       "rgRowsMedian": 310100,
-      "rgRowsMax": 319532,
-      "tableMB": 480.81,
-      "heldOutPredictedV": 2796,
-      "heldOutActualRGs": 2481,
-      "relTotalErrorPct": 12.7,
-      "heldOutWideMB": 35433.15,
-      "heldOutNarrowMB": 5712.79,
-      "heldOutSqlSec": 6.726,
-      "heldOutMeanSqlMs": 33.63,
-      "sparkNativeMeanMs": 406.3,
-      "adviseMs": 7467,
-      "applyMs": 89675,
+      "rgRowsMax": 316369,
+      "tableMB": 481.3,
+      "heldOutPredictedV": 2797,
+      "heldOutActualRGs": 2357,
+      "relTotalErrorPct": 18.67,
+      "heldOutWideMB": 34380.74,
+      "heldOutNarrowMB": 5538.1,
+      "heldOutSqlSec": 139.376,
+      "heldOutMeanSqlMs": 696.88,
+      "heldOutColdSqlSec": 139.376,
+      "heldOutWarmSqlSec": 108.847,
+      "sparkNativeMeanMs": 328.28,
+      "adviseMs": 7608,
+      "applyMs": 89476,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9956,
-        "spearman_rho": 0.9881
+        "pearson_r": 0.9958,
+        "spearman_rho": 0.9878
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.996,
-        "spearman_rho": 0.987
+        "pearson_r": 0.9961,
+        "spearman_rho": 0.9865
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9685,
-        "spearman_rho": 0.9191
+        "pearson_r": 0.9865,
+        "spearman_rho": 0.9614
       },
-      "sqlSpeedupVsAsIs": 5.77,
-      "breakEvenQueries": 606
+      "sparkNativeSpeedupVsAsIs": 2.73,
+      "sqlSpeedupVsAsIs": 3.32,
+      "breakEvenQueries": 61
     },
     {
       "engine": "hudi",
@@ -638,9 +767,16 @@
       "method": "as_is",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 28,
       "predictedUnits": 28,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 0.0,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
       "rgRowsMin": 159400,
       "rgRowsMedian": 390100,
       "rgRowsMax": 390100,
@@ -648,12 +784,14 @@
       "heldOutPredictedV": 5600,
       "heldOutActualRGs": 5600,
       "relTotalErrorPct": 0.0,
-      "heldOutWideMB": 73774.24,
+      "heldOutWideMB": 73773.31,
       "heldOutNarrowMB": 9074.8,
-      "heldOutSqlSec": 24.08,
-      "heldOutMeanSqlMs": 120.4,
-      "sparkNativeMeanMs": 519.82,
-      "adviseMs": 10889,
+      "heldOutSqlSec": 382.648,
+      "heldOutMeanSqlMs": 1913.24,
+      "heldOutColdSqlSec": 382.648,
+      "heldOutWarmSqlSec": 385.901,
+      "sparkNativeMeanMs": 554.15,
+      "adviseMs": 14366,
       "applyMs": null,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.0,
@@ -674,9 +812,16 @@
       "method": "hudi.bulk_insert.linear",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 26,
       "predictedUnits": 26,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 91.38,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
       "rgRowsMin": 247500,
       "rgRowsMedian": 390100,
       "rgRowsMax": 390100,
@@ -684,13 +829,15 @@
       "heldOutPredictedV": 437,
       "heldOutActualRGs": 437,
       "relTotalErrorPct": 0.0,
-      "heldOutWideMB": 6154.91,
+      "heldOutWideMB": 6154.96,
       "heldOutNarrowMB": 608.31,
-      "heldOutSqlSec": 2.41,
-      "heldOutMeanSqlMs": 12.05,
-      "sparkNativeMeanMs": 117.65,
-      "adviseMs": 5842,
-      "applyMs": 87480,
+      "heldOutSqlSec": 17.494,
+      "heldOutMeanSqlMs": 87.47,
+      "heldOutColdSqlSec": 17.494,
+      "heldOutWarmSqlSec": 18.855,
+      "sparkNativeMeanMs": 113.26,
+      "adviseMs": 5870,
+      "applyMs": 88482,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 1.0,
         "spearman_rho": 1.0
@@ -700,11 +847,12 @@
         "spearman_rho": 0.9492
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7562,
-        "spearman_rho": 0.7528
+        "pearson_r": 0.9075,
+        "spearman_rho": 0.8518
       },
-      "sqlSpeedupVsAsIs": 9.99,
-      "breakEvenQueries": 862
+      "sparkNativeSpeedupVsAsIs": 4.89,
+      "sqlSpeedupVsAsIs": 21.87,
+      "breakEvenQueries": 52
     },
     {
       "engine": "hudi",
@@ -712,37 +860,47 @@
       "method": "hudi.clustering.linear",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 30,
       "predictedUnits": 26,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 91.83,
+      "byteCutViolationsHeldOut": 48,
+      "byteCutViolationPct": 24.0,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 206074,
       "rgRowsMedian": 336246,
       "rgRowsMax": 339812,
-      "tableMB": 396.47,
+      "tableMB": 396.46,
       "heldOutPredictedV": 437,
-      "heldOutActualRGs": 476,
-      "relTotalErrorPct": 8.19,
-      "heldOutWideMB": 6285.94,
-      "heldOutNarrowMB": 574.41,
-      "heldOutSqlSec": 2.505,
-      "heldOutMeanSqlMs": 12.52,
-      "sparkNativeMeanMs": 185.45,
-      "adviseMs": 4927,
-      "applyMs": 98183,
+      "heldOutActualRGs": 473,
+      "relTotalErrorPct": 7.61,
+      "heldOutWideMB": 6245.37,
+      "heldOutNarrowMB": 570.73,
+      "heldOutSqlSec": 18.53,
+      "heldOutMeanSqlMs": 92.65,
+      "heldOutColdSqlSec": 18.53,
+      "heldOutWarmSqlSec": 20.528,
+      "sparkNativeMeanMs": 95.14,
+      "adviseMs": 4871,
+      "applyMs": 100517,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8903,
-        "spearman_rho": 0.857
+        "pearson_r": 0.8856,
+        "spearman_rho": 0.8482
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.8836,
-        "spearman_rho": 0.7996
+        "pearson_r": 0.8792,
+        "spearman_rho": 0.7842
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.6771,
-        "spearman_rho": 0.7302
+        "pearson_r": 0.7995,
+        "spearman_rho": 0.8193
       },
-      "sqlSpeedupVsAsIs": 9.61,
-      "breakEvenQueries": 956
+      "sparkNativeSpeedupVsAsIs": 5.82,
+      "sqlSpeedupVsAsIs": 20.65,
+      "breakEvenQueries": 58
     },
     {
       "engine": "hudi",
@@ -750,9 +908,16 @@
       "method": "hudi.bulk_insert.zorder",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 26,
       "predictedUnits": 26,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 91.23,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
       "rgRowsMin": 247500,
       "rgRowsMedian": 390100,
       "rgRowsMax": 390100,
@@ -760,13 +925,15 @@
       "heldOutPredictedV": 439,
       "heldOutActualRGs": 439,
       "relTotalErrorPct": 0.0,
-      "heldOutWideMB": 6189.36,
+      "heldOutWideMB": 6189.4,
       "heldOutNarrowMB": 612.43,
-      "heldOutSqlSec": 2.498,
-      "heldOutMeanSqlMs": 12.49,
-      "sparkNativeMeanMs": 125.48,
-      "adviseMs": 5159,
-      "applyMs": 120554,
+      "heldOutSqlSec": 18.548,
+      "heldOutMeanSqlMs": 92.74,
+      "heldOutColdSqlSec": 18.548,
+      "heldOutWarmSqlSec": 17.886,
+      "sparkNativeMeanMs": 110.89,
+      "adviseMs": 4485,
+      "applyMs": 119313,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 1.0,
         "spearman_rho": 1.0
@@ -776,11 +943,12 @@
         "spearman_rho": 0.9504
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.6997,
-        "spearman_rho": 0.7179
+        "pearson_r": 0.9283,
+        "spearman_rho": 0.8723
       },
-      "sqlSpeedupVsAsIs": 9.64,
-      "breakEvenQueries": 1165
+      "sparkNativeSpeedupVsAsIs": 5.0,
+      "sqlSpeedupVsAsIs": 20.63,
+      "breakEvenQueries": 69
     },
     {
       "engine": "hudi",
@@ -788,37 +956,47 @@
       "method": "hudi.clustering.zorder",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 30,
       "predictedUnits": 26,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 91.54,
+      "byteCutViolationsHeldOut": 57,
+      "byteCutViolationPct": 28.5,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 248866,
       "rgRowsMedian": 336246,
       "rgRowsMax": 336246,
-      "tableMB": 397.67,
-      "heldOutPredictedV": 440,
+      "tableMB": 397.64,
+      "heldOutPredictedV": 439,
       "heldOutActualRGs": 488,
-      "relTotalErrorPct": 9.84,
-      "heldOutWideMB": 6458.48,
-      "heldOutNarrowMB": 596.79,
-      "heldOutSqlSec": 2.493,
-      "heldOutMeanSqlMs": 12.47,
-      "sparkNativeMeanMs": 227.33,
-      "adviseMs": 3512,
-      "applyMs": 159434,
+      "relTotalErrorPct": 10.04,
+      "heldOutWideMB": 6458.12,
+      "heldOutNarrowMB": 596.22,
+      "heldOutSqlSec": 17.822,
+      "heldOutMeanSqlMs": 89.11,
+      "heldOutColdSqlSec": 17.822,
+      "heldOutWarmSqlSec": 17.837,
+      "sparkNativeMeanMs": 111.32,
+      "adviseMs": 3092,
+      "applyMs": 155279,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8901,
-        "spearman_rho": 0.8495
+        "pearson_r": 0.8893,
+        "spearman_rho": 0.8496
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.8863,
-        "spearman_rho": 0.7852
+        "pearson_r": 0.8854,
+        "spearman_rho": 0.7893
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7082,
-        "spearman_rho": 0.7474
+        "pearson_r": 0.9095,
+        "spearman_rho": 0.8296
       },
-      "sqlSpeedupVsAsIs": 9.66,
-      "breakEvenQueries": 1510
+      "sparkNativeSpeedupVsAsIs": 4.98,
+      "sqlSpeedupVsAsIs": 21.47,
+      "breakEvenQueries": 87
     },
     {
       "engine": "hudi",
@@ -826,9 +1004,16 @@
       "method": "hudi.bulk_insert.hilbert",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 26,
       "predictedUnits": 26,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 84.13,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
       "rgRowsMin": 247500,
       "rgRowsMedian": 390100,
       "rgRowsMax": 390100,
@@ -838,11 +1023,13 @@
       "relTotalErrorPct": 0.0,
       "heldOutWideMB": 10479.97,
       "heldOutNarrowMB": 1042.72,
-      "heldOutSqlSec": 2.556,
-      "heldOutMeanSqlMs": 12.78,
-      "sparkNativeMeanMs": 116.24,
-      "adviseMs": 4682,
-      "applyMs": 148270,
+      "heldOutSqlSec": 20.31,
+      "heldOutMeanSqlMs": 101.55,
+      "heldOutColdSqlSec": 20.31,
+      "heldOutWarmSqlSec": 18.805,
+      "sparkNativeMeanMs": 111.22,
+      "adviseMs": 5012,
+      "applyMs": 154101,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 1.0,
         "spearman_rho": 1.0
@@ -852,11 +1039,12 @@
         "spearman_rho": 0.9664
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.6461,
-        "spearman_rho": 0.6557
+        "pearson_r": 0.7509,
+        "spearman_rho": 0.7113
       },
-      "sqlSpeedupVsAsIs": 9.42,
-      "breakEvenQueries": 1422
+      "sparkNativeSpeedupVsAsIs": 4.98,
+      "sqlSpeedupVsAsIs": 18.84,
+      "breakEvenQueries": 88
     },
     {
       "engine": "hudi",
@@ -864,23 +1052,32 @@
       "method": "hudi.clustering.hilbert",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 30,
       "predictedUnits": 26,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 84.25,
+      "byteCutViolationsHeldOut": 105,
+      "byteCutViolationPct": 52.5,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 1.667,
       "rgRowsMin": 248866,
       "rgRowsMedian": 336246,
       "rgRowsMax": 336246,
-      "tableMB": 398.54,
+      "tableMB": 398.55,
       "heldOutPredictedV": 806,
       "heldOutActualRGs": 917,
       "relTotalErrorPct": 12.1,
-      "heldOutWideMB": 11570.99,
+      "heldOutWideMB": 11571.06,
       "heldOutNarrowMB": 1071.98,
-      "heldOutSqlSec": 2.376,
-      "heldOutMeanSqlMs": 11.88,
-      "sparkNativeMeanMs": 216.5,
-      "adviseMs": 4283,
-      "applyMs": 158074,
+      "heldOutSqlSec": 18.956,
+      "heldOutMeanSqlMs": 94.78,
+      "heldOutColdSqlSec": 18.956,
+      "heldOutWarmSqlSec": 19.136,
+      "sparkNativeMeanMs": 114.97,
+      "adviseMs": 4494,
+      "applyMs": 166093,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9173,
         "spearman_rho": 0.902
@@ -890,11 +1087,12 @@
         "spearman_rho": 0.9049
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.6296,
-        "spearman_rho": 0.6179
+        "pearson_r": 0.7624,
+        "spearman_rho": 0.7423
       },
-      "sqlSpeedupVsAsIs": 10.13,
-      "breakEvenQueries": 1497
+      "sparkNativeSpeedupVsAsIs": 4.82,
+      "sqlSpeedupVsAsIs": 20.19,
+      "breakEvenQueries": 94
     },
     {
       "engine": "hudi",
@@ -902,37 +1100,47 @@
       "method": "hudi.bulk_insert.linear",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 28,
       "predictedUnits": 28,
-      "rgRowsMin": 7961,
+      "meanFileSkipPct": 70.38,
+      "meanRgSkipPct": 91.61,
+      "byteCutViolationsHeldOut": 19,
+      "byteCutViolationPct": 9.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 63557,
       "rgRowsMedian": 390100,
       "rgRowsMax": 390100,
       "tableMB": 372.08,
       "heldOutPredictedV": 456,
-      "heldOutActualRGs": 451,
-      "relTotalErrorPct": 1.11,
-      "heldOutWideMB": 6168.65,
-      "heldOutNarrowMB": 604.17,
-      "heldOutSqlSec": 2.604,
-      "heldOutMeanSqlMs": 13.02,
-      "sparkNativeMeanMs": 115.72,
-      "adviseMs": 5361,
-      "applyMs": 33405,
+      "heldOutActualRGs": 460,
+      "relTotalErrorPct": 0.87,
+      "heldOutWideMB": 6166.41,
+      "heldOutNarrowMB": 604.0,
+      "heldOutSqlSec": 28.438,
+      "heldOutMeanSqlMs": 142.19,
+      "heldOutColdSqlSec": 28.438,
+      "heldOutWarmSqlSec": 28.067,
+      "sparkNativeMeanMs": 118.5,
+      "adviseMs": 5762,
+      "applyMs": 34516,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8102,
-        "spearman_rho": 0.7723
+        "pearson_r": 0.9363,
+        "spearman_rho": 0.922
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.8238,
-        "spearman_rho": 0.7435
+        "pearson_r": 0.9163,
+        "spearman_rho": 0.8777
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7798,
-        "spearman_rho": 0.809
+        "pearson_r": 0.9019,
+        "spearman_rho": 0.8554
       },
-      "sqlSpeedupVsAsIs": 9.25,
-      "breakEvenQueries": 362
+      "sparkNativeSpeedupVsAsIs": 4.68,
+      "sqlSpeedupVsAsIs": 13.46,
+      "breakEvenQueries": 23
     },
     {
       "engine": "hudi",
@@ -940,37 +1148,47 @@
       "method": "hudi.clustering.linear",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 32,
       "predictedUnits": 28,
-      "rgRowsMin": 83262,
+      "meanFileSkipPct": 70.75,
+      "meanRgSkipPct": 92.05,
+      "byteCutViolationsHeldOut": 56,
+      "byteCutViolationPct": 28.0,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 72411,
       "rgRowsMedian": 336246,
       "rgRowsMax": 339812,
-      "tableMB": 399.08,
+      "tableMB": 399.01,
       "heldOutPredictedV": 456,
-      "heldOutActualRGs": 486,
-      "relTotalErrorPct": 6.17,
-      "heldOutWideMB": 6060.91,
-      "heldOutNarrowMB": 553.83,
-      "heldOutSqlSec": 2.477,
-      "heldOutMeanSqlMs": 12.38,
-      "sparkNativeMeanMs": 190.8,
-      "adviseMs": 4836,
-      "applyMs": 46066,
+      "heldOutActualRGs": 492,
+      "relTotalErrorPct": 7.32,
+      "heldOutWideMB": 6164.43,
+      "heldOutNarrowMB": 562.95,
+      "heldOutSqlSec": 29.228,
+      "heldOutMeanSqlMs": 146.14,
+      "heldOutColdSqlSec": 29.228,
+      "heldOutWarmSqlSec": 28.442,
+      "sparkNativeMeanMs": 110.31,
+      "adviseMs": 4816,
+      "applyMs": 47137,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9031,
-        "spearman_rho": 0.862
+        "pearson_r": 0.8903,
+        "spearman_rho": 0.8413
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.8796,
-        "spearman_rho": 0.8165
+        "pearson_r": 0.8727,
+        "spearman_rho": 0.7974
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7324,
-        "spearman_rho": 0.7374
+        "pearson_r": 0.8946,
+        "spearman_rho": 0.8395
       },
-      "sqlSpeedupVsAsIs": 9.72,
-      "breakEvenQueries": 472
+      "sparkNativeSpeedupVsAsIs": 5.02,
+      "sqlSpeedupVsAsIs": 13.09,
+      "breakEvenQueries": 30
     },
     {
       "engine": "hudi",
@@ -978,37 +1196,47 @@
       "method": "hudi.bulk_insert.zorder",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
-      "actualUnits": 27,
+      "actualUnits": 28,
       "predictedUnits": 28,
-      "rgRowsMin": 129739,
+      "meanFileSkipPct": 70.5,
+      "meanRgSkipPct": 91.46,
+      "byteCutViolationsHeldOut": 21,
+      "byteCutViolationPct": 10.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 55332,
       "rgRowsMedian": 390100,
       "rgRowsMax": 390100,
-      "tableMB": 372.83,
+      "tableMB": 372.95,
       "heldOutPredictedV": 474,
-      "heldOutActualRGs": 468,
-      "relTotalErrorPct": 1.28,
-      "heldOutWideMB": 6438.68,
-      "heldOutNarrowMB": 630.68,
-      "heldOutSqlSec": 2.62,
-      "heldOutMeanSqlMs": 13.1,
-      "sparkNativeMeanMs": 115.3,
-      "adviseMs": 4699,
-      "applyMs": 60569,
+      "heldOutActualRGs": 462,
+      "relTotalErrorPct": 2.6,
+      "heldOutWideMB": 6233.48,
+      "heldOutNarrowMB": 610.46,
+      "heldOutSqlSec": 31.754,
+      "heldOutMeanSqlMs": 158.77,
+      "heldOutColdSqlSec": 31.754,
+      "heldOutWarmSqlSec": 31.498,
+      "sparkNativeMeanMs": 116.1,
+      "adviseMs": 4580,
+      "applyMs": 59574,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.873,
-        "spearman_rho": 0.8201
+        "pearson_r": 0.8998,
+        "spearman_rho": 0.8657
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.8623,
-        "spearman_rho": 0.758
+        "pearson_r": 0.8917,
+        "spearman_rho": 0.8304
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7787,
-        "spearman_rho": 0.8183
+        "pearson_r": 0.8895,
+        "spearman_rho": 0.8333
       },
-      "sqlSpeedupVsAsIs": 9.19,
-      "breakEvenQueries": 609
+      "sparkNativeSpeedupVsAsIs": 4.77,
+      "sqlSpeedupVsAsIs": 12.05,
+      "breakEvenQueries": 37
     },
     {
       "engine": "hudi",
@@ -1016,37 +1244,47 @@
       "method": "hudi.clustering.zorder",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 32,
       "predictedUnits": 28,
-      "rgRowsMin": 30862,
+      "meanFileSkipPct": 70.25,
+      "meanRgSkipPct": 91.75,
+      "byteCutViolationsHeldOut": 51,
+      "byteCutViolationPct": 25.5,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 49813,
       "rgRowsMedian": 336246,
       "rgRowsMax": 336246,
-      "tableMB": 399.48,
+      "tableMB": 399.4,
       "heldOutPredictedV": 474,
-      "heldOutActualRGs": 515,
-      "relTotalErrorPct": 7.96,
-      "heldOutWideMB": 6417.46,
-      "heldOutNarrowMB": 587.52,
-      "heldOutSqlSec": 2.471,
-      "heldOutMeanSqlMs": 12.35,
-      "sparkNativeMeanMs": 222.88,
-      "adviseMs": 3283,
-      "applyMs": 86115,
+      "heldOutActualRGs": 507,
+      "relTotalErrorPct": 6.51,
+      "heldOutWideMB": 6339.8,
+      "heldOutNarrowMB": 579.87,
+      "heldOutSqlSec": 30.838,
+      "heldOutMeanSqlMs": 154.19,
+      "heldOutColdSqlSec": 30.838,
+      "heldOutWarmSqlSec": 31.579,
+      "sparkNativeMeanMs": 131.6,
+      "adviseMs": 3182,
+      "applyMs": 72636,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8702,
-        "spearman_rho": 0.8176
+        "pearson_r": 0.9039,
+        "spearman_rho": 0.8407
       },
       "perQueryCorr_V_vs_WideMB": {
         "pearson_r": 0.881,
-        "spearman_rho": 0.7867
+        "spearman_rho": 0.7955
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7808,
-        "spearman_rho": 0.7869
+        "pearson_r": 0.8747,
+        "spearman_rho": 0.8215
       },
-      "sqlSpeedupVsAsIs": 9.75,
-      "breakEvenQueries": 828
+      "sparkNativeSpeedupVsAsIs": 4.21,
+      "sqlSpeedupVsAsIs": 12.41,
+      "breakEvenQueries": 44
     },
     {
       "engine": "hudi",
@@ -1054,37 +1292,47 @@
       "method": "hudi.bulk_insert.hilbert",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 28,
       "predictedUnits": 28,
-      "rgRowsMin": 7639,
+      "meanFileSkipPct": 48.94,
+      "meanRgSkipPct": 84.43,
+      "byteCutViolationsHeldOut": 23,
+      "byteCutViolationPct": 11.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 49991,
       "rgRowsMedian": 390100,
       "rgRowsMax": 390100,
-      "tableMB": 373.04,
+      "tableMB": 372.89,
       "heldOutPredictedV": 869,
-      "heldOutActualRGs": 812,
-      "relTotalErrorPct": 7.02,
-      "heldOutWideMB": 11319.93,
-      "heldOutNarrowMB": 1111.26,
-      "heldOutSqlSec": 2.515,
-      "heldOutMeanSqlMs": 12.58,
-      "sparkNativeMeanMs": 139.05,
-      "adviseMs": 4939,
-      "applyMs": 72446,
+      "heldOutActualRGs": 850,
+      "relTotalErrorPct": 2.24,
+      "heldOutWideMB": 9818.05,
+      "heldOutNarrowMB": 962.22,
+      "heldOutSqlSec": 31.79,
+      "heldOutMeanSqlMs": 158.95,
+      "heldOutColdSqlSec": 31.79,
+      "heldOutWarmSqlSec": 31.856,
+      "sparkNativeMeanMs": 130.59,
+      "adviseMs": 5291,
+      "applyMs": 76731,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8341,
-        "spearman_rho": 0.8096
+        "pearson_r": 0.9225,
+        "spearman_rho": 0.9103
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.8266,
-        "spearman_rho": 0.8021
+        "pearson_r": 0.9053,
+        "spearman_rho": 0.8997
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.6118,
-        "spearman_rho": 0.6272
+        "pearson_r": 0.6898,
+        "spearman_rho": 0.6491
       },
-      "sqlSpeedupVsAsIs": 9.57,
-      "breakEvenQueries": 718
+      "sparkNativeSpeedupVsAsIs": 4.24,
+      "sqlSpeedupVsAsIs": 12.04,
+      "breakEvenQueries": 47
     },
     {
       "engine": "hudi",
@@ -1092,37 +1340,47 @@
       "method": "hudi.clustering.hilbert",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
-      "actualUnits": 31,
+      "actualUnits": 32,
       "predictedUnits": 28,
-      "rgRowsMin": 109210,
+      "meanFileSkipPct": 52.19,
+      "meanRgSkipPct": 85.84,
+      "byteCutViolationsHeldOut": 60,
+      "byteCutViolationPct": 30.0,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 46789,
       "rgRowsMedian": 336246,
       "rgRowsMax": 336246,
-      "tableMB": 401.07,
-      "heldOutPredictedV": 870,
-      "heldOutActualRGs": 903,
-      "relTotalErrorPct": 3.65,
-      "heldOutWideMB": 11510.06,
-      "heldOutNarrowMB": 1066.17,
-      "heldOutSqlSec": 2.492,
-      "heldOutMeanSqlMs": 12.46,
-      "sparkNativeMeanMs": 236.02,
-      "adviseMs": 4451,
-      "applyMs": 81539,
+      "tableMB": 401.09,
+      "heldOutPredictedV": 869,
+      "heldOutActualRGs": 875,
+      "relTotalErrorPct": 0.69,
+      "heldOutWideMB": 9379.57,
+      "heldOutNarrowMB": 867.57,
+      "heldOutSqlSec": 30.56,
+      "heldOutMeanSqlMs": 152.8,
+      "heldOutColdSqlSec": 30.56,
+      "heldOutWarmSqlSec": 29.102,
+      "sparkNativeMeanMs": 134.92,
+      "adviseMs": 4390,
+      "applyMs": 79595,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.924,
-        "spearman_rho": 0.9268
+        "pearson_r": 0.8475,
+        "spearman_rho": 0.8348
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9148,
-        "spearman_rho": 0.902
+        "pearson_r": 0.8349,
+        "spearman_rho": 0.7872
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.5785,
-        "spearman_rho": 0.578
+        "pearson_r": 0.6983,
+        "spearman_rho": 0.6723
       },
-      "sqlSpeedupVsAsIs": 9.66,
-      "breakEvenQueries": 797
+      "sparkNativeSpeedupVsAsIs": 4.11,
+      "sqlSpeedupVsAsIs": 12.52,
+      "breakEvenQueries": 48
     },
     {
       "engine": "iceberg",
@@ -1130,9 +1388,16 @@
       "method": "as_is",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 32,
       "predictedUnits": 37,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 0.0,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 0.889,
       "rgRowsMin": 95719,
       "rgRowsMedian": 335869,
       "rgRowsMax": 395999,
@@ -1142,10 +1407,12 @@
       "relTotalErrorPct": 15.61,
       "heldOutWideMB": 93505.31,
       "heldOutNarrowMB": 22988.63,
-      "heldOutSqlSec": 19.099,
-      "heldOutMeanSqlMs": 95.49,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 8554,
+      "heldOutSqlSec": 458.332,
+      "heldOutMeanSqlMs": 2291.66,
+      "heldOutColdSqlSec": 458.332,
+      "heldOutWarmSqlSec": 432.235,
+      "sparkNativeMeanMs": 310.77,
+      "adviseMs": 7658,
       "applyMs": null,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.0,
@@ -1156,8 +1423,8 @@
         "spearman_rho": 0.0
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": -0.026,
-        "spearman_rho": -0.0485
+        "pearson_r": 0.0306,
+        "spearman_rho": 0.0129
       }
     },
     {
@@ -1166,9 +1433,16 @@
       "method": "iceberg.write.ordered.linear",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 23,
       "predictedUnits": 30,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 69.95,
+      "byteCutViolationsHeldOut": 3,
+      "byteCutViolationPct": 1.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 212644,
       "rgRowsMedian": 439878,
       "rgRowsMax": 452245,
@@ -1178,11 +1452,13 @@
       "relTotalErrorPct": 27.33,
       "heldOutWideMB": 21678.3,
       "heldOutNarrowMB": 3654.93,
-      "heldOutSqlSec": 4.509,
-      "heldOutMeanSqlMs": 22.54,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 5996,
-      "applyMs": 41605,
+      "heldOutSqlSec": 110.032,
+      "heldOutMeanSqlMs": 550.16,
+      "heldOutColdSqlSec": 110.032,
+      "heldOutWarmSqlSec": 90.673,
+      "sparkNativeMeanMs": 192.91,
+      "adviseMs": 4804,
+      "applyMs": 36610,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9954,
         "spearman_rho": 0.9784
@@ -1192,11 +1468,12 @@
         "spearman_rho": 0.9731
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9659,
-        "spearman_rho": 0.9466
+        "pearson_r": 0.9937,
+        "spearman_rho": 0.9849
       },
-      "sqlSpeedupVsAsIs": 4.24,
-      "breakEvenQueries": 653
+      "sparkNativeSpeedupVsAsIs": 1.61,
+      "sqlSpeedupVsAsIs": 4.17,
+      "breakEvenQueries": 24
     },
     {
       "engine": "iceberg",
@@ -1204,37 +1481,47 @@
       "method": "iceberg.write.ordered.linear",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 24,
       "predictedUnits": 32,
-      "rgRowsMin": 211940,
+      "meanFileSkipPct": 51.94,
+      "meanRgSkipPct": 69.38,
+      "byteCutViolationsHeldOut": 8,
+      "byteCutViolationPct": 4.0,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 63563,
       "rgRowsMedian": 439714,
-      "rgRowsMax": 452200,
-      "tableMB": 355.69,
+      "rgRowsMax": 451830,
+      "tableMB": 355.55,
       "heldOutPredictedV": 1870,
-      "heldOutActualRGs": 1436,
-      "relTotalErrorPct": 30.22,
-      "heldOutWideMB": 21356.78,
-      "heldOutNarrowMB": 3606.38,
-      "heldOutSqlSec": 4.338,
-      "heldOutMeanSqlMs": 21.69,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 6756,
-      "applyMs": 19562,
+      "heldOutActualRGs": 1483,
+      "relTotalErrorPct": 26.1,
+      "heldOutWideMB": 21840.99,
+      "heldOutNarrowMB": 3694.23,
+      "heldOutSqlSec": 119.702,
+      "heldOutMeanSqlMs": 598.51,
+      "heldOutColdSqlSec": 119.702,
+      "heldOutWarmSqlSec": 101.081,
+      "sparkNativeMeanMs": 145.74,
+      "adviseMs": 4563,
+      "applyMs": 15059,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9951,
-        "spearman_rho": 0.9787
+        "pearson_r": 0.9942,
+        "spearman_rho": 0.978
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9951,
-        "spearman_rho": 0.971
+        "pearson_r": 0.9952,
+        "spearman_rho": 0.9688
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9759,
-        "spearman_rho": 0.9531
+        "pearson_r": 0.9867,
+        "spearman_rho": 0.9776
       },
-      "sqlSpeedupVsAsIs": 4.4,
-      "breakEvenQueries": 357
+      "sparkNativeSpeedupVsAsIs": 2.13,
+      "sqlSpeedupVsAsIs": 3.83,
+      "breakEvenQueries": 12
     },
     {
       "engine": "iceberg",
@@ -1242,9 +1529,16 @@
       "method": "iceberg.write.locally_ordered.linear",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 24,
       "predictedUnits": 32,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 59.62,
+      "byteCutViolationsHeldOut": 15,
+      "byteCutViolationPct": 7.5,
+      "maxUnderestimateRGs": 4,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 238050,
       "rgRowsMedian": 455029,
       "rgRowsMax": 456780,
@@ -1254,11 +1548,13 @@
       "relTotalErrorPct": 21.8,
       "heldOutWideMB": 30205.59,
       "heldOutNarrowMB": 5496.72,
-      "heldOutSqlSec": 4.969,
-      "heldOutMeanSqlMs": 24.84,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 5490,
-      "applyMs": 13230,
+      "heldOutSqlSec": 136.608,
+      "heldOutMeanSqlMs": 683.04,
+      "heldOutColdSqlSec": 136.608,
+      "heldOutWarmSqlSec": 102.729,
+      "sparkNativeMeanMs": 190.38,
+      "adviseMs": 4502,
+      "applyMs": 10596,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9429,
         "spearman_rho": 0.8866
@@ -1268,11 +1564,12 @@
         "spearman_rho": 0.8522
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9341,
-        "spearman_rho": 0.9023
+        "pearson_r": 0.9778,
+        "spearman_rho": 0.9444
       },
-      "sqlSpeedupVsAsIs": 3.84,
-      "breakEvenQueries": 265
+      "sparkNativeSpeedupVsAsIs": 1.63,
+      "sqlSpeedupVsAsIs": 3.36,
+      "breakEvenQueries": 10
     },
     {
       "engine": "iceberg",
@@ -1280,9 +1577,16 @@
       "method": "iceberg.rewrite.sort.linear",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 23,
       "predictedUnits": 30,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 69.95,
+      "byteCutViolationsHeldOut": 3,
+      "byteCutViolationPct": 1.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 212644,
       "rgRowsMedian": 439878,
       "rgRowsMax": 452245,
@@ -1292,11 +1596,13 @@
       "relTotalErrorPct": 27.33,
       "heldOutWideMB": 21678.3,
       "heldOutNarrowMB": 3654.93,
-      "heldOutSqlSec": 4.225,
-      "heldOutMeanSqlMs": 21.13,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 2180,
-      "applyMs": 42754,
+      "heldOutSqlSec": 115.342,
+      "heldOutMeanSqlMs": 576.71,
+      "heldOutColdSqlSec": 115.342,
+      "heldOutWarmSqlSec": 95.344,
+      "sparkNativeMeanMs": 193.25,
+      "adviseMs": 1642,
+      "applyMs": 39025,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9954,
         "spearman_rho": 0.9784
@@ -1306,11 +1612,12 @@
         "spearman_rho": 0.9731
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9717,
-        "spearman_rho": 0.9552
+        "pearson_r": 0.9927,
+        "spearman_rho": 0.9838
       },
-      "sqlSpeedupVsAsIs": 4.52,
-      "breakEvenQueries": 605
+      "sparkNativeSpeedupVsAsIs": 1.61,
+      "sqlSpeedupVsAsIs": 3.97,
+      "breakEvenQueries": 24
     },
     {
       "engine": "iceberg",
@@ -1318,9 +1625,16 @@
       "method": "iceberg.rewrite.zorder",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 25,
       "predictedUnits": 30,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 54.53,
+      "byteCutViolationsHeldOut": 23,
+      "byteCutViolationPct": 11.5,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 1.5,
       "rgRowsMin": 99683,
       "rgRowsMedian": 413638,
       "rgRowsMax": 416330,
@@ -1330,11 +1644,13 @@
       "relTotalErrorPct": 8.35,
       "heldOutWideMB": 34610.19,
       "heldOutNarrowMB": 6818.49,
-      "heldOutSqlSec": 4.943,
-      "heldOutMeanSqlMs": 24.72,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 1829,
-      "applyMs": 43294,
+      "heldOutSqlSec": 128.794,
+      "heldOutMeanSqlMs": 643.97,
+      "heldOutColdSqlSec": 128.794,
+      "heldOutWarmSqlSec": 101.0,
+      "sparkNativeMeanMs": 230.65,
+      "adviseMs": 1868,
+      "applyMs": 46301,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9918,
         "spearman_rho": 0.9848
@@ -1344,11 +1660,12 @@
         "spearman_rho": 0.9841
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9482,
-        "spearman_rho": 0.9165
+        "pearson_r": 0.9691,
+        "spearman_rho": 0.9495
       },
-      "sqlSpeedupVsAsIs": 3.86,
-      "breakEvenQueries": 638
+      "sparkNativeSpeedupVsAsIs": 1.35,
+      "sqlSpeedupVsAsIs": 3.56,
+      "breakEvenQueries": 30
     },
     {
       "engine": "iceberg",
@@ -1356,9 +1673,16 @@
       "method": "iceberg.rewrite.hilbert",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 25,
       "predictedUnits": 30,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 63.82,
+      "byteCutViolationsHeldOut": 5,
+      "byteCutViolationPct": 2.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 1.333,
       "rgRowsMin": 79938,
       "rgRowsMedian": 414307,
       "rgRowsMax": 417538,
@@ -1368,11 +1692,13 @@
       "relTotalErrorPct": 19.29,
       "heldOutWideMB": 28530.72,
       "heldOutNarrowMB": 5518.91,
-      "heldOutSqlSec": 4.497,
-      "heldOutMeanSqlMs": 22.48,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 3083,
-      "applyMs": 44664,
+      "heldOutSqlSec": 118.06,
+      "heldOutMeanSqlMs": 590.3,
+      "heldOutColdSqlSec": 118.06,
+      "heldOutWarmSqlSec": 95.94,
+      "sparkNativeMeanMs": 179.34,
+      "adviseMs": 3124,
+      "applyMs": 41891,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9876,
         "spearman_rho": 0.9721
@@ -1382,11 +1708,12 @@
         "spearman_rho": 0.9737
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9706,
-        "spearman_rho": 0.9207
+        "pearson_r": 0.9816,
+        "spearman_rho": 0.9561
       },
-      "sqlSpeedupVsAsIs": 4.25,
-      "breakEvenQueries": 654
+      "sparkNativeSpeedupVsAsIs": 1.73,
+      "sqlSpeedupVsAsIs": 3.88,
+      "breakEvenQueries": 27
     },
     {
       "engine": "iceberg",
@@ -1394,37 +1721,47 @@
       "method": "iceberg.rewrite.sort.linear",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
-      "actualUnits": 24,
+      "actualUnits": 25,
       "predictedUnits": 32,
-      "rgRowsMin": 105157,
-      "rgRowsMedian": 439623,
-      "rgRowsMax": 452266,
-      "tableMB": 355.74,
+      "meanFileSkipPct": 51.31,
+      "meanRgSkipPct": 69.29,
+      "byteCutViolationsHeldOut": 7,
+      "byteCutViolationPct": 3.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 99407,
+      "rgRowsMedian": 439588,
+      "rgRowsMax": 451822,
+      "tableMB": 355.93,
       "heldOutPredictedV": 1870,
-      "heldOutActualRGs": 1456,
-      "relTotalErrorPct": 28.43,
-      "heldOutWideMB": 21456.23,
-      "heldOutNarrowMB": 3627.8,
-      "heldOutSqlSec": 4.54,
-      "heldOutMeanSqlMs": 22.7,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 1716,
-      "applyMs": 16579,
+      "heldOutActualRGs": 1547,
+      "relTotalErrorPct": 20.88,
+      "heldOutWideMB": 21881.16,
+      "heldOutNarrowMB": 3702.93,
+      "heldOutSqlSec": 119.438,
+      "heldOutMeanSqlMs": 597.19,
+      "heldOutColdSqlSec": 119.438,
+      "heldOutWarmSqlSec": 106.104,
+      "sparkNativeMeanMs": 153.73,
+      "adviseMs": 1844,
+      "applyMs": 15264,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9946,
-        "spearman_rho": 0.9795
+        "pearson_r": 0.9951,
+        "spearman_rho": 0.98
       },
       "perQueryCorr_V_vs_WideMB": {
         "pearson_r": 0.9946,
-        "spearman_rho": 0.9719
+        "spearman_rho": 0.9731
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9732,
-        "spearman_rho": 0.9478
+        "pearson_r": 0.9794,
+        "spearman_rho": 0.9786
       },
-      "sqlSpeedupVsAsIs": 4.21,
-      "breakEvenQueries": 252
+      "sparkNativeSpeedupVsAsIs": 2.02,
+      "sqlSpeedupVsAsIs": 3.84,
+      "breakEvenQueries": 11
     },
     {
       "engine": "iceberg",
@@ -1432,37 +1769,47 @@
       "method": "iceberg.rewrite.zorder",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 26,
       "predictedUnits": 32,
-      "rgRowsMin": 86495,
-      "rgRowsMedian": 413222,
-      "rgRowsMax": 453772,
-      "tableMB": 382.68,
+      "meanFileSkipPct": 23.88,
+      "meanRgSkipPct": 55.38,
+      "byteCutViolationsHeldOut": 11,
+      "byteCutViolationPct": 5.5,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 1.5,
+      "rgRowsMin": 99399,
+      "rgRowsMedian": 413256,
+      "rgRowsMax": 415682,
+      "tableMB": 384.22,
       "heldOutPredictedV": 2643,
-      "heldOutActualRGs": 2351,
-      "relTotalErrorPct": 12.42,
-      "heldOutWideMB": 34388.93,
-      "heldOutNarrowMB": 6765.27,
-      "heldOutSqlSec": 4.862,
-      "heldOutMeanSqlMs": 24.31,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 1714,
-      "applyMs": 21481,
+      "heldOutActualRGs": 2326,
+      "relTotalErrorPct": 13.63,
+      "heldOutWideMB": 34347.01,
+      "heldOutNarrowMB": 6770.06,
+      "heldOutSqlSec": 130.332,
+      "heldOutMeanSqlMs": 651.66,
+      "heldOutColdSqlSec": 130.332,
+      "heldOutWarmSqlSec": 102.379,
+      "sparkNativeMeanMs": 189.92,
+      "adviseMs": 1683,
+      "applyMs": 18975,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.994,
-        "spearman_rho": 0.984
+        "pearson_r": 0.9945,
+        "spearman_rho": 0.9869
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9939,
-        "spearman_rho": 0.9818
+        "pearson_r": 0.995,
+        "spearman_rho": 0.9859
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9515,
-        "spearman_rho": 0.9299
+        "pearson_r": 0.9669,
+        "spearman_rho": 0.9596
       },
-      "sqlSpeedupVsAsIs": 3.93,
-      "breakEvenQueries": 326
+      "sparkNativeSpeedupVsAsIs": 1.64,
+      "sqlSpeedupVsAsIs": 3.52,
+      "breakEvenQueries": 13
     },
     {
       "engine": "iceberg",
@@ -1470,37 +1817,47 @@
       "method": "iceberg.rewrite.hilbert",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
-      "actualUnits": 26,
+      "actualUnits": 25,
       "predictedUnits": 32,
-      "rgRowsMin": 56612,
-      "rgRowsMedian": 414442,
-      "rgRowsMax": 439348,
-      "tableMB": 380.22,
+      "meanFileSkipPct": 21.75,
+      "meanRgSkipPct": 63.13,
+      "byteCutViolationsHeldOut": 14,
+      "byteCutViolationPct": 7.0,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 1.333,
+      "rgRowsMin": 167685,
+      "rgRowsMedian": 414051,
+      "rgRowsMax": 417727,
+      "tableMB": 381.86,
       "heldOutPredictedV": 2201,
-      "heldOutActualRGs": 1934,
-      "relTotalErrorPct": 13.81,
-      "heldOutWideMB": 28903.18,
-      "heldOutNarrowMB": 5613.65,
-      "heldOutSqlSec": 4.653,
-      "heldOutMeanSqlMs": 23.26,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 3404,
-      "applyMs": 24781,
+      "heldOutActualRGs": 1859,
+      "relTotalErrorPct": 18.4,
+      "heldOutWideMB": 28960.08,
+      "heldOutNarrowMB": 5601.18,
+      "heldOutSqlSec": 120.676,
+      "heldOutMeanSqlMs": 603.38,
+      "heldOutColdSqlSec": 120.676,
+      "heldOutWarmSqlSec": 95.709,
+      "sparkNativeMeanMs": 177.75,
+      "adviseMs": 3302,
+      "applyMs": 23343,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9921,
-        "spearman_rho": 0.9819
+        "pearson_r": 0.9884,
+        "spearman_rho": 0.9742
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9898,
-        "spearman_rho": 0.9781
+        "pearson_r": 0.9882,
+        "spearman_rho": 0.9773
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9614,
-        "spearman_rho": 0.9263
+        "pearson_r": 0.9835,
+        "spearman_rho": 0.9607
       },
-      "sqlSpeedupVsAsIs": 4.1,
-      "breakEvenQueries": 391
+      "sparkNativeSpeedupVsAsIs": 1.75,
+      "sqlSpeedupVsAsIs": 3.8,
+      "breakEvenQueries": 16
     },
     {
       "engine": "iceberg",
@@ -1508,9 +1865,16 @@
       "method": "as_is",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 24,
       "predictedUnits": 33,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 0.0,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 0.857,
       "rgRowsMin": 118392,
       "rgRowsMedian": 476310,
       "rgRowsMax": 476467,
@@ -1520,10 +1884,12 @@
       "relTotalErrorPct": 36.81,
       "heldOutWideMB": 63068.71,
       "heldOutNarrowMB": 8114.48,
-      "heldOutSqlSec": 16.514,
-      "heldOutMeanSqlMs": 82.57,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 5601,
+      "heldOutSqlSec": 382.2,
+      "heldOutMeanSqlMs": 1911.0,
+      "heldOutColdSqlSec": 382.2,
+      "heldOutWarmSqlSec": 377.531,
+      "sparkNativeMeanMs": 242.99,
+      "adviseMs": 4759,
       "applyMs": null,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.0,
@@ -1534,8 +1900,8 @@
         "spearman_rho": 0.0
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.0566,
-        "spearman_rho": 0.0222
+        "pearson_r": 0.0668,
+        "spearman_rho": 0.1224
       }
     },
     {
@@ -1544,9 +1910,16 @@
       "method": "iceberg.write.ordered.linear",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 20,
       "predictedUnits": 21,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 90.03,
+      "byteCutViolationsHeldOut": 30,
+      "byteCutViolationPct": 15.0,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 250643,
       "rgRowsMedian": 513076,
       "rgRowsMax": 513674,
@@ -1556,11 +1929,13 @@
       "relTotalErrorPct": 1.28,
       "heldOutWideMB": 5810.21,
       "heldOutNarrowMB": 655.7,
-      "heldOutSqlSec": 1.722,
-      "heldOutMeanSqlMs": 8.61,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 6146,
-      "applyMs": 40378,
+      "heldOutSqlSec": 14.574,
+      "heldOutMeanSqlMs": 72.87,
+      "heldOutColdSqlSec": 14.574,
+      "heldOutWarmSqlSec": 13.534,
+      "sparkNativeMeanMs": 134.36,
+      "adviseMs": 5216,
+      "applyMs": 36200,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.7944,
         "spearman_rho": 0.7741
@@ -1570,11 +1945,12 @@
         "spearman_rho": 0.7209
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7681,
-        "spearman_rho": 0.7807
+        "pearson_r": 0.8681,
+        "spearman_rho": 0.7935
       },
-      "sqlSpeedupVsAsIs": 9.59,
-      "breakEvenQueries": 630
+      "sparkNativeSpeedupVsAsIs": 1.81,
+      "sqlSpeedupVsAsIs": 26.22,
+      "breakEvenQueries": 23
     },
     {
       "engine": "iceberg",
@@ -1582,37 +1958,47 @@
       "method": "iceberg.write.ordered.linear",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 21,
       "predictedUnits": 24,
-      "rgRowsMin": 44930,
-      "rgRowsMedian": 512701,
-      "rgRowsMax": 513731,
-      "tableMB": 294.56,
+      "meanFileSkipPct": 70.38,
+      "meanRgSkipPct": 90.29,
+      "byteCutViolationsHeldOut": 33,
+      "byteCutViolationPct": 16.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 67004,
+      "rgRowsMedian": 512726,
+      "rgRowsMax": 513739,
+      "tableMB": 294.54,
       "heldOutPredictedV": 418,
-      "heldOutActualRGs": 400,
-      "relTotalErrorPct": 4.5,
-      "heldOutWideMB": 5750.62,
-      "heldOutNarrowMB": 649.07,
-      "heldOutSqlSec": 1.98,
-      "heldOutMeanSqlMs": 9.9,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 6800,
-      "applyMs": 18184,
+      "heldOutActualRGs": 398,
+      "relTotalErrorPct": 5.03,
+      "heldOutWideMB": 5705.35,
+      "heldOutNarrowMB": 643.86,
+      "heldOutSqlSec": 14.992,
+      "heldOutMeanSqlMs": 74.96,
+      "heldOutColdSqlSec": 14.992,
+      "heldOutWarmSqlSec": 14.211,
+      "sparkNativeMeanMs": 101.54,
+      "adviseMs": 5061,
+      "applyMs": 15089,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8062,
-        "spearman_rho": 0.7712
+        "pearson_r": 0.8007,
+        "spearman_rho": 0.7593
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.7847,
-        "spearman_rho": 0.7017
+        "pearson_r": 0.7808,
+        "spearman_rho": 0.6968
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7192,
-        "spearman_rho": 0.722
+        "pearson_r": 0.8689,
+        "spearman_rho": 0.7907
       },
-      "sqlSpeedupVsAsIs": 8.34,
-      "breakEvenQueries": 344
+      "sparkNativeSpeedupVsAsIs": 2.39,
+      "sqlSpeedupVsAsIs": 25.49,
+      "breakEvenQueries": 11
     },
     {
       "engine": "iceberg",
@@ -1620,9 +2006,16 @@
       "method": "iceberg.write.locally_ordered.linear",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 20,
       "predictedUnits": 24,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 75.85,
+      "byteCutViolationsHeldOut": 21,
+      "byteCutViolationPct": 10.5,
+      "maxUnderestimateRGs": 4,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 454042,
       "rgRowsMedian": 511091,
       "rgRowsMax": 512148,
@@ -1632,11 +2025,13 @@
       "relTotalErrorPct": 5.98,
       "heldOutWideMB": 14421.97,
       "heldOutNarrowMB": 1633.58,
-      "heldOutSqlSec": 1.586,
-      "heldOutMeanSqlMs": 7.93,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 6436,
-      "applyMs": 13361,
+      "heldOutSqlSec": 18.14,
+      "heldOutMeanSqlMs": 90.7,
+      "heldOutColdSqlSec": 18.14,
+      "heldOutWarmSqlSec": 17.553,
+      "sparkNativeMeanMs": 139.84,
+      "adviseMs": 5264,
+      "applyMs": 11587,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.3162,
         "spearman_rho": 0.3305
@@ -1646,11 +2041,12 @@
         "spearman_rho": 0.2401
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.4434,
-        "spearman_rho": 0.4767
+        "pearson_r": 0.5578,
+        "spearman_rho": 0.5116
       },
-      "sqlSpeedupVsAsIs": 10.41,
-      "breakEvenQueries": 266
+      "sparkNativeSpeedupVsAsIs": 1.74,
+      "sqlSpeedupVsAsIs": 21.07,
+      "breakEvenQueries": 10
     },
     {
       "engine": "iceberg",
@@ -1658,9 +2054,16 @@
       "method": "iceberg.rewrite.sort.linear",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 20,
       "predictedUnits": 21,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 90.05,
+      "byteCutViolationsHeldOut": 31,
+      "byteCutViolationPct": 15.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 258749,
       "rgRowsMedian": 512523,
       "rgRowsMax": 513294,
@@ -1670,11 +2073,13 @@
       "relTotalErrorPct": 1.28,
       "heldOutWideMB": 5818.92,
       "heldOutNarrowMB": 655.66,
-      "heldOutSqlSec": 1.645,
-      "heldOutMeanSqlMs": 8.23,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 1646,
-      "applyMs": 39050,
+      "heldOutSqlSec": 14.558,
+      "heldOutMeanSqlMs": 72.79,
+      "heldOutColdSqlSec": 14.558,
+      "heldOutWarmSqlSec": 13.595,
+      "sparkNativeMeanMs": 137.69,
+      "adviseMs": 1671,
+      "applyMs": 37608,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.7881,
         "spearman_rho": 0.7727
@@ -1684,11 +2089,12 @@
         "spearman_rho": 0.7221
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.75,
-        "spearman_rho": 0.7527
+        "pearson_r": 0.8644,
+        "spearman_rho": 0.7938
       },
-      "sqlSpeedupVsAsIs": 10.04,
-      "breakEvenQueries": 548
+      "sparkNativeSpeedupVsAsIs": 1.76,
+      "sqlSpeedupVsAsIs": 26.25,
+      "breakEvenQueries": 22
     },
     {
       "engine": "iceberg",
@@ -1696,9 +2102,16 @@
       "method": "iceberg.rewrite.zorder",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 20,
       "predictedUnits": 21,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 89.79,
+      "byteCutViolationsHeldOut": 36,
+      "byteCutViolationPct": 18.0,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 263670,
       "rgRowsMedian": 512224,
       "rgRowsMax": 513057,
@@ -1708,11 +2121,13 @@
       "relTotalErrorPct": 0.5,
       "heldOutWideMB": 6005.97,
       "heldOutNarrowMB": 677.71,
-      "heldOutSqlSec": 1.629,
-      "heldOutMeanSqlMs": 8.14,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 1761,
-      "applyMs": 59559,
+      "heldOutSqlSec": 14.658,
+      "heldOutMeanSqlMs": 73.29,
+      "heldOutColdSqlSec": 14.658,
+      "heldOutWarmSqlSec": 13.915,
+      "sparkNativeMeanMs": 149.6,
+      "adviseMs": 1599,
+      "applyMs": 57632,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.7811,
         "spearman_rho": 0.7687
@@ -1722,11 +2137,12 @@
         "spearman_rho": 0.7293
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7899,
-        "spearman_rho": 0.7721
+        "pearson_r": 0.868,
+        "spearman_rho": 0.803
       },
-      "sqlSpeedupVsAsIs": 10.14,
-      "breakEvenQueries": 824
+      "sparkNativeSpeedupVsAsIs": 1.62,
+      "sqlSpeedupVsAsIs": 26.07,
+      "breakEvenQueries": 33
     },
     {
       "engine": "iceberg",
@@ -1734,9 +2150,16 @@
       "method": "iceberg.rewrite.hilbert",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 20,
       "predictedUnits": 21,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 86.96,
+      "byteCutViolationsHeldOut": 23,
+      "byteCutViolationPct": 11.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 269603,
       "rgRowsMedian": 512184,
       "rgRowsMax": 512983,
@@ -1746,11 +2169,13 @@
       "relTotalErrorPct": 3.39,
       "heldOutWideMB": 7431.01,
       "heldOutNarrowMB": 835.9,
-      "heldOutSqlSec": 1.661,
-      "heldOutMeanSqlMs": 8.31,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 2099,
-      "applyMs": 63539,
+      "heldOutSqlSec": 15.362,
+      "heldOutMeanSqlMs": 76.81,
+      "heldOutColdSqlSec": 15.362,
+      "heldOutWarmSqlSec": 14.91,
+      "sparkNativeMeanMs": 149.7,
+      "adviseMs": 1996,
+      "applyMs": 59692,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.8617,
         "spearman_rho": 0.8543
@@ -1760,11 +2185,12 @@
         "spearman_rho": 0.8392
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.6724,
-        "spearman_rho": 0.6644
+        "pearson_r": 0.8002,
+        "spearman_rho": 0.736
       },
-      "sqlSpeedupVsAsIs": 9.94,
-      "breakEvenQueries": 884
+      "sparkNativeSpeedupVsAsIs": 1.62,
+      "sqlSpeedupVsAsIs": 24.88,
+      "breakEvenQueries": 34
     },
     {
       "engine": "iceberg",
@@ -1772,37 +2198,47 @@
       "method": "iceberg.rewrite.sort.linear",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
-      "actualUnits": 21,
+      "actualUnits": 22,
       "predictedUnits": 24,
-      "rgRowsMin": 16913,
+      "meanFileSkipPct": 70.5,
+      "meanRgSkipPct": 90.58,
+      "byteCutViolationsHeldOut": 26,
+      "byteCutViolationPct": 13.0,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 28775,
       "rgRowsMedian": 512245,
-      "rgRowsMax": 513254,
-      "tableMB": 295.11,
+      "rgRowsMax": 513219,
+      "tableMB": 295.15,
       "heldOutPredictedV": 418,
-      "heldOutActualRGs": 405,
-      "relTotalErrorPct": 3.21,
-      "heldOutWideMB": 5731.14,
-      "heldOutNarrowMB": 645.69,
-      "heldOutSqlSec": 1.782,
-      "heldOutMeanSqlMs": 8.91,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 1753,
-      "applyMs": 18809,
+      "heldOutActualRGs": 410,
+      "relTotalErrorPct": 1.95,
+      "heldOutWideMB": 5653.13,
+      "heldOutNarrowMB": 637.0,
+      "heldOutSqlSec": 15.146,
+      "heldOutMeanSqlMs": 75.73,
+      "heldOutColdSqlSec": 15.146,
+      "heldOutWarmSqlSec": 14.195,
+      "sparkNativeMeanMs": 92.39,
+      "adviseMs": 1735,
+      "applyMs": 16946,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8533,
-        "spearman_rho": 0.8243
+        "pearson_r": 0.8647,
+        "spearman_rho": 0.8278
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.8179,
-        "spearman_rho": 0.769
+        "pearson_r": 0.8096,
+        "spearman_rho": 0.7877
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7008,
-        "spearman_rho": 0.6979
+        "pearson_r": 0.8807,
+        "spearman_rho": 0.81
       },
-      "sqlSpeedupVsAsIs": 9.27,
-      "breakEvenQueries": 280
+      "sparkNativeSpeedupVsAsIs": 2.63,
+      "sqlSpeedupVsAsIs": 25.23,
+      "breakEvenQueries": 11
     },
     {
       "engine": "iceberg",
@@ -1810,37 +2246,47 @@
       "method": "iceberg.rewrite.zorder",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 21,
       "predictedUnits": 24,
-      "rgRowsMin": 154266,
-      "rgRowsMedian": 512064,
-      "rgRowsMax": 513002,
-      "tableMB": 295.44,
+      "meanFileSkipPct": 70.44,
+      "meanRgSkipPct": 90.12,
+      "byteCutViolationsHeldOut": 35,
+      "byteCutViolationPct": 17.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 41385,
+      "rgRowsMedian": 511940,
+      "rgRowsMax": 512959,
+      "tableMB": 295.48,
       "heldOutPredictedV": 430,
-      "heldOutActualRGs": 408,
-      "relTotalErrorPct": 5.39,
-      "heldOutWideMB": 5739.61,
-      "heldOutNarrowMB": 647.64,
-      "heldOutSqlSec": 1.743,
-      "heldOutMeanSqlMs": 8.71,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 1869,
-      "applyMs": 33485,
+      "heldOutActualRGs": 405,
+      "relTotalErrorPct": 6.17,
+      "heldOutWideMB": 5834.32,
+      "heldOutNarrowMB": 658.35,
+      "heldOutSqlSec": 15.624,
+      "heldOutMeanSqlMs": 78.12,
+      "heldOutColdSqlSec": 15.624,
+      "heldOutWarmSqlSec": 14.873,
+      "sparkNativeMeanMs": 100.58,
+      "adviseMs": 1647,
+      "applyMs": 26513,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8255,
-        "spearman_rho": 0.7992
+        "pearson_r": 0.7925,
+        "spearman_rho": 0.7376
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.7823,
-        "spearman_rho": 0.7465
+        "pearson_r": 0.7639,
+        "spearman_rho": 0.6701
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7464,
-        "spearman_rho": 0.7213
+        "pearson_r": 0.8702,
+        "spearman_rho": 0.7951
       },
-      "sqlSpeedupVsAsIs": 9.47,
-      "breakEvenQueries": 479
+      "sparkNativeSpeedupVsAsIs": 2.42,
+      "sqlSpeedupVsAsIs": 24.46,
+      "breakEvenQueries": 16
     },
     {
       "engine": "iceberg",
@@ -1848,37 +2294,47 @@
       "method": "iceberg.rewrite.hilbert",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
-      "actualUnits": 21,
+      "actualUnits": 20,
       "predictedUnits": 24,
-      "rgRowsMin": 83150,
-      "rgRowsMedian": 511786,
-      "rgRowsMax": 513007,
-      "tableMB": 295.76,
+      "meanFileSkipPct": 68.13,
+      "meanRgSkipPct": 86.6,
+      "byteCutViolationsHeldOut": 39,
+      "byteCutViolationPct": 19.5,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 417922,
+      "rgRowsMedian": 511822,
+      "rgRowsMax": 512883,
+      "tableMB": 295.78,
       "heldOutPredictedV": 538,
-      "heldOutActualRGs": 514,
-      "relTotalErrorPct": 4.67,
-      "heldOutWideMB": 7404.07,
-      "heldOutNarrowMB": 833.13,
-      "heldOutSqlSec": 1.744,
-      "heldOutMeanSqlMs": 8.72,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 2434,
-      "applyMs": 31797,
+      "heldOutActualRGs": 528,
+      "relTotalErrorPct": 1.89,
+      "heldOutWideMB": 7708.45,
+      "heldOutNarrowMB": 867.21,
+      "heldOutSqlSec": 15.844,
+      "heldOutMeanSqlMs": 79.22,
+      "heldOutColdSqlSec": 15.844,
+      "heldOutWarmSqlSec": 15.775,
+      "sparkNativeMeanMs": 127.83,
+      "adviseMs": 1913,
+      "applyMs": 35163,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8114,
-        "spearman_rho": 0.7896
+        "pearson_r": 0.8043,
+        "spearman_rho": 0.7912
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.7926,
-        "spearman_rho": 0.7407
+        "pearson_r": 0.8004,
+        "spearman_rho": 0.7364
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7942,
-        "spearman_rho": 0.7561
+        "pearson_r": 0.8565,
+        "spearman_rho": 0.8037
       },
-      "sqlSpeedupVsAsIs": 9.47,
-      "breakEvenQueries": 464
+      "sparkNativeSpeedupVsAsIs": 1.9,
+      "sqlSpeedupVsAsIs": 24.12,
+      "breakEvenQueries": 21
     },
     {
       "engine": "delta",
@@ -1886,9 +2342,16 @@
       "method": "as_is",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 48,
       "predictedUnits": 48,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 0.0,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
       "rgRowsMin": 61986,
       "rgRowsMedian": 215426,
       "rgRowsMax": 270350,
@@ -1898,10 +2361,12 @@
       "relTotalErrorPct": 0.0,
       "heldOutWideMB": 142984.83,
       "heldOutNarrowMB": 39188.22,
-      "heldOutSqlSec": 19.284,
-      "heldOutMeanSqlMs": 96.42,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 16603,
+      "heldOutSqlSec": 330.402,
+      "heldOutMeanSqlMs": 1652.01,
+      "heldOutColdSqlSec": 330.402,
+      "heldOutWarmSqlSec": 295.32,
+      "sparkNativeMeanMs": 550.82,
+      "adviseMs": 16948,
       "applyMs": null,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.0,
@@ -1922,9 +2387,16 @@
       "method": "delta.optimize.zorder",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 46,
       "predictedUnits": 47,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 0.0,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 0.979,
       "rgRowsMin": 201384,
       "rgRowsMedian": 215426,
       "rgRowsMax": 270350,
@@ -1934,11 +2406,13 @@
       "relTotalErrorPct": 2.17,
       "heldOutWideMB": 142960.7,
       "heldOutNarrowMB": 39176.87,
-      "heldOutSqlSec": 19.289,
-      "heldOutMeanSqlMs": 96.45,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 9279,
-      "applyMs": 52134,
+      "heldOutSqlSec": 287.488,
+      "heldOutMeanSqlMs": 1437.44,
+      "heldOutColdSqlSec": 287.488,
+      "heldOutWarmSqlSec": 290.899,
+      "sparkNativeMeanMs": 490.04,
+      "adviseMs": 8509,
+      "applyMs": 52626,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.0,
         "spearman_rho": 0.0
@@ -1951,8 +2425,9 @@
         "pearson_r": 0.0,
         "spearman_rho": 0.0
       },
-      "sqlSpeedupVsAsIs": 1.0,
-      "breakEvenQueries": null
+      "sparkNativeSpeedupVsAsIs": 1.12,
+      "sqlSpeedupVsAsIs": 1.15,
+      "breakEvenQueries": 285
     },
     {
       "engine": "delta",
@@ -1960,9 +2435,16 @@
       "method": "delta.liquid.hilbert",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 46,
       "predictedUnits": 47,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 0.0,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 0.979,
       "rgRowsMin": 201384,
       "rgRowsMedian": 215426,
       "rgRowsMax": 270350,
@@ -1972,11 +2454,13 @@
       "relTotalErrorPct": 2.17,
       "heldOutWideMB": 142960.7,
       "heldOutNarrowMB": 39176.87,
-      "heldOutSqlSec": 18.151,
-      "heldOutMeanSqlMs": 90.75,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 7619,
-      "applyMs": 52470,
+      "heldOutSqlSec": 306.428,
+      "heldOutMeanSqlMs": 1532.14,
+      "heldOutColdSqlSec": 306.428,
+      "heldOutWarmSqlSec": 291.095,
+      "sparkNativeMeanMs": 495.09,
+      "adviseMs": 7731,
+      "applyMs": 52658,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.0,
         "spearman_rho": 0.0
@@ -1989,8 +2473,9 @@
         "pearson_r": 0.0,
         "spearman_rho": 0.0
       },
-      "sqlSpeedupVsAsIs": 1.06,
-      "breakEvenQueries": 10598
+      "sparkNativeSpeedupVsAsIs": 1.11,
+      "sqlSpeedupVsAsIs": 1.08,
+      "breakEvenQueries": 504
     },
     {
       "engine": "delta",
@@ -1998,37 +2483,47 @@
       "method": "delta.optimize.zorder.sorted",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 34,
       "predictedUnits": 47,
-      "rgRowsMin": 269986,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 64.63,
+      "byteCutViolationsHeldOut": 9,
+      "byteCutViolationPct": 4.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 1.333,
+      "rgRowsMin": 269890,
       "rgRowsMedian": 294846,
       "rgRowsMax": 297570,
-      "tableMB": 541.2,
+      "tableMB": 541.24,
       "heldOutPredictedV": 3067,
-      "heldOutActualRGs": 2404,
-      "relTotalErrorPct": 27.58,
-      "heldOutWideMB": 38317.12,
-      "heldOutNarrowMB": 6820.36,
-      "heldOutSqlSec": 4.998,
-      "heldOutMeanSqlMs": 24.99,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 8809,
-      "applyMs": 63078,
+      "heldOutActualRGs": 2392,
+      "relTotalErrorPct": 28.22,
+      "heldOutWideMB": 38134.85,
+      "heldOutNarrowMB": 6790.97,
+      "heldOutSqlSec": 88.14,
+      "heldOutMeanSqlMs": 440.7,
+      "heldOutColdSqlSec": 88.14,
+      "heldOutWarmSqlSec": 72.227,
+      "sparkNativeMeanMs": 450.28,
+      "adviseMs": 8637,
+      "applyMs": 69996,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9956,
-        "spearman_rho": 0.9883
+        "pearson_r": 0.9957,
+        "spearman_rho": 0.9869
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9955,
-        "spearman_rho": 0.9844
+        "pearson_r": 0.9957,
+        "spearman_rho": 0.9828
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9726,
-        "spearman_rho": 0.9621
+        "pearson_r": 0.988,
+        "spearman_rho": 0.9715
       },
-      "sqlSpeedupVsAsIs": 3.86,
-      "breakEvenQueries": 1007
+      "sparkNativeSpeedupVsAsIs": 1.22,
+      "sqlSpeedupVsAsIs": 3.75,
+      "breakEvenQueries": 65
     },
     {
       "engine": "delta",
@@ -2036,37 +2531,47 @@
       "method": "delta.liquid.hilbert.sorted",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 34,
       "predictedUnits": 47,
-      "rgRowsMin": 272710,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 67.79,
+      "byteCutViolationsHeldOut": 7,
+      "byteCutViolationPct": 3.5,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 188682,
       "rgRowsMedian": 294846,
-      "rgRowsMax": 294846,
-      "tableMB": 538.77,
+      "rgRowsMax": 332822,
+      "tableMB": 535.77,
       "heldOutPredictedV": 2799,
-      "heldOutActualRGs": 2188,
-      "relTotalErrorPct": 27.93,
-      "heldOutWideMB": 34586.46,
-      "heldOutNarrowMB": 6069.11,
-      "heldOutSqlSec": 4.685,
-      "heldOutMeanSqlMs": 23.42,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 7703,
-      "applyMs": 58199,
+      "heldOutActualRGs": 2176,
+      "relTotalErrorPct": 28.63,
+      "heldOutWideMB": 34360.31,
+      "heldOutNarrowMB": 6058.59,
+      "heldOutSqlSec": 82.652,
+      "heldOutMeanSqlMs": 413.26,
+      "heldOutColdSqlSec": 82.652,
+      "heldOutWarmSqlSec": 68.11,
+      "sparkNativeMeanMs": 365.23,
+      "adviseMs": 7718,
+      "applyMs": 57939,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9966,
-        "spearman_rho": 0.9873
+        "pearson_r": 0.9962,
+        "spearman_rho": 0.9874
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9966,
-        "spearman_rho": 0.9837
+        "pearson_r": 0.9962,
+        "spearman_rho": 0.9847
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9826,
-        "spearman_rho": 0.9511
+        "pearson_r": 0.9876,
+        "spearman_rho": 0.9777
       },
-      "sqlSpeedupVsAsIs": 4.12,
-      "breakEvenQueries": 903
+      "sparkNativeSpeedupVsAsIs": 1.51,
+      "sqlSpeedupVsAsIs": 4.0,
+      "breakEvenQueries": 54
     },
     {
       "engine": "delta",
@@ -2074,37 +2579,47 @@
       "method": "delta.optimize.zorder",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 32,
       "predictedUnits": 48,
-      "rgRowsMin": 258972,
+      "meanFileSkipPct": 32.81,
+      "meanRgSkipPct": 32.81,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 0.667,
+      "rgRowsMin": 274376,
       "rgRowsMedian": 316369,
-      "rgRowsMax": 330100,
-      "tableMB": 532.39,
+      "rgRowsMax": 319532,
+      "tableMB": 532.13,
       "heldOutPredictedV": 6504,
       "heldOutActualRGs": 4328,
       "relTotalErrorPct": 50.28,
-      "heldOutWideMB": 71855.9,
-      "heldOutNarrowMB": 13806.27,
-      "heldOutSqlSec": 12.18,
-      "heldOutMeanSqlMs": 60.9,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 9173,
-      "applyMs": 44763,
+      "heldOutWideMB": 71777.88,
+      "heldOutNarrowMB": 13795.31,
+      "heldOutSqlSec": 230.22,
+      "heldOutMeanSqlMs": 1151.1,
+      "heldOutColdSqlSec": 230.22,
+      "heldOutWarmSqlSec": 207.889,
+      "sparkNativeMeanMs": 633.15,
+      "adviseMs": 8693,
+      "applyMs": 45962,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.9967,
         "spearman_rho": 0.9956
       },
       "perQueryCorr_V_vs_WideMB": {
         "pearson_r": 0.9967,
-        "spearman_rho": 0.9531
+        "spearman_rho": 0.9564
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9277,
-        "spearman_rho": 0.9233
+        "pearson_r": 0.9413,
+        "spearman_rho": 0.9335
       },
-      "sqlSpeedupVsAsIs": 1.58,
-      "breakEvenQueries": 1519
+      "sparkNativeSpeedupVsAsIs": 0.87,
+      "sqlSpeedupVsAsIs": 1.44,
+      "breakEvenQueries": 110
     },
     {
       "engine": "delta",
@@ -2112,37 +2627,47 @@
       "method": "delta.liquid.hilbert",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
-      "actualUnits": 32,
+      "actualUnits": 33,
       "predictedUnits": 48,
-      "rgRowsMin": 255421,
+      "meanFileSkipPct": 39.13,
+      "meanRgSkipPct": 39.18,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 0.75,
+      "rgRowsMin": 36908,
       "rgRowsMedian": 316369,
-      "rgRowsMax": 332822,
-      "tableMB": 533.75,
+      "rgRowsMax": 330100,
+      "tableMB": 536.12,
       "heldOutPredictedV": 5772,
-      "heldOutActualRGs": 3832,
-      "relTotalErrorPct": 50.63,
-      "heldOutWideMB": 63852.7,
-      "heldOutNarrowMB": 12331.11,
-      "heldOutSqlSec": 11.317,
-      "heldOutMeanSqlMs": 56.59,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 8128,
-      "applyMs": 50619,
+      "heldOutActualRGs": 3956,
+      "relTotalErrorPct": 45.9,
+      "heldOutWideMB": 64164.2,
+      "heldOutNarrowMB": 12508.62,
+      "heldOutSqlSec": 199.15,
+      "heldOutMeanSqlMs": 995.75,
+      "heldOutColdSqlSec": 199.15,
+      "heldOutWarmSqlSec": 175.664,
+      "sparkNativeMeanMs": 600.67,
+      "adviseMs": 7436,
+      "applyMs": 43974,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9918,
-        "spearman_rho": 0.9936
+        "pearson_r": 0.99,
+        "spearman_rho": 0.9578
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9918,
-        "spearman_rho": 0.9606
+        "pearson_r": 0.9916,
+        "spearman_rho": 0.9552
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9647,
-        "spearman_rho": 0.9424
+        "pearson_r": 0.9837,
+        "spearman_rho": 0.9396
       },
-      "sqlSpeedupVsAsIs": 1.7,
-      "breakEvenQueries": 1475
+      "sparkNativeSpeedupVsAsIs": 0.92,
+      "sqlSpeedupVsAsIs": 1.66,
+      "breakEvenQueries": 79
     },
     {
       "engine": "delta",
@@ -2150,37 +2675,47 @@
       "method": "delta.optimize.zorder.sorted",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 36,
       "predictedUnits": 48,
-      "rgRowsMin": 131244,
+      "meanFileSkipPct": 33.38,
+      "meanRgSkipPct": 64.81,
+      "byteCutViolationsHeldOut": 8,
+      "byteCutViolationPct": 4.0,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 1.667,
+      "rgRowsMin": 82295,
       "rgRowsMedian": 294846,
-      "rgRowsMax": 294846,
-      "tableMB": 541.82,
+      "rgRowsMax": 332822,
+      "tableMB": 540.56,
       "heldOutPredictedV": 3157,
-      "heldOutActualRGs": 2551,
-      "relTotalErrorPct": 23.76,
-      "heldOutWideMB": 38597.13,
-      "heldOutNarrowMB": 6877.05,
-      "heldOutSqlSec": 5.215,
-      "heldOutMeanSqlMs": 26.08,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 9697,
-      "applyMs": 49561,
+      "heldOutActualRGs": 2532,
+      "relTotalErrorPct": 24.68,
+      "heldOutWideMB": 38389.37,
+      "heldOutNarrowMB": 6855.54,
+      "heldOutSqlSec": 91.176,
+      "heldOutMeanSqlMs": 455.88,
+      "heldOutColdSqlSec": 91.176,
+      "heldOutWarmSqlSec": 71.845,
+      "sparkNativeMeanMs": 391.98,
+      "adviseMs": 8434,
+      "applyMs": 46524,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9956,
-        "spearman_rho": 0.9888
+        "pearson_r": 0.9949,
+        "spearman_rho": 0.9866
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9947,
-        "spearman_rho": 0.9867
+        "pearson_r": 0.9945,
+        "spearman_rho": 0.9854
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.976,
-        "spearman_rho": 0.9576
+        "pearson_r": 0.9867,
+        "spearman_rho": 0.9757
       },
-      "sqlSpeedupVsAsIs": 3.7,
-      "breakEvenQueries": 843
+      "sparkNativeSpeedupVsAsIs": 1.41,
+      "sqlSpeedupVsAsIs": 3.62,
+      "breakEvenQueries": 46
     },
     {
       "engine": "delta",
@@ -2188,37 +2723,47 @@
       "method": "delta.liquid.hilbert.sorted",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 36,
       "predictedUnits": 48,
-      "rgRowsMin": 123955,
+      "meanFileSkipPct": 39.13,
+      "meanRgSkipPct": 68.24,
+      "byteCutViolationsHeldOut": 10,
+      "byteCutViolationPct": 5.0,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 119833,
       "rgRowsMedian": 294846,
       "rgRowsMax": 319532,
-      "tableMB": 537.71,
+      "tableMB": 537.56,
       "heldOutPredictedV": 2880,
-      "heldOutActualRGs": 2257,
-      "relTotalErrorPct": 27.6,
-      "heldOutWideMB": 33845.03,
-      "heldOutNarrowMB": 5963.55,
-      "heldOutSqlSec": 4.889,
-      "heldOutMeanSqlMs": 24.45,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 7696,
-      "applyMs": 46398,
+      "heldOutActualRGs": 2277,
+      "relTotalErrorPct": 26.48,
+      "heldOutWideMB": 34102.59,
+      "heldOutNarrowMB": 6015.37,
+      "heldOutSqlSec": 84.566,
+      "heldOutMeanSqlMs": 422.83,
+      "heldOutColdSqlSec": 84.566,
+      "heldOutWarmSqlSec": 68.22,
+      "sparkNativeMeanMs": 378.03,
+      "adviseMs": 8155,
+      "applyMs": 46807,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.997,
-        "spearman_rho": 0.9871
+        "pearson_r": 0.9966,
+        "spearman_rho": 0.9816
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9969,
-        "spearman_rho": 0.9832
+        "pearson_r": 0.9966,
+        "spearman_rho": 0.9758
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.9834,
-        "spearman_rho": 0.9545
+        "pearson_r": 0.9918,
+        "spearman_rho": 0.9759
       },
-      "sqlSpeedupVsAsIs": 3.94,
-      "breakEvenQueries": 752
+      "sparkNativeSpeedupVsAsIs": 1.46,
+      "sqlSpeedupVsAsIs": 3.91,
+      "breakEvenQueries": 45
     },
     {
       "engine": "delta",
@@ -2226,9 +2771,16 @@
       "method": "as_is",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 32,
       "predictedUnits": 32,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 0.0,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
       "rgRowsMin": 263276,
       "rgRowsMedian": 319532,
       "rgRowsMax": 319532,
@@ -2238,10 +2790,12 @@
       "relTotalErrorPct": 0.0,
       "heldOutWideMB": 93739.66,
       "heldOutNarrowMB": 14156.82,
-      "heldOutSqlSec": 17.395,
-      "heldOutMeanSqlMs": 86.98,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 13044,
+      "heldOutSqlSec": 294.656,
+      "heldOutMeanSqlMs": 1473.28,
+      "heldOutColdSqlSec": 294.656,
+      "heldOutWarmSqlSec": 381.017,
+      "sparkNativeMeanMs": 485.7,
+      "adviseMs": 13139,
       "applyMs": null,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.0,
@@ -2262,9 +2816,16 @@
       "method": "delta.optimize.zorder",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 32,
       "predictedUnits": 32,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 0.0,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
       "rgRowsMin": 94508,
       "rgRowsMedian": 319532,
       "rgRowsMax": 319532,
@@ -2274,11 +2835,13 @@
       "relTotalErrorPct": 0.0,
       "heldOutWideMB": 93738.34,
       "heldOutNarrowMB": 14156.59,
-      "heldOutSqlSec": 17.332,
-      "heldOutMeanSqlMs": 86.66,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 7074,
-      "applyMs": 55452,
+      "heldOutSqlSec": 523.006,
+      "heldOutMeanSqlMs": 2615.03,
+      "heldOutColdSqlSec": 523.006,
+      "heldOutWarmSqlSec": 505.311,
+      "sparkNativeMeanMs": 453.72,
+      "adviseMs": 6592,
+      "applyMs": 58038,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.0,
         "spearman_rho": 0.0
@@ -2291,8 +2854,9 @@
         "pearson_r": 0.0,
         "spearman_rho": 0.0
       },
-      "sqlSpeedupVsAsIs": 1.0,
-      "breakEvenQueries": 195394
+      "sparkNativeSpeedupVsAsIs": 1.07,
+      "sqlSpeedupVsAsIs": 0.56,
+      "breakEvenQueries": null
     },
     {
       "engine": "delta",
@@ -2300,9 +2864,16 @@
       "method": "delta.liquid.hilbert",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 32,
       "predictedUnits": 32,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 0.0,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
       "rgRowsMin": 94508,
       "rgRowsMedian": 319532,
       "rgRowsMax": 319532,
@@ -2312,11 +2883,13 @@
       "relTotalErrorPct": 0.0,
       "heldOutWideMB": 93738.34,
       "heldOutNarrowMB": 14156.59,
-      "heldOutSqlSec": 17.977,
-      "heldOutMeanSqlMs": 89.89,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 7143,
-      "applyMs": 58630,
+      "heldOutSqlSec": 477.67,
+      "heldOutMeanSqlMs": 2388.35,
+      "heldOutColdSqlSec": 477.67,
+      "heldOutWarmSqlSec": 487.88,
+      "sparkNativeMeanMs": 445.59,
+      "adviseMs": 7530,
+      "applyMs": 64436,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 0.0,
         "spearman_rho": 0.0
@@ -2329,7 +2902,8 @@
         "pearson_r": 0.0,
         "spearman_rho": 0.0
       },
-      "sqlSpeedupVsAsIs": 0.97,
+      "sparkNativeSpeedupVsAsIs": 1.09,
+      "sqlSpeedupVsAsIs": 0.62,
       "breakEvenQueries": null
     },
     {
@@ -2338,37 +2912,47 @@
       "method": "delta.optimize.zorder.sorted",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 30,
       "predictedUnits": 32,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 91.53,
+      "byteCutViolationsHeldOut": 31,
+      "byteCutViolationPct": 15.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 248866,
       "rgRowsMedian": 336246,
       "rgRowsMax": 336246,
-      "tableMB": 449.09,
+      "tableMB": 449.14,
       "heldOutPredictedV": 503,
       "heldOutActualRGs": 493,
       "relTotalErrorPct": 2.03,
-      "heldOutWideMB": 7389.27,
-      "heldOutNarrowMB": 1023.53,
-      "heldOutSqlSec": 1.658,
-      "heldOutMeanSqlMs": 8.29,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 6718,
-      "applyMs": 67831,
+      "heldOutWideMB": 7390.23,
+      "heldOutNarrowMB": 1023.82,
+      "heldOutSqlSec": 16.282,
+      "heldOutMeanSqlMs": 81.41,
+      "heldOutColdSqlSec": 16.282,
+      "heldOutWarmSqlSec": 15.147,
+      "sparkNativeMeanMs": 243.89,
+      "adviseMs": 6665,
+      "applyMs": 71395,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8874,
-        "spearman_rho": 0.8344
+        "pearson_r": 0.8897,
+        "spearman_rho": 0.8353
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.8821,
-        "spearman_rho": 0.7731
+        "pearson_r": 0.8843,
+        "spearman_rho": 0.7804
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.8086,
-        "spearman_rho": 0.8169
+        "pearson_r": 0.9215,
+        "spearman_rho": 0.8562
       },
-      "sqlSpeedupVsAsIs": 10.49,
-      "breakEvenQueries": 948
+      "sparkNativeSpeedupVsAsIs": 1.99,
+      "sqlSpeedupVsAsIs": 18.1,
+      "breakEvenQueries": 57
     },
     {
       "engine": "delta",
@@ -2376,37 +2960,47 @@
       "method": "delta.liquid.hilbert.sorted",
       "tasks": 1,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 1,
       "actualUnits": 30,
       "predictedUnits": 32,
+      "meanFileSkipPct": 0.0,
+      "meanRgSkipPct": 87.2,
+      "byteCutViolationsHeldOut": 52,
+      "byteCutViolationPct": 26.0,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
       "rgRowsMin": 248866,
       "rgRowsMedian": 336246,
       "rgRowsMax": 336246,
-      "tableMB": 449.62,
+      "tableMB": 449.56,
       "heldOutPredictedV": 728,
-      "heldOutActualRGs": 747,
-      "relTotalErrorPct": 2.54,
-      "heldOutWideMB": 10885.27,
-      "heldOutNarrowMB": 1509.44,
-      "heldOutSqlSec": 1.731,
-      "heldOutMeanSqlMs": 8.65,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 7200,
-      "applyMs": 63542,
+      "heldOutActualRGs": 746,
+      "relTotalErrorPct": 2.41,
+      "heldOutWideMB": 10867.71,
+      "heldOutNarrowMB": 1505.98,
+      "heldOutSqlSec": 18.96,
+      "heldOutMeanSqlMs": 94.8,
+      "heldOutColdSqlSec": 18.96,
+      "heldOutWarmSqlSec": 17.845,
+      "sparkNativeMeanMs": 252.81,
+      "adviseMs": 6735,
+      "applyMs": 63187,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.8946,
-        "spearman_rho": 0.8752
+        "pearson_r": 0.8924,
+        "spearman_rho": 0.873
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.8796,
-        "spearman_rho": 0.8221
+        "pearson_r": 0.8776,
+        "spearman_rho": 0.8227
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7485,
-        "spearman_rho": 0.7377
+        "pearson_r": 0.8498,
+        "spearman_rho": 0.8066
       },
-      "sqlSpeedupVsAsIs": 10.05,
-      "breakEvenQueries": 904
+      "sparkNativeSpeedupVsAsIs": 1.92,
+      "sqlSpeedupVsAsIs": 15.54,
+      "breakEvenQueries": 51
     },
     {
       "engine": "delta",
@@ -2414,37 +3008,47 @@
       "method": "delta.optimize.zorder",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 32,
       "predictedUnits": 32,
-      "rgRowsMin": 129335,
+      "meanFileSkipPct": 70.25,
+      "meanRgSkipPct": 70.25,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
+      "rgRowsMin": 130069,
       "rgRowsMedian": 336246,
       "rgRowsMax": 336246,
-      "tableMB": 453.54,
+      "tableMB": 453.57,
       "heldOutPredictedV": 1880,
       "heldOutActualRGs": 1880,
       "relTotalErrorPct": 0.0,
-      "heldOutWideMB": 26617.38,
-      "heldOutNarrowMB": 3844.05,
-      "heldOutSqlSec": 5.892,
-      "heldOutMeanSqlMs": 29.46,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 6563,
-      "applyMs": 46646,
+      "heldOutWideMB": 26617.96,
+      "heldOutNarrowMB": 3843.87,
+      "heldOutSqlSec": 144.996,
+      "heldOutMeanSqlMs": 724.98,
+      "heldOutColdSqlSec": 144.996,
+      "heldOutWarmSqlSec": 143.961,
+      "sparkNativeMeanMs": 283.74,
+      "adviseMs": 6674,
+      "applyMs": 48415,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 1.0,
         "spearman_rho": 1.0
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9999,
+        "pearson_r": 0.9998,
         "spearman_rho": 0.6705
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.8994,
-        "spearman_rho": 0.657
+        "pearson_r": 0.9872,
+        "spearman_rho": 0.6581
       },
-      "sqlSpeedupVsAsIs": 2.95,
-      "breakEvenQueries": 926
+      "sparkNativeSpeedupVsAsIs": 1.71,
+      "sqlSpeedupVsAsIs": 2.03,
+      "breakEvenQueries": 74
     },
     {
       "engine": "delta",
@@ -2452,23 +3056,32 @@
       "method": "delta.liquid.hilbert",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 32,
       "predictedUnits": 32,
-      "rgRowsMin": 132975,
+      "meanFileSkipPct": 54.69,
+      "meanRgSkipPct": 54.69,
+      "byteCutViolationsHeldOut": 0,
+      "byteCutViolationPct": 0.0,
+      "maxUnderestimateRGs": 0,
+      "maxActualOverVRatio": 1.0,
+      "rgRowsMin": 136132,
       "rgRowsMedian": 336246,
       "rgRowsMax": 336246,
-      "tableMB": 455.07,
+      "tableMB": 454.95,
       "heldOutPredictedV": 2872,
       "heldOutActualRGs": 2872,
       "relTotalErrorPct": 0.0,
-      "heldOutWideMB": 40839.21,
-      "heldOutNarrowMB": 5877.65,
-      "heldOutSqlSec": 7.346,
-      "heldOutMeanSqlMs": 36.73,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 7237,
-      "applyMs": 54767,
+      "heldOutWideMB": 40754.7,
+      "heldOutNarrowMB": 5867.07,
+      "heldOutSqlSec": 208.896,
+      "heldOutMeanSqlMs": 1044.48,
+      "heldOutColdSqlSec": 208.896,
+      "heldOutWarmSqlSec": 191.483,
+      "sparkNativeMeanMs": 317.3,
+      "adviseMs": 6800,
+      "applyMs": 46625,
       "perQueryCorr_V_vs_RGs": {
         "pearson_r": 1.0,
         "spearman_rho": 1.0
@@ -2478,11 +3091,12 @@
         "spearman_rho": 0.8613
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7798,
-        "spearman_rho": 0.7804
+        "pearson_r": 0.8179,
+        "spearman_rho": 0.8422
       },
-      "sqlSpeedupVsAsIs": 2.37,
-      "breakEvenQueries": 1234
+      "sparkNativeSpeedupVsAsIs": 1.53,
+      "sqlSpeedupVsAsIs": 1.41,
+      "breakEvenQueries": 125
     },
     {
       "engine": "delta",
@@ -2490,37 +3104,47 @@
       "method": "delta.optimize.zorder.sorted",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 32,
       "predictedUnits": 32,
-      "rgRowsMin": 122348,
+      "meanFileSkipPct": 70.44,
+      "meanRgSkipPct": 91.9,
+      "byteCutViolationsHeldOut": 23,
+      "byteCutViolationPct": 11.5,
+      "maxUnderestimateRGs": 1,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 116821,
       "rgRowsMedian": 336246,
       "rgRowsMax": 336246,
-      "tableMB": 448.92,
+      "tableMB": 449.0,
       "heldOutPredictedV": 502,
-      "heldOutActualRGs": 497,
-      "relTotalErrorPct": 1.01,
-      "heldOutWideMB": 7030.69,
-      "heldOutNarrowMB": 973.03,
-      "heldOutSqlSec": 1.826,
-      "heldOutMeanSqlMs": 9.13,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 8351,
-      "applyMs": 57558,
+      "heldOutActualRGs": 495,
+      "relTotalErrorPct": 1.41,
+      "heldOutWideMB": 7011.22,
+      "heldOutNarrowMB": 970.77,
+      "heldOutSqlSec": 17.892,
+      "heldOutMeanSqlMs": 89.46,
+      "heldOutColdSqlSec": 17.892,
+      "heldOutWarmSqlSec": 17.198,
+      "sparkNativeMeanMs": 246.32,
+      "adviseMs": 6441,
+      "applyMs": 50449,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9334,
-        "spearman_rho": 0.8918
+        "pearson_r": 0.9263,
+        "spearman_rho": 0.8943
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.9339,
-        "spearman_rho": 0.8686
+        "pearson_r": 0.927,
+        "spearman_rho": 0.8744
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7234,
-        "spearman_rho": 0.7526
+        "pearson_r": 0.9283,
+        "spearman_rho": 0.8669
       },
-      "sqlSpeedupVsAsIs": 9.53,
-      "breakEvenQueries": 847
+      "sparkNativeSpeedupVsAsIs": 1.97,
+      "sqlSpeedupVsAsIs": 16.47,
+      "breakEvenQueries": 42
     },
     {
       "engine": "delta",
@@ -2528,37 +3152,47 @@
       "method": "delta.liquid.hilbert.sorted",
       "tasks": 4,
       "guarantee": "ESTIMATE",
+      "rgBytesTarget": 16777216,
       "files": 4,
       "actualUnits": 32,
       "predictedUnits": 32,
-      "rgRowsMin": 137326,
+      "meanFileSkipPct": 54.69,
+      "meanRgSkipPct": 87.39,
+      "byteCutViolationsHeldOut": 36,
+      "byteCutViolationPct": 18.0,
+      "maxUnderestimateRGs": 2,
+      "maxActualOverVRatio": 2.0,
+      "rgRowsMin": 130888,
       "rgRowsMedian": 336246,
       "rgRowsMax": 336246,
       "tableMB": 449.61,
       "heldOutPredictedV": 786,
-      "heldOutActualRGs": 774,
-      "relTotalErrorPct": 1.55,
-      "heldOutWideMB": 10452.34,
-      "heldOutNarrowMB": 1447.35,
-      "heldOutSqlSec": 1.864,
-      "heldOutMeanSqlMs": 9.32,
-      "sparkNativeMeanMs": null,
-      "adviseMs": 7819,
-      "applyMs": 53903,
+      "heldOutActualRGs": 781,
+      "relTotalErrorPct": 0.64,
+      "heldOutWideMB": 10475.92,
+      "heldOutNarrowMB": 1450.9,
+      "heldOutSqlSec": 21.108,
+      "heldOutMeanSqlMs": 105.54,
+      "heldOutColdSqlSec": 21.108,
+      "heldOutWarmSqlSec": 19.485,
+      "sparkNativeMeanMs": 249.6,
+      "adviseMs": 6721,
+      "applyMs": 48424,
       "perQueryCorr_V_vs_RGs": {
-        "pearson_r": 0.9197,
-        "spearman_rho": 0.8935
+        "pearson_r": 0.9039,
+        "spearman_rho": 0.8687
       },
       "perQueryCorr_V_vs_WideMB": {
-        "pearson_r": 0.925,
-        "spearman_rho": 0.8777
+        "pearson_r": 0.9086,
+        "spearman_rho": 0.8521
       },
       "perQueryCorr_V_vs_SqlMs": {
-        "pearson_r": 0.7033,
-        "spearman_rho": 0.7476
+        "pearson_r": 0.8416,
+        "spearman_rho": 0.827
       },
-      "sqlSpeedupVsAsIs": 9.33,
-      "breakEvenQueries": 795
+      "sparkNativeSpeedupVsAsIs": 1.95,
+      "sqlSpeedupVsAsIs": 13.96,
+      "breakEvenQueries": 41
     }
   ]
 }

@@ -442,7 +442,7 @@ def run_large_sla_and_10m_nyc(
     sla_summary: Dict[str, Any] = {}
     nyc_table5: Dict[str, Any] = {"n_records": rs.n, "fanout_B": fanout, "hist_ell": ell_sla, "curves": {}}
 
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         cdll_cert = compile_c_libs(Path(tmp))[0] if has_cc else None
 
         for curve in ("HC", "ZC"):

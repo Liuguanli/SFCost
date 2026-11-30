@@ -1,332 +1,1468 @@
 {
   "mode": "full",
-  "backend": "native-c",
-  "elapsed_sec": 48.96,
+  "elapsed_sec": 806.73,
   "empty_query_multi_fanout": [
     {
       "p": 8,
+      "n": 256,
       "curve": "HC",
       "fanout": 4,
       "reads_A": 8,
+      "per_level": [
+        4,
+        2,
+        1
+      ],
       "log_B_n": 4.0,
-      "reads_per_log_B_n": 2.0
+      "reads_per_log_B_n": 2.0,
+      "proved_lower_bound": 1.75
     },
     {
       "p": 8,
-      "curve": "HC",
-      "fanout": 8,
-      "reads_A": 5,
-      "log_B_n": 2.67,
-      "reads_per_log_B_n": 1.875
-    },
-    {
-      "p": 8,
+      "n": 256,
       "curve": "HC",
       "fanout": 16,
       "reads_A": 3,
+      "per_level": [
+        2
+      ],
       "log_B_n": 2.0,
-      "reads_per_log_B_n": 1.5
+      "reads_per_log_B_n": 1.5,
+      "proved_lower_bound": 1.0
     },
     {
       "p": 8,
+      "n": 256,
+      "curve": "HC",
+      "fanout": 64,
+      "reads_A": 2,
+      "per_level": [
+        1
+      ],
+      "log_B_n": 1.333,
+      "reads_per_log_B_n": 1.5,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 8,
+      "n": 256,
+      "curve": "HC",
+      "fanout": 102,
+      "reads_A": 3,
+      "per_level": [
+        2
+      ],
+      "log_B_n": 1.199,
+      "reads_per_log_B_n": 2.502,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 8,
+      "n": 256,
+      "curve": "HC",
+      "fanout": 256,
+      "reads_A": 1,
+      "per_level": [],
+      "log_B_n": 1.0,
+      "reads_per_log_B_n": 1.0,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 8,
+      "n": 256,
       "curve": "ZC",
       "fanout": 4,
       "reads_A": 16,
+      "per_level": [
+        8,
+        5,
+        2
+      ],
       "log_B_n": 4.0,
-      "reads_per_log_B_n": 4.0
+      "reads_per_log_B_n": 4.0,
+      "proved_lower_bound": 1.5
     },
     {
       "p": 8,
-      "curve": "ZC",
-      "fanout": 8,
-      "reads_A": 9,
-      "log_B_n": 2.67,
-      "reads_per_log_B_n": 3.375
-    },
-    {
-      "p": 8,
+      "n": 256,
       "curve": "ZC",
       "fanout": 16,
       "reads_A": 6,
+      "per_level": [
+        5
+      ],
       "log_B_n": 2.0,
-      "reads_per_log_B_n": 3.0
+      "reads_per_log_B_n": 3.0,
+      "proved_lower_bound": 1.0
+    },
+    {
+      "p": 8,
+      "n": 256,
+      "curve": "ZC",
+      "fanout": 64,
+      "reads_A": 3,
+      "per_level": [
+        2
+      ],
+      "log_B_n": 1.333,
+      "reads_per_log_B_n": 2.25,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 8,
+      "n": 256,
+      "curve": "ZC",
+      "fanout": 102,
+      "reads_A": 3,
+      "per_level": [
+        2
+      ],
+      "log_B_n": 1.199,
+      "reads_per_log_B_n": 2.502,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 8,
+      "n": 256,
+      "curve": "ZC",
+      "fanout": 256,
+      "reads_A": 1,
+      "per_level": [],
+      "log_B_n": 1.0,
+      "reads_per_log_B_n": 1.0,
+      "proved_lower_bound": null
     },
     {
       "p": 12,
+      "n": 4096,
       "curve": "HC",
       "fanout": 4,
       "reads_A": 21,
+      "per_level": [
+        7,
+        6,
+        4,
+        2,
+        1
+      ],
       "log_B_n": 6.0,
-      "reads_per_log_B_n": 3.5
+      "reads_per_log_B_n": 3.5,
+      "proved_lower_bound": 5.5
     },
     {
       "p": 12,
-      "curve": "HC",
-      "fanout": 8,
-      "reads_A": 12,
-      "log_B_n": 4.0,
-      "reads_per_log_B_n": 3.0
-    },
-    {
-      "p": 12,
+      "n": 4096,
       "curve": "HC",
       "fanout": 16,
       "reads_A": 9,
+      "per_level": [
+        6,
+        2
+      ],
       "log_B_n": 3.0,
-      "reads_per_log_B_n": 3.0
+      "reads_per_log_B_n": 3.0,
+      "proved_lower_bound": 2.5
     },
     {
       "p": 12,
+      "n": 4096,
+      "curve": "HC",
+      "fanout": 64,
+      "reads_A": 5,
+      "per_level": [
+        4
+      ],
+      "log_B_n": 2.0,
+      "reads_per_log_B_n": 2.5,
+      "proved_lower_bound": 1.75
+    },
+    {
+      "p": 12,
+      "n": 4096,
+      "curve": "HC",
+      "fanout": 102,
+      "reads_A": 6,
+      "per_level": [
+        5
+      ],
+      "log_B_n": 1.798,
+      "reads_per_log_B_n": 3.336,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 12,
+      "n": 4096,
+      "curve": "HC",
+      "fanout": 256,
+      "reads_A": 3,
+      "per_level": [
+        2
+      ],
+      "log_B_n": 1.5,
+      "reads_per_log_B_n": 2.0,
+      "proved_lower_bound": 1.0
+    },
+    {
+      "p": 12,
+      "n": 4096,
       "curve": "ZC",
       "fanout": 4,
       "reads_A": 43,
+      "per_level": [
+        14,
+        13,
+        8,
+        5,
+        2
+      ],
       "log_B_n": 6.0,
-      "reads_per_log_B_n": 7.167
+      "reads_per_log_B_n": 7.167,
+      "proved_lower_bound": 4.0
     },
     {
       "p": 12,
-      "curve": "ZC",
-      "fanout": 8,
-      "reads_A": 27,
-      "log_B_n": 4.0,
-      "reads_per_log_B_n": 6.75
-    },
-    {
-      "p": 12,
+      "n": 4096,
       "curve": "ZC",
       "fanout": 16,
       "reads_A": 19,
+      "per_level": [
+        13,
+        5
+      ],
       "log_B_n": 3.0,
-      "reads_per_log_B_n": 6.333
+      "reads_per_log_B_n": 6.333,
+      "proved_lower_bound": 2.0
+    },
+    {
+      "p": 12,
+      "n": 4096,
+      "curve": "ZC",
+      "fanout": 64,
+      "reads_A": 9,
+      "per_level": [
+        8
+      ],
+      "log_B_n": 2.0,
+      "reads_per_log_B_n": 4.5,
+      "proved_lower_bound": 1.5
+    },
+    {
+      "p": 12,
+      "n": 4096,
+      "curve": "ZC",
+      "fanout": 102,
+      "reads_A": 9,
+      "per_level": [
+        8
+      ],
+      "log_B_n": 1.798,
+      "reads_per_log_B_n": 5.004,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 12,
+      "n": 4096,
+      "curve": "ZC",
+      "fanout": 256,
+      "reads_A": 6,
+      "per_level": [
+        5
+      ],
+      "log_B_n": 1.5,
+      "reads_per_log_B_n": 4.0,
+      "proved_lower_bound": 1.0
     },
     {
       "p": 16,
+      "n": 65536,
       "curve": "HC",
       "fanout": 4,
       "reads_A": 41,
+      "per_level": [
+        10,
+        10,
+        7,
+        6,
+        4,
+        2,
+        1
+      ],
       "log_B_n": 8.0,
-      "reads_per_log_B_n": 5.125
+      "reads_per_log_B_n": 5.125,
+      "proved_lower_bound": 12.25
     },
     {
       "p": 16,
-      "curve": "HC",
-      "fanout": 8,
-      "reads_A": 27,
-      "log_B_n": 5.33,
-      "reads_per_log_B_n": 5.062
-    },
-    {
-      "p": 16,
+      "n": 65536,
       "curve": "HC",
       "fanout": 16,
       "reads_A": 19,
+      "per_level": [
+        10,
+        6,
+        2
+      ],
       "log_B_n": 4.0,
-      "reads_per_log_B_n": 4.75
+      "reads_per_log_B_n": 4.75,
+      "proved_lower_bound": 5.5
     },
     {
       "p": 16,
+      "n": 65536,
+      "curve": "HC",
+      "fanout": 64,
+      "reads_A": 10,
+      "per_level": [
+        7,
+        2
+      ],
+      "log_B_n": 2.667,
+      "reads_per_log_B_n": 3.75,
+      "proved_lower_bound": 3.25
+    },
+    {
+      "p": 16,
+      "n": 65536,
+      "curve": "HC",
+      "fanout": 102,
+      "reads_A": 13,
+      "per_level": [
+        9,
+        3
+      ],
+      "log_B_n": 2.398,
+      "reads_per_log_B_n": 5.421,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 16,
+      "n": 65536,
+      "curve": "HC",
+      "fanout": 256,
+      "reads_A": 7,
+      "per_level": [
+        6
+      ],
+      "log_B_n": 2.0,
+      "reads_per_log_B_n": 3.5,
+      "proved_lower_bound": 2.5
+    },
+    {
+      "p": 16,
+      "n": 65536,
       "curve": "ZC",
       "fanout": 4,
       "reads_A": 86,
+      "per_level": [
+        20,
+        20,
+        17,
+        13,
+        8,
+        5,
+        2
+      ],
       "log_B_n": 8.0,
-      "reads_per_log_B_n": 10.75
+      "reads_per_log_B_n": 10.75,
+      "proved_lower_bound": 8.5
     },
     {
       "p": 16,
-      "curve": "ZC",
-      "fanout": 8,
-      "reads_A": 55,
-      "log_B_n": 5.33,
-      "reads_per_log_B_n": 10.312
-    },
-    {
-      "p": 16,
+      "n": 65536,
       "curve": "ZC",
       "fanout": 16,
       "reads_A": 39,
+      "per_level": [
+        20,
+        13,
+        5
+      ],
       "log_B_n": 4.0,
-      "reads_per_log_B_n": 9.75
+      "reads_per_log_B_n": 9.75,
+      "proved_lower_bound": 4.0
+    },
+    {
+      "p": 16,
+      "n": 65536,
+      "curve": "ZC",
+      "fanout": 64,
+      "reads_A": 23,
+      "per_level": [
+        17,
+        5
+      ],
+      "log_B_n": 2.667,
+      "reads_per_log_B_n": 8.625,
+      "proved_lower_bound": 2.5
+    },
+    {
+      "p": 16,
+      "n": 65536,
+      "curve": "ZC",
+      "fanout": 102,
+      "reads_A": 20,
+      "per_level": [
+        16,
+        3
+      ],
+      "log_B_n": 2.398,
+      "reads_per_log_B_n": 8.341,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 16,
+      "n": 65536,
+      "curve": "ZC",
+      "fanout": 256,
+      "reads_A": 14,
+      "per_level": [
+        13
+      ],
+      "log_B_n": 2.0,
+      "reads_per_log_B_n": 7.0,
+      "proved_lower_bound": 2.0
     },
     {
       "p": 20,
+      "n": 1048576,
       "curve": "HC",
       "fanout": 4,
       "reads_A": 69,
+      "per_level": [
+        13,
+        13,
+        12,
+        10,
+        7,
+        6,
+        4,
+        2,
+        1
+      ],
       "log_B_n": 10.0,
-      "reads_per_log_B_n": 6.9
+      "reads_per_log_B_n": 6.9,
+      "proved_lower_bound": 22.0
     },
     {
       "p": 20,
-      "curve": "HC",
-      "fanout": 8,
-      "reads_A": 47,
-      "log_B_n": 6.67,
-      "reads_per_log_B_n": 7.05
-    },
-    {
-      "p": 20,
+      "n": 1048576,
       "curve": "HC",
       "fanout": 16,
       "reads_A": 32,
+      "per_level": [
+        13,
+        10,
+        6,
+        2
+      ],
       "log_B_n": 5.0,
-      "reads_per_log_B_n": 6.4
+      "reads_per_log_B_n": 6.4,
+      "proved_lower_bound": 10.0
     },
     {
       "p": 20,
+      "n": 1048576,
+      "curve": "HC",
+      "fanout": 64,
+      "reads_A": 20,
+      "per_level": [
+        12,
+        6,
+        1
+      ],
+      "log_B_n": 3.333,
+      "reads_per_log_B_n": 6.0,
+      "proved_lower_bound": 6.25
+    },
+    {
+      "p": 20,
+      "n": 1048576,
+      "curve": "HC",
+      "fanout": 102,
+      "reads_A": 21,
+      "per_level": [
+        13,
+        7
+      ],
+      "log_B_n": 2.997,
+      "reads_per_log_B_n": 7.006,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 20,
+      "n": 1048576,
+      "curve": "HC",
+      "fanout": 256,
+      "reads_A": 13,
+      "per_level": [
+        10,
+        2
+      ],
+      "log_B_n": 2.5,
+      "reads_per_log_B_n": 5.2,
+      "proved_lower_bound": 4.0
+    },
+    {
+      "p": 20,
+      "n": 1048576,
       "curve": "ZC",
       "fanout": 4,
       "reads_A": 146,
+      "per_level": [
+        26,
+        29,
+        25,
+        20,
+        17,
+        13,
+        8,
+        5,
+        2
+      ],
       "log_B_n": 10.0,
-      "reads_per_log_B_n": 14.6
+      "reads_per_log_B_n": 14.6,
+      "proved_lower_bound": 15.0
     },
     {
       "p": 20,
-      "curve": "ZC",
-      "fanout": 8,
-      "reads_A": 94,
-      "log_B_n": 6.67,
-      "reads_per_log_B_n": 14.1
-    },
-    {
-      "p": 20,
+      "n": 1048576,
       "curve": "ZC",
       "fanout": 16,
       "reads_A": 68,
+      "per_level": [
+        29,
+        20,
+        13,
+        5
+      ],
       "log_B_n": 5.0,
-      "reads_per_log_B_n": 13.6
+      "reads_per_log_B_n": 13.6,
+      "proved_lower_bound": 7.0
+    },
+    {
+      "p": 20,
+      "n": 1048576,
+      "curve": "ZC",
+      "fanout": 64,
+      "reads_A": 41,
+      "per_level": [
+        25,
+        13,
+        2
+      ],
+      "log_B_n": 3.333,
+      "reads_per_log_B_n": 12.3,
+      "proved_lower_bound": 4.5
+    },
+    {
+      "p": 20,
+      "n": 1048576,
+      "curve": "ZC",
+      "fanout": 102,
+      "reads_A": 36,
+      "per_level": [
+        24,
+        11
+      ],
+      "log_B_n": 2.997,
+      "reads_per_log_B_n": 12.01,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 20,
+      "n": 1048576,
+      "curve": "ZC",
+      "fanout": 256,
+      "reads_A": 26,
+      "per_level": [
+        20,
+        5
+      ],
+      "log_B_n": 2.5,
+      "reads_per_log_B_n": 10.4,
+      "proved_lower_bound": 3.0
     },
     {
       "p": 24,
+      "n": 16777216,
       "curve": "HC",
       "fanout": 4,
       "reads_A": 106,
+      "per_level": [
+        16,
+        18,
+        16,
+        13,
+        12,
+        10,
+        7,
+        6,
+        4,
+        2,
+        1
+      ],
       "log_B_n": 12.0,
-      "reads_per_log_B_n": 8.833
+      "reads_per_log_B_n": 8.833,
+      "proved_lower_bound": 34.75
     },
     {
       "p": 24,
-      "curve": "HC",
-      "fanout": 8,
-      "reads_A": 67,
-      "log_B_n": 8.0,
-      "reads_per_log_B_n": 8.375
-    },
-    {
-      "p": 24,
+      "n": 16777216,
       "curve": "HC",
       "fanout": 16,
       "reads_A": 50,
+      "per_level": [
+        18,
+        13,
+        10,
+        6,
+        2
+      ],
       "log_B_n": 6.0,
-      "reads_per_log_B_n": 8.333
+      "reads_per_log_B_n": 8.333,
+      "proved_lower_bound": 16.0
     },
     {
       "p": 24,
+      "n": 16777216,
+      "curve": "HC",
+      "fanout": 64,
+      "reads_A": 31,
+      "per_level": [
+        16,
+        10,
+        4
+      ],
+      "log_B_n": 4.0,
+      "reads_per_log_B_n": 7.75,
+      "proved_lower_bound": 10.0
+    },
+    {
+      "p": 24,
+      "n": 16777216,
+      "curve": "HC",
+      "fanout": 102,
+      "reads_A": 32,
+      "per_level": [
+        17,
+        11,
+        3
+      ],
+      "log_B_n": 3.597,
+      "reads_per_log_B_n": 8.897,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 24,
+      "n": 16777216,
+      "curve": "HC",
+      "fanout": 256,
+      "reads_A": 20,
+      "per_level": [
+        13,
+        6
+      ],
+      "log_B_n": 3.0,
+      "reads_per_log_B_n": 6.667,
+      "proved_lower_bound": 7.0
+    },
+    {
+      "p": 24,
+      "n": 16777216,
       "curve": "ZC",
       "fanout": 4,
       "reads_A": 219,
+      "per_level": [
+        32,
+        35,
+        32,
+        29,
+        25,
+        20,
+        17,
+        13,
+        8,
+        5,
+        2
+      ],
       "log_B_n": 12.0,
-      "reads_per_log_B_n": 18.25
+      "reads_per_log_B_n": 18.25,
+      "proved_lower_bound": 23.5
     },
     {
       "p": 24,
-      "curve": "ZC",
-      "fanout": 8,
-      "reads_A": 140,
-      "log_B_n": 8.0,
-      "reads_per_log_B_n": 17.5
-    },
-    {
-      "p": 24,
+      "n": 16777216,
       "curve": "ZC",
       "fanout": 16,
       "reads_A": 103,
+      "per_level": [
+        35,
+        29,
+        20,
+        13,
+        5
+      ],
       "log_B_n": 6.0,
-      "reads_per_log_B_n": 17.167
+      "reads_per_log_B_n": 17.167,
+      "proved_lower_bound": 11.0
+    },
+    {
+      "p": 24,
+      "n": 16777216,
+      "curve": "ZC",
+      "fanout": 64,
+      "reads_A": 61,
+      "per_level": [
+        32,
+        20,
+        8
+      ],
+      "log_B_n": 4.0,
+      "reads_per_log_B_n": 15.25,
+      "proved_lower_bound": 7.0
+    },
+    {
+      "p": 24,
+      "n": 16777216,
+      "curve": "ZC",
+      "fanout": 102,
+      "reads_A": 59,
+      "per_level": [
+        33,
+        19,
+        6
+      ],
+      "log_B_n": 3.597,
+      "reads_per_log_B_n": 16.403,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 24,
+      "n": 16777216,
+      "curve": "ZC",
+      "fanout": 256,
+      "reads_A": 43,
+      "per_level": [
+        29,
+        13
+      ],
+      "log_B_n": 3.0,
+      "reads_per_log_B_n": 14.333,
+      "proved_lower_bound": 5.0
+    },
+    {
+      "p": 28,
+      "n": 268435456,
+      "curve": "HC",
+      "fanout": 4,
+      "reads_A": 150,
+      "per_level": [
+        19,
+        22,
+        19,
+        18,
+        16,
+        13,
+        12,
+        10,
+        7,
+        6,
+        4,
+        2,
+        1
+      ],
+      "log_B_n": 14.0,
+      "reads_per_log_B_n": 10.714,
+      "proved_lower_bound": 50.5
+    },
+    {
+      "p": 28,
+      "n": 268435456,
+      "curve": "HC",
+      "fanout": 16,
+      "reads_A": 72,
+      "per_level": [
+        22,
+        18,
+        13,
+        10,
+        6,
+        2
+      ],
+      "log_B_n": 7.0,
+      "reads_per_log_B_n": 10.286,
+      "proved_lower_bound": 23.5
+    },
+    {
+      "p": 28,
+      "n": 268435456,
+      "curve": "HC",
+      "fanout": 64,
+      "reads_A": 42,
+      "per_level": [
+        19,
+        13,
+        7,
+        2
+      ],
+      "log_B_n": 4.667,
+      "reads_per_log_B_n": 9.0,
+      "proved_lower_bound": 14.5
+    },
+    {
+      "p": 28,
+      "n": 268435456,
+      "curve": "HC",
+      "fanout": 102,
+      "reads_A": 47,
+      "per_level": [
+        21,
+        15,
+        8,
+        2
+      ],
+      "log_B_n": 4.196,
+      "reads_per_log_B_n": 11.2,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 28,
+      "n": 268435456,
+      "curve": "HC",
+      "fanout": 256,
+      "reads_A": 31,
+      "per_level": [
+        18,
+        10,
+        2
+      ],
+      "log_B_n": 3.5,
+      "reads_per_log_B_n": 8.857,
+      "proved_lower_bound": 10.0
+    },
+    {
+      "p": 28,
+      "n": 268435456,
+      "curve": "ZC",
+      "fanout": 4,
+      "reads_A": 311,
+      "per_level": [
+        38,
+        43,
+        41,
+        37,
+        32,
+        29,
+        25,
+        20,
+        17,
+        13,
+        8,
+        5,
+        2
+      ],
+      "log_B_n": 14.0,
+      "reads_per_log_B_n": 22.214,
+      "proved_lower_bound": 34.0
+    },
+    {
+      "p": 28,
+      "n": 268435456,
+      "curve": "ZC",
+      "fanout": 16,
+      "reads_A": 148,
+      "per_level": [
+        43,
+        37,
+        29,
+        20,
+        13,
+        5
+      ],
+      "log_B_n": 7.0,
+      "reads_per_log_B_n": 21.143,
+      "proved_lower_bound": 16.0
+    },
+    {
+      "p": 28,
+      "n": 268435456,
+      "curve": "ZC",
+      "fanout": 64,
+      "reads_A": 93,
+      "per_level": [
+        41,
+        29,
+        17,
+        5
+      ],
+      "log_B_n": 4.667,
+      "reads_per_log_B_n": 19.929,
+      "proved_lower_bound": 10.0
+    },
+    {
+      "p": 28,
+      "n": 268435456,
+      "curve": "ZC",
+      "fanout": 102,
+      "reads_A": 84,
+      "per_level": [
+        40,
+        27,
+        14,
+        2
+      ],
+      "log_B_n": 4.196,
+      "reads_per_log_B_n": 20.017,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 28,
+      "n": 268435456,
+      "curve": "ZC",
+      "fanout": 256,
+      "reads_A": 63,
+      "per_level": [
+        37,
+        20,
+        5
+      ],
+      "log_B_n": 3.5,
+      "reads_per_log_B_n": 18.0,
+      "proved_lower_bound": 7.0
+    },
+    {
+      "p": 32,
+      "n": 4294967296,
+      "curve": "HC",
+      "fanout": 4,
+      "reads_A": 202,
+      "per_level": [
+        22,
+        25,
+        24,
+        22,
+        19,
+        18,
+        16,
+        13,
+        12,
+        10,
+        7,
+        6,
+        4,
+        2,
+        1
+      ],
+      "log_B_n": 16.0,
+      "reads_per_log_B_n": 12.625,
+      "proved_lower_bound": 69.25
+    },
+    {
+      "p": 32,
+      "n": 4294967296,
+      "curve": "HC",
+      "fanout": 16,
+      "reads_A": 97,
+      "per_level": [
+        25,
+        22,
+        18,
+        13,
+        10,
+        6,
+        2
+      ],
+      "log_B_n": 8.0,
+      "reads_per_log_B_n": 12.125,
+      "proved_lower_bound": 32.5
+    },
+    {
+      "p": 32,
+      "n": 4294967296,
+      "curve": "HC",
+      "fanout": 64,
+      "reads_A": 62,
+      "per_level": [
+        24,
+        18,
+        12,
+        6,
+        1
+      ],
+      "log_B_n": 5.333,
+      "reads_per_log_B_n": 11.625,
+      "proved_lower_bound": 20.5
+    },
+    {
+      "p": 32,
+      "n": 4294967296,
+      "curve": "HC",
+      "fanout": 102,
+      "reads_A": 61,
+      "per_level": [
+        25,
+        19,
+        11,
+        5
+      ],
+      "log_B_n": 4.796,
+      "reads_per_log_B_n": 12.719,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 32,
+      "n": 4294967296,
+      "curve": "HC",
+      "fanout": 256,
+      "reads_A": 42,
+      "per_level": [
+        22,
+        13,
+        6
+      ],
+      "log_B_n": 4.0,
+      "reads_per_log_B_n": 10.5,
+      "proved_lower_bound": 14.5
+    },
+    {
+      "p": 32,
+      "n": 4294967296,
+      "curve": "ZC",
+      "fanout": 4,
+      "reads_A": 417,
+      "per_level": [
+        44,
+        50,
+        49,
+        44,
+        41,
+        37,
+        32,
+        29,
+        25,
+        20,
+        17,
+        13,
+        8,
+        5,
+        2
+      ],
+      "log_B_n": 16.0,
+      "reads_per_log_B_n": 26.062,
+      "proved_lower_bound": 46.5
+    },
+    {
+      "p": 32,
+      "n": 4294967296,
+      "curve": "ZC",
+      "fanout": 16,
+      "reads_A": 199,
+      "per_level": [
+        50,
+        44,
+        37,
+        29,
+        20,
+        13,
+        5
+      ],
+      "log_B_n": 8.0,
+      "reads_per_log_B_n": 24.875,
+      "proved_lower_bound": 22.0
+    },
+    {
+      "p": 32,
+      "n": 4294967296,
+      "curve": "ZC",
+      "fanout": 64,
+      "reads_A": 127,
+      "per_level": [
+        49,
+        37,
+        25,
+        13,
+        2
+      ],
+      "log_B_n": 5.333,
+      "reads_per_log_B_n": 23.812,
+      "proved_lower_bound": 14.0
+    },
+    {
+      "p": 32,
+      "n": 4294967296,
+      "curve": "ZC",
+      "fanout": 102,
+      "reads_A": 113,
+      "per_level": [
+        47,
+        35,
+        21,
+        9
+      ],
+      "log_B_n": 4.796,
+      "reads_per_log_B_n": 23.562,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 32,
+      "n": 4294967296,
+      "curve": "ZC",
+      "fanout": 256,
+      "reads_A": 87,
+      "per_level": [
+        44,
+        29,
+        13
+      ],
+      "log_B_n": 4.0,
+      "reads_per_log_B_n": 21.75,
+      "proved_lower_bound": 10.0
+    },
+    {
+      "p": 36,
+      "n": 68719476736,
+      "curve": "HC",
+      "fanout": 4,
+      "reads_A": 263,
+      "per_level": [
+        25,
+        30,
+        28,
+        25,
+        24,
+        22,
+        19,
+        18,
+        16,
+        13,
+        12,
+        10,
+        7,
+        6,
+        4,
+        2,
+        1
+      ],
+      "log_B_n": 18.0,
+      "reads_per_log_B_n": 14.611,
+      "proved_lower_bound": 91.0
+    },
+    {
+      "p": 36,
+      "n": 68719476736,
+      "curve": "HC",
+      "fanout": 16,
+      "reads_A": 127,
+      "per_level": [
+        30,
+        25,
+        22,
+        18,
+        13,
+        10,
+        6,
+        2
+      ],
+      "log_B_n": 9.0,
+      "reads_per_log_B_n": 14.111,
+      "proved_lower_bound": 43.0
+    },
+    {
+      "p": 36,
+      "n": 68719476736,
+      "curve": "HC",
+      "fanout": 64,
+      "reads_A": 81,
+      "per_level": [
+        28,
+        22,
+        16,
+        10,
+        4
+      ],
+      "log_B_n": 6.0,
+      "reads_per_log_B_n": 13.5,
+      "proved_lower_bound": 27.25
+    },
+    {
+      "p": 36,
+      "n": 68719476736,
+      "curve": "HC",
+      "fanout": 102,
+      "reads_A": 81,
+      "per_level": [
+        29,
+        23,
+        16,
+        9,
+        3
+      ],
+      "log_B_n": 5.395,
+      "reads_per_log_B_n": 15.013,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 36,
+      "n": 68719476736,
+      "curve": "HC",
+      "fanout": 256,
+      "reads_A": 56,
+      "per_level": [
+        25,
+        18,
+        10,
+        2
+      ],
+      "log_B_n": 4.5,
+      "reads_per_log_B_n": 12.444,
+      "proved_lower_bound": 19.0
+    },
+    {
+      "p": 36,
+      "n": 68719476736,
+      "curve": "ZC",
+      "fanout": 4,
+      "reads_A": 541,
+      "per_level": [
+        50,
+        59,
+        56,
+        53,
+        49,
+        44,
+        41,
+        37,
+        32,
+        29,
+        25,
+        20,
+        17,
+        13,
+        8,
+        5,
+        2
+      ],
+      "log_B_n": 18.0,
+      "reads_per_log_B_n": 30.056,
+      "proved_lower_bound": 61.0
+    },
+    {
+      "p": 36,
+      "n": 68719476736,
+      "curve": "ZC",
+      "fanout": 16,
+      "reads_A": 261,
+      "per_level": [
+        59,
+        53,
+        44,
+        37,
+        29,
+        20,
+        13,
+        5
+      ],
+      "log_B_n": 9.0,
+      "reads_per_log_B_n": 29.0,
+      "proved_lower_bound": 29.0
+    },
+    {
+      "p": 36,
+      "n": 68719476736,
+      "curve": "ZC",
+      "fanout": 64,
+      "reads_A": 161,
+      "per_level": [
+        56,
+        44,
+        32,
+        20,
+        8
+      ],
+      "log_B_n": 6.0,
+      "reads_per_log_B_n": 26.833,
+      "proved_lower_bound": 18.5
+    },
+    {
+      "p": 36,
+      "n": 68719476736,
+      "curve": "ZC",
+      "fanout": 102,
+      "reads_A": 149,
+      "per_level": [
+        56,
+        43,
+        30,
+        16,
+        3
+      ],
+      "log_B_n": 5.395,
+      "reads_per_log_B_n": 27.616,
+      "proved_lower_bound": null
+    },
+    {
+      "p": 36,
+      "n": 68719476736,
+      "curve": "ZC",
+      "fanout": 256,
+      "reads_A": 116,
+      "per_level": [
+        53,
+        37,
+        20,
+        5
+      ],
+      "log_B_n": 4.5,
+      "reads_per_log_B_n": 25.778,
+      "proved_lower_bound": 13.0
     }
   ],
   "sla_and_baselines": {
     "HC": {
-      "n_points": 262144,
+      "n_points": 10000000,
       "fanout": 102,
-      "hist_ell": 8,
+      "hist_ell": 10,
       "queries": 400,
       "U_hist_cert": {
         "violations": 0,
         "violation_pct": 0.0,
-        "mean_slack": 1.842,
-        "median_slack": 1.727,
-        "sla_tau_pages": 30.0,
-        "sla_safe_recall_pct": 75.89,
-        "sla_false_admission_pct": 0.0
+        "mean_slack": 1.365,
+        "median_slack": 1.128,
+        "sla_tau_pages": 1226.6,
+        "sla_safe_recall_pct": 98.93,
+        "sla_false_admission_pct": 0.0,
+        "sla_breach_count": 0
       },
       "BlockBox_V_ell": {
         "violations": 0,
         "violation_pct": 0.0,
-        "mean_slack": 1.013,
-        "median_slack": 1.0,
-        "sla_tau_pages": 30.0,
-        "sla_safe_recall_pct": 99.65,
-        "sla_false_admission_pct": 0.0
+        "mean_slack": 1.022,
+        "median_slack": 1.01,
+        "sla_tau_pages": 1226.6,
+        "sla_safe_recall_pct": 99.64,
+        "sla_false_admission_pct": 0.0,
+        "sla_breach_count": 0
+      },
+      "H_Local_Uniform": {
+        "violations": 273,
+        "violation_pct": 68.25,
+        "mean_slack": 0.941,
+        "median_slack": 0.985,
+        "sla_tau_pages": 1226.6,
+        "sla_safe_recall_pct": 100.0,
+        "sla_false_admission_pct": 0.0,
+        "sla_breach_count": 0
+      },
+      "TS96_density": {
+        "violations": 170,
+        "violation_pct": 42.5,
+        "mean_slack": 4.672,
+        "median_slack": 1.171,
+        "sla_tau_pages": 1226.6,
+        "sla_safe_recall_pct": 95.0,
+        "sla_false_admission_pct": 11.33,
+        "sla_breach_count": 34
       },
       "RSR_bound": {
         "violations": 0,
         "violation_pct": 0.0,
-        "mean_slack": 37.807,
-        "median_slack": 21.272,
-        "sla_tau_pages": 30.0,
+        "mean_slack": 29.301,
+        "median_slack": 6.773,
+        "sla_tau_pages": 1226.6,
         "sla_safe_recall_pct": 0.0,
-        "sla_false_admission_pct": 0.0
-      },
-      "TS96_density": {
-        "violations": 206,
-        "violation_pct": 51.5,
-        "mean_slack": 4.331,
-        "median_slack": 0.961,
-        "sla_tau_pages": 30.0,
-        "sla_safe_recall_pct": 70.92,
-        "sla_false_admission_pct": 0.0
+        "sla_false_admission_pct": 0.0,
+        "sla_breach_count": 0
       }
     },
     "ZC": {
-      "n_points": 262144,
+      "n_points": 10000000,
       "fanout": 102,
-      "hist_ell": 8,
+      "hist_ell": 10,
       "queries": 400,
       "U_hist_cert": {
         "violations": 0,
         "violation_pct": 0.0,
-        "mean_slack": 1.857,
-        "median_slack": 1.551,
-        "sla_tau_pages": 35.3,
-        "sla_safe_recall_pct": 77.5,
-        "sla_false_admission_pct": 0.0
+        "mean_slack": 1.292,
+        "median_slack": 1.107,
+        "sla_tau_pages": 1253.2,
+        "sla_safe_recall_pct": 98.93,
+        "sla_false_admission_pct": 0.0,
+        "sla_breach_count": 0
       },
       "BlockBox_V_ell": {
         "violations": 0,
         "violation_pct": 0.0,
-        "mean_slack": 1.013,
-        "median_slack": 1.0,
-        "sla_tau_pages": 35.3,
+        "mean_slack": 1.02,
+        "median_slack": 1.008,
+        "sla_tau_pages": 1253.2,
+        "sla_safe_recall_pct": 99.29,
+        "sla_false_admission_pct": 0.0,
+        "sla_breach_count": 0
+      },
+      "H_Local_Uniform": {
+        "violations": 275,
+        "violation_pct": 68.75,
+        "mean_slack": 0.919,
+        "median_slack": 0.975,
+        "sla_tau_pages": 1253.2,
         "sla_safe_recall_pct": 100.0,
-        "sla_false_admission_pct": 0.0
+        "sla_false_admission_pct": 0.0,
+        "sla_breach_count": 0
+      },
+      "TS96_density": {
+        "violations": 177,
+        "violation_pct": 44.25,
+        "mean_slack": 3.965,
+        "median_slack": 1.141,
+        "sla_tau_pages": 1253.2,
+        "sla_safe_recall_pct": 95.0,
+        "sla_false_admission_pct": 11.33,
+        "sla_breach_count": 34
       },
       "RSR_bound": {
         "violations": 0,
         "violation_pct": 0.0,
-        "mean_slack": 59.29,
-        "median_slack": 22.647,
-        "sla_tau_pages": 35.3,
+        "mean_slack": 35.65,
+        "median_slack": 9.708,
+        "sla_tau_pages": 1253.2,
         "sla_safe_recall_pct": 0.0,
-        "sla_false_admission_pct": 0.0
+        "sla_false_admission_pct": 0.0,
+        "sla_breach_count": 0
+      }
+    }
+  },
+  "nyc_packed_tree_table5": {
+    "n_records": 10000000,
+    "fanout_B": 102,
+    "hist_ell": 10,
+    "curves": {
+      "HC": {
+        "queries": 3904,
+        "leaf_area_n2": 1.34,
+        "leaf_perim_n": 977.0,
+        "default_mean_A": 180.4,
+        "overall_mean_A": 3544.8,
+        "mean_slack_U_k": 7.24,
+        "mean_slack_U_H": 2.15,
+        "p95_slack_U_H": 4.71,
+        "mean_slack_all_pos": 61.9,
+        "mean_slack_RSR": 96.3,
+        "violations": 0,
+        "elapsed_sec": 551.74
       },
-      "TS96_density": {
-        "violations": 205,
-        "violation_pct": 51.25,
-        "mean_slack": 5.737,
-        "median_slack": 0.931,
-        "sla_tau_pages": 35.3,
-        "sla_safe_recall_pct": 70.36,
-        "sla_false_admission_pct": 1.5
+      "ZC": {
+        "queries": 3904,
+        "leaf_area_n2": 2.82,
+        "leaf_perim_n": 1398.0,
+        "default_mean_A": 191.0,
+        "overall_mean_A": 3565.7,
+        "mean_slack_U_k": 6.15,
+        "mean_slack_U_H": 1.75,
+        "p95_slack_U_H": 3.29,
+        "mean_slack_all_pos": 45.2,
+        "mean_slack_RSR": 104.2,
+        "violations": 0,
+        "elapsed_sec": 235.42
       }
     }
   }
