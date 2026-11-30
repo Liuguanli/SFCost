@@ -26,15 +26,15 @@
   <tr>
     <td width="33%" valign="top">
       <b>⚡ Sub-Microsecond O(p) Core</b><br>
-      <sub>Computes exact 2D Hilbert local cost in <b>1.2–3.2 µs</b> (up to <b>1,240,000× faster</b> than Lawder–King run enumeration at <i>p</i>=32, and <b>401×–6,121×</b> faster on 4D cubes) in checked 416-bit C11 arithmetic.</sub>
+      <sub>Computes exact 2D Hilbert local cost in <b>1.2–3.2 µs</b> (up to <b>1,240,000× faster</b> than Lawder–King run enumeration at <i>p</i>=32, <b>843×</b> faster than Moore stepping, and practical up to <b>6D</b> via <b>&lt;0.009%</b> active-state sparsity) in checked 416-bit C11 arithmetic.</sub>
     </td>
     <td width="33%" valign="top">
       <b>🛡️ Certified R-Tree I/O Bounds</b><br>
-      <sub>Replaces position-blind full-line bounds with localized runs and exterior separators: <b>0 violations across 312,320 searches</b> on up to 62.2M spatial records (<b>1.6–3.1×</b> mean slack vs. <b>96–691×</b> for RSR).</sub>
+      <sub>C-native <i>U</i><sub>π</sub>(<i>Q</i>; 𝓗) runs in <b>0.22–0.63 ms</b> with <b>0 violations across 351,360 searches</b> up to 62.2M records (<b>1.6–3.1×</b> mean slack vs. <b>96–691×</b> for RSR, <b>98.9%</b> 10M SLA recall, and exact virtual empty-cell scaling verified to <i>p</i>=36 / 68.7B records).</sub>
     </td>
     <td width="34%" valign="top">
-      <b>🚀 74%–95% Lakehouse Pruning</b><br>
-      <sub>Two-pass Java/Spark advisor models row-group <i>run absorption</i> to rank 10M–60M-row <b>Parquet</b>, <b>Apache Hudi</b>, <b>Iceberg</b>, and <b>Delta Lake</b> layouts without trial writes—achieving <b>0% byte regret</b> and <b>3.3–10.5× faster SQL</b>.</sub>
+      <b>🚀 52%–93% Lakehouse Pruning</b><br>
+      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, incremental Δ𝓗, zero-rescan <i>N</i>→2<i>N</i> doubling) achieve <b>0% byte regret</b> across <b>1M–600M-row (SF1–SF100) Parquet</b> and <b>174 16–128 MB Hudi, Iceberg, and Delta Lake</b> tables (<b>1.7–27.2×</b> cold DuckDB & <b>1.5–5.8×</b> native Spark SQL).</sub>
     </td>
   </tr>
 </table>
@@ -73,6 +73,43 @@
 <p align="center">
   <img src="docs/assets/key-results-overview.png" width="100%" alt="SFCost Key Experimental Results: Speedup, R-Tree Bound Slack, and Lakehouse Byte Pruning">
 </p>
+
+<details open>
+<summary><b>Full Benchmark Plots (C11 Counters, 10M R-Tree SLA, Cold Parquet, Hudi/Iceberg/Delta, SF1–SF100 Crossover & Dynamic Maintenance)</b></summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/eval_cost_speed.png" width="98%" alt="C O(p) Local-Cost Speed vs Run Enumeration and Moore"><br>
+      <sub><b>C11 Cost Speed (<i>p</i>=8..32 & <i>d</i>=2..6):</b> Flat µs latency up to 1.24M× faster than enumeration</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/eval_rs_mechanisms.png" width="98%" alt="R-Tree Mechanisms: Ablation, 10M SLA Admit, and p=36 Empty-Cell Scaling"><br>
+      <sub><b>Packed R-Tree Mechanisms:</b> 3.1× slack, 98.9% 10M SLA recall, and Lemma 8 verified to <i>p</i>=36</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/eval_pq_multicol.png" width="98%" alt="14M NYC and 60M SF10 Cold Parquet Selection"><br>
+      <sub><b>Cold Parquet Selection (14M NYC & 60M SF10):</b> 0% byte regret and ρ=0.999 cost tracking</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/eval_engines_bytecut.png" width="98%" alt="10M Hudi, Iceberg, and Delta Byte-Cut Layouts"><br>
+      <sub><b>Hudi · Iceberg · Delta (16–128 MB RGs):</b> 0% regret across 36 configs; Cold DuckDB & Native Spark SQL</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/eval_scale_dynamic.png" width="98%" alt="SF1-100 Scale Crossover and D1-D2 Dynamic Maintenance"><br>
+      <sub><b>Scale Crossover & Dynamic Maintenance:</b> LINEAR→HILBERT at SF*=10 (600M rows) & 45% lower stream I/O</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/eval_hudi_multidim.png" width="98%" alt="Hudi Q1-Q6 Archetypes, 4-Phase Shift, and d=1..6 Dilution"><br>
+      <sub><b>Hudi Workloads & <i>d</i>=1..6 Scaling:</b> Boolean <i>V</i><sub>∪</sub> (0% regret), 6.8 ms shift rescore & <i>M</i><sup>1/<i>d</i></sup> dilution</sub>
+    </td>
+  </tr>
+</table>
+</details>
 
 ## Choose Your Entrypoint
 
