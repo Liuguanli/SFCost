@@ -62,7 +62,7 @@ from tools.eval_rankspace_bounds import DEFAULT, OUT, PackedTree, RankSpace, loa
 from tools.paper_fonts import PLOT_SIZES, rc as paper_rc  # noqa: E402
 
 PAPER_FIGS = Path(__file__).resolve().parents[1] / "paper" / "figs"
-NAMES = {"uniform": "Uniform", "skew": "Skew", "osm": "OSM", "tiger": "Tiger", "nyc": "NYC", "aus": "AUS"}
+NAMES = {"uniform": "Uniform", "skew": "Skew", "osm": "US", "tiger": "Tiger", "nyc": "NYC", "aus": "AUS"}
 RSR_COLOR = "#DC267F"  # the dotted RSR line of Figure fig:rankspace_bounds (RSR_COLOR in paper/generate_demos.py)
 LINES = [
     ("A", "actual reads $A$", dict(color="black", lw=1.2)),

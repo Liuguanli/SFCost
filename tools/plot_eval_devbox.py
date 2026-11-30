@@ -49,12 +49,12 @@ DOCS_ASSETS = ROOT / "docs" / "assets"
 
 # PVLDB exact single-column canvas geometry (241.2 pt width = 3.35 in)
 COL_W = 3.35
-PAIR_H = 2.04  # Crisp balanced height so both tectonic and pdflatex fit exact 12 body pages
+PAIR_H = 1.92  # Crisp balanced height so both tectonic and pdflatex fit exact 12 body pages
 
 # Shared row vertical coordinates [y0, y1] in figure fraction across all 2x2 figures (Figs 10-14)
-ROW0_Y = (0.616, 0.824)  # Top panels: [0.824..0.996] gives clean air between Row0 headers and top legend
-ROW1_Y = (0.138, 0.346)  # Bottom panels: [0.346..0.616] gives clean air for Row0 xticks, mid legends, Row1 headers
-MID_LEG_Y = 0.485
+ROW0_Y = (0.622, 0.822)  # Top panels: [0.822..0.996] gives clean air between Row0 headers and top legend
+ROW1_Y = (0.144, 0.344)  # Bottom panels: [0.344..0.622] gives clean air for Row0 xticks, mid legends, Row1 headers
+MID_LEG_Y = 0.486
 TOP_LEG_Y = 0.996
 
 CURVE_COLORS = {

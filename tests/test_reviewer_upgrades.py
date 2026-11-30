@@ -12,6 +12,7 @@ from tools.eval_c_cert_and_dims import (
 )
 from tools.eval_hudi_workloads import _score_disjunctive_v_union
 from tools.eval_rankspace_bounds import Histogram, PackedTree, RankSpace, certificate_levels
+from tools.eval_r2_bmc_pool_and_sla import _encode_curve_keys_2d, _exact_rg_boxes_from_rows, _generate_20_curve_specs, _score10_boxes_for_curve
 from tools.eval_r2_proofs_and_str import verify_lemma7_state_space, verify_lemma8_zc_cut_formula
 from tools.eval_rtree_upgrades import exact_virtual_lemma8_reads
 from tools.eval_scale_and_dynamic import (
@@ -130,6 +131,23 @@ class ReviewerUpgradesTest(unittest.TestCase):
         self.assertLessEqual(l7["max_spatial_configs_observed_per_depth"], 25)
         l8 = verify_lemma8_zc_cut_formula()
         self.assertEqual(l8["empty_bridge_subtiles_verified"], ["(0,2)", "(1,2)", "(0,3)"])
+
+        # Verify 20-curve LBMC generator produces valid 2p-bit patterns with 0 block-box violations
+        specs = _generate_20_curve_specs(14)
+        self.assertEqual(len(specs), 20)
+        rng = np.random.default_rng(9)
+        gx = rng.integers(0, 1 << 14, size=1024, dtype=np.int64)
+        gy = rng.integers(0, 1 << 14, size=1024, dtype=np.int64)
+        h10 = np.bincount(((gx >> 4) << 10) | (gy >> 4), minlength=1 << 20).reshape(1024, 1024)
+        for cname, cspec in specs:
+            if cname == "LINEAR":
+                continue
+            pb = _score10_boxes_for_curve(cspec, 14, h10, rg_rows=128)
+            ab = _exact_rg_boxes_from_rows(gx, gy, _encode_curve_keys_2d(cspec, 14, gx, gy), rg_rows=128)
+            self.assertTrue(bool(np.all(pb[:, 0] <= ab[:, 0])))
+            self.assertTrue(bool(np.all(pb[:, 1] <= ab[:, 1])))
+            self.assertTrue(bool(np.all(pb[:, 2] >= ab[:, 2])))
+            self.assertTrue(bool(np.all(pb[:, 3] >= ab[:, 3])))
 
 
 if __name__ == "__main__":
