@@ -203,6 +203,7 @@ assert zc.count_many([((2, 2), (4, 5)), ((0, 0), (8, 8))]) == [4, 0]
 
 | Guide | Topics Covered |
 |---|---|
+| [`docs/formal-proofs-and-operators.md`](docs/formal-proofs-and-operators.md) | Step-by-step expanded proofs (`Lemma 7`, `Lemma 8` ZC cut $C'_j$), summary-algebra operators ($V_\cup, V_\ell^{(d)}, \Delta\mathcal H, N{\to}2N, \mathcal H_{\mathrm{live}}$), and `WAIR`/`AutoLiquid` baseline specs |
 | [`AGENTS.md`](AGENTS.md) | AI agent entrypoint routing, API invariants, and workspace rules |
 | [`docs/usage-and-compatibility.md`](docs/usage-and-compatibility.md) | Curve axis/bit conventions, batching, `max_states`, 2D/3D plotting, and legacy callers |
 | [`docs/reproducing-experiments.md`](docs/reproducing-experiments.md) | Cross-OS setup matrix, individual paper harnesses, artifact policy, and troubleshooting |

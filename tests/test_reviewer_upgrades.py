@@ -12,6 +12,7 @@ from tools.eval_c_cert_and_dims import (
 )
 from tools.eval_hudi_workloads import _score_disjunctive_v_union
 from tools.eval_rankspace_bounds import Histogram, PackedTree, RankSpace, certificate_levels
+from tools.eval_r2_proofs_and_str import verify_lemma7_state_space, verify_lemma8_zc_cut_formula
 from tools.eval_rtree_upgrades import exact_virtual_lemma8_reads
 from tools.eval_scale_and_dynamic import (
     _bboxes_from_hist2d, _dyadic_double_histogram_zero_rescan, _skilling_hilbert_keys_nd,
@@ -122,6 +123,13 @@ class ReviewerUpgradesTest(unittest.TestCase):
             f.write_bytes(b"x" * 8192)
             info = evict_os_page_cache([f])
             self.assertEqual(info["files_requested"], 1)
+
+    def test_lemma7_and_lemma8_zc_cut_congruences(self):
+        l7 = verify_lemma7_state_space(p=8, n_queries=200)
+        self.assertTrue(l7["verified_5_classes_exhaustive"])
+        self.assertLessEqual(l7["max_spatial_configs_observed_per_depth"], 25)
+        l8 = verify_lemma8_zc_cut_formula()
+        self.assertEqual(l8["empty_bridge_subtiles_verified"], ["(0,2)", "(1,2)", "(0,3)"])
 
 
 if __name__ == "__main__":

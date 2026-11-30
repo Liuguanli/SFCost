@@ -574,7 +574,8 @@ def benchmark_nd_counters_and_moore(cdll_cert: ctypes.CDLL, cdll_enum: ctypes.CD
 
 def run_c_cert_and_dims(mode: str = "smoke", out_dir: Optional[Path] = None) -> Dict[str, Any]:
     t0 = time.perf_counter()
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    td_kw = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
+    with tempfile.TemporaryDirectory(**td_kw) as tmp:
         cdll_cert, cdll_enum, cc_meta = compile_c_libs(Path(tmp))
         exact_2d_checks = verify_c_rect_costs_exact(cdll_cert)
         cert_rep = benchmark_c_certificate(cdll_cert, mode)

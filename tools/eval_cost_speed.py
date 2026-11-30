@@ -354,7 +354,8 @@ def run(run_dir, output, repeats, panels, dataset="osm"):
         (output / snapshot).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, output / snapshot)
         base["source_snapshots"][str(path)] = str(snapshot)
-    with tempfile.TemporaryDirectory(prefix="sfc_run_enum_", ignore_cleanup_errors=True) as directory:
+    td_kw = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
+    with tempfile.TemporaryDirectory(prefix="sfc_run_enum_", **td_kw) as directory:
         count, base["baseline_build"] = build(directory)
         for panel in panels:
             load = os.getloadavg() if hasattr(os, "getloadavg") else None

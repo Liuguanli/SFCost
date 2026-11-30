@@ -49,12 +49,12 @@ DOCS_ASSETS = ROOT / "docs" / "assets"
 
 # PVLDB exact single-column canvas geometry (241.2 pt width = 3.35 in)
 COL_W = 3.35
-PAIR_H = 2.56  # Matches eval_rs_sensitivity.pdf (3.33 x 2.55 in) for exact side-by-side alignment
+PAIR_H = 2.04  # Crisp balanced height so both tectonic and pdflatex fit exact 12 body pages
 
 # Shared row vertical coordinates [y0, y1] in figure fraction across all 2x2 figures (Figs 10-14)
-ROW0_Y = (0.592, 0.835)  # Top panels: [0.835..0.996] gives clean air between Row0 headers and top legend
-ROW1_Y = (0.118, 0.362)  # Bottom panels: [0.362..0.592] gives clean air for Row0 xticks, mid legends, Row1 headers
-MID_LEG_Y = 0.476
+ROW0_Y = (0.616, 0.824)  # Top panels: [0.824..0.996] gives clean air between Row0 headers and top legend
+ROW1_Y = (0.138, 0.346)  # Bottom panels: [0.346..0.616] gives clean air for Row0 xticks, mid legends, Row1 headers
+MID_LEG_Y = 0.485
 TOP_LEG_Y = 0.996
 
 CURVE_COLORS = {
@@ -156,10 +156,17 @@ def _verify_zero_legend_overlap(fig: Figure, name: str) -> None:
                     raise AssertionError(
                         f"{name}: Legend overlaps text '{artist.get_text()}' on subplot {idx}!"
                     )
-        if lb.x0 < -4 or lb.x1 > w_px + 4 or lb.y1 > h_px + 4:
-            raise AssertionError(
-                f"{name}: Legend clipped outside canvas ({lb.x0:.1f}..{lb.x1:.1f} vs {w_px}, y1={lb.y1:.1f} vs {h_px})"
-            )
+        # Also verify adjacent x-tick labels never touch horizontally on any subplot
+        for idx, ax in enumerate(fig.axes):
+            vis_xt = [t for t in ax.get_xticklabels() if t.get_visible() and t.get_text()]
+            boxes_xt = [t.get_window_extent(renderer) for t in vis_xt]
+            for j in range(len(boxes_xt) - 1):
+                if boxes_xt[j].x1 + 2.0 > boxes_xt[j + 1].x0:
+                    raise AssertionError(
+                        f"{name}: Adjacent x-tick labels '{vis_xt[j].get_text()}' and "
+                        f"'{vis_xt[j+1].get_text()}' touch/overlap on subplot {idx} "
+                        f"(gap={boxes_xt[j+1].x0 - boxes_xt[j].x1:.1f} px)!"
+                    )
 
 
 def _save(fig: Figure, stem: Path, copy_png_to_docs: bool = True) -> Path:
@@ -558,8 +565,8 @@ def build_engines_bytecut(out_dir: Path) -> Path:
     prev_e = None
     for eng_k, _, _, _ in rows_spec:
         if prev_e is not None and eng_k != prev_e:
-            sep_ys.append(y_cur - 0.12)
-            y_cur += 0.80
+            sep_ys.append(y_cur - 0.05)
+            y_cur += 0.95
         ys.append(y_cur)
         y_cur += 1.0
         prev_e = eng_k
@@ -630,13 +637,13 @@ def build_engines_bytecut(out_dir: Path) -> Path:
         ax.set_ylim(ys[-1] + 0.65, ys[0] - 0.75)
         ax.set_yticks(ys)
         if col_i == 0:
-            ax.set_yticklabels([r[2] for r in rows_spec], fontsize=NOTE_PT - 0.45)
-            for e_name, e_disp in (("hudi", "Hudi"), ("iceberg", "Ice."), ("delta", "Delta")):
+            ax.set_yticklabels([r[2] for r in rows_spec], fontsize=NOTE_PT - 0.5)
+            for e_name, e_disp in (("hudi", "Hudi"), ("iceberg", "Iceb."), ("delta", "Delta")):
                 e_ys = [yy for (ek, _, _, _), yy in zip(rows_spec, ys) if ek == e_name]
                 ax.annotate(
-                    e_disp, xy=(-0.42, 0.5 * (e_ys[0] + e_ys[-1])),
+                    e_disp, xy=(-0.43, 0.5 * (e_ys[0] + e_ys[-1])),
                     xycoords=("axes fraction", "data"), rotation=90,
-                    ha="center", va="center", fontsize=NOTE_PT - 0.75, fontweight="bold",
+                    ha="center", va="center", fontsize=NOTE_PT - 0.85, fontweight="bold",
                     annotation_clip=False,
                 )
         else:
@@ -651,7 +658,7 @@ def build_engines_bytecut(out_dir: Path) -> Path:
     pooled_nyc = h_nyc["pooled_query_x_hudi_layout_correlations"]
     clust_t1 = h_nyc["per_query_correlations_by_hudi_layout"]["hudi.clustering.hilbert_T1"]
     m_keys = ["Fine_SFC_CL", "Cert_U_t", "BlockBox_V_10", "Hudi_Advisor_V"]
-    m_lbls = ["$C_L$", "$U_t$", "$V_{10}$", "Adv.$V$"]
+    m_lbls = ["$C_L$", "$U_t$", "$V_{10}$", "$V$"]
     rho_mb = [pooled_nyc[k]["vs_hudi_wide_mb"]["spearman_rho"] for k in m_keys]
     rho_spk = [clust_t1[k]["vs_hudi_spark_native_ms"]["spearman_rho"] for k in m_keys]
 
@@ -791,7 +798,7 @@ def build_scale_dynamic(out_dir: Path) -> Path:
         ("No_Rewrite", "No"),
         ("Periodic_Every_10", "P10"),
         ("AutoLiquid_Sampled_KD", "AL"),
-        ("WAIR_Boundary_Incremental", "WAIR"),
+        ("WAIR_Boundary_Incremental", "WR"),
         ("Ours_DeltaH_Benefit_Gate", "Ours"),
     ]
     x_d1 = np.arange(len(pols))

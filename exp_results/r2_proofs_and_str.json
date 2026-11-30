@@ -1,0 +1,243 @@
+{
+  "lemma7_state_space": {
+    "p": 12,
+    "queries_checked": 2000,
+    "axis_classes": [
+      "left",
+      "right",
+      "inside",
+      "straddle_col(q1)",
+      "straddle_col(q2-1)"
+    ],
+    "theoretical_cap_8_x_5_sq": 200,
+    "max_spatial_configs_observed_per_depth": 24,
+    "max_straddling_configs_observed_per_depth": 16,
+    "verified_5_classes_exhaustive": true
+  },
+  "lemma8_zc_cut_formula": {
+    "verified_precisions": [
+      8,
+      10,
+      12,
+      14,
+      16
+    ],
+    "empty_bridge_subtiles_verified": [
+      "(0,2)",
+      "(1,2)",
+      "(0,3)"
+    ],
+    "adjacent_straddle_pair": [
+      "(3,1) [Z-idx 7]",
+      "(1,3) [Z-idx 11]"
+    ],
+    "sample_cuts": [
+      {
+        "p": 8,
+        "j": 1,
+        "S": 16,
+        "subtile_31_count": 11,
+        "cut_C_prime_j": 182,
+        "mod_2S_residue_of_3C": 2
+      },
+      {
+        "p": 8,
+        "j": 2,
+        "S": 4,
+        "subtile_31_count": 3,
+        "cut_C_prime_j": 196,
+        "mod_2S_residue_of_3C": 4
+      },
+      {
+        "p": 10,
+        "j": 1,
+        "S": 64,
+        "subtile_31_count": 43,
+        "cut_C_prime_j": 726,
+        "mod_2S_residue_of_3C": 2
+      },
+      {
+        "p": 10,
+        "j": 2,
+        "S": 16,
+        "subtile_31_count": 11,
+        "cut_C_prime_j": 780,
+        "mod_2S_residue_of_3C": 4
+      },
+      {
+        "p": 10,
+        "j": 3,
+        "S": 4,
+        "subtile_31_count": 3,
+        "cut_C_prime_j": 794,
+        "mod_2S_residue_of_3C": 6
+      },
+      {
+        "p": 12,
+        "j": 1,
+        "S": 256,
+        "subtile_31_count": 171,
+        "cut_C_prime_j": 2902,
+        "mod_2S_residue_of_3C": 2
+      },
+      {
+        "p": 12,
+        "j": 2,
+        "S": 64,
+        "subtile_31_count": 43,
+        "cut_C_prime_j": 3116,
+        "mod_2S_residue_of_3C": 4
+      },
+      {
+        "p": 12,
+        "j": 3,
+        "S": 16,
+        "subtile_31_count": 11,
+        "cut_C_prime_j": 3170,
+        "mod_2S_residue_of_3C": 6
+      },
+      {
+        "p": 12,
+        "j": 4,
+        "S": 4,
+        "subtile_31_count": 3,
+        "cut_C_prime_j": 3184,
+        "mod_2S_residue_of_3C": 0
+      },
+      {
+        "p": 14,
+        "j": 1,
+        "S": 1024,
+        "subtile_31_count": 683,
+        "cut_C_prime_j": 11606,
+        "mod_2S_residue_of_3C": 2
+      }
+    ]
+  },
+  "str_and_theorem3_supplement": {
+    "n": 1000000,
+    "fanout_B": 102,
+    "datasets": {
+      "Uniform": {
+        "leaf_area_sum_n2": {
+          "HC": 1.312,
+          "ZC": 2.869,
+          "STR": 0.971
+        },
+        "leaf_perim_sum_n": {
+          "HC": 468.8,
+          "ZC": 679.4,
+          "STR": 392.2
+        },
+        "square_mean_A": {
+          "HC": 55.24,
+          "ZC": 60.62,
+          "STR": 55.27
+        },
+        "aspect16_mean_A": {
+          "HC": 61.43,
+          "STR": 71.38
+        },
+        "rsr_over_thm3_gain_by_area": null
+      },
+      "Skew": {
+        "leaf_area_sum_n2": {
+          "HC": 1.315,
+          "ZC": 2.857,
+          "STR": 0.971
+        },
+        "leaf_perim_sum_n": {
+          "HC": 469.4,
+          "ZC": 679.4,
+          "STR": 392.1
+        },
+        "square_mean_A": {
+          "HC": 55.18,
+          "ZC": 60.63,
+          "STR": 55.28
+        },
+        "aspect16_mean_A": {
+          "HC": 61.77,
+          "STR": 71.66
+        },
+        "rsr_over_thm3_gain_by_area": null
+      },
+      "Clustered": {
+        "leaf_area_sum_n2": {
+          "HC": 1.364,
+          "ZC": 2.662,
+          "STR": 0.918
+        },
+        "leaf_perim_sum_n": {
+          "HC": 334.1,
+          "ZC": 477.6,
+          "STR": 380.2
+        },
+        "square_mean_A": {
+          "HC": 52.19,
+          "ZC": 56.99,
+          "STR": 54.39
+        },
+        "aspect16_mean_A": {
+          "HC": 59.26,
+          "STR": 70.83
+        },
+        "rsr_over_thm3_gain_by_area": {
+          "0.0001%": 1.08,
+          "0.001%": 1.05,
+          "0.01%": 0.98,
+          "0.1%": 0.91,
+          "2%": 0.73
+        }
+      }
+    }
+  },
+  "high_t_parallelism_audit": {
+    "rows": 2000000,
+    "rg_rows": 16384,
+    "curve": "HILBERT",
+    "parallelism_sweep": [
+      {
+        "tasks_T": 1,
+        "files": 1,
+        "total_rgs": 123,
+        "mean_file_skip_pct": 0.0,
+        "mean_rg_skip_pct": 97.19,
+        "total_cold_scanned_mb_100q": 164.67,
+        "cold_sql_30q_sec": 0.0676,
+        "warm_sql_30q_sec": 0.0494
+      },
+      {
+        "tasks_T": 4,
+        "files": 4,
+        "total_rgs": 124,
+        "mean_file_skip_pct": 69.25,
+        "mean_rg_skip_pct": 97.2,
+        "total_cold_scanned_mb_100q": 162.56,
+        "cold_sql_30q_sec": 0.0546,
+        "warm_sql_30q_sec": 0.0524
+      },
+      {
+        "tasks_T": 8,
+        "files": 8,
+        "total_rgs": 128,
+        "mean_file_skip_pct": 78.0,
+        "mean_rg_skip_pct": 97.3,
+        "total_cold_scanned_mb_100q": 162.3,
+        "cold_sql_30q_sec": 0.0648,
+        "warm_sql_30q_sec": 0.0579
+      },
+      {
+        "tasks_T": 16,
+        "files": 16,
+        "total_rgs": 128,
+        "mean_file_skip_pct": 87.38,
+        "mean_rg_skip_pct": 97.36,
+        "total_cold_scanned_mb_100q": 155.48,
+        "cold_sql_30q_sec": 0.078,
+        "warm_sql_30q_sec": 0.0706
+      }
+    ]
+  },
+  "elapsed_sec": 13.61
+}
