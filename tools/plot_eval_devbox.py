@@ -49,12 +49,12 @@ DOCS_ASSETS = ROOT / "docs" / "assets"
 
 # PVLDB exact single-column canvas geometry (241.2 pt width = 3.35 in)
 COL_W = 3.35
-PAIR_H = 1.92  # Crisp balanced height so both tectonic and pdflatex fit exact 12 body pages
+PAIR_H = 2.22  # Balanced PVLDB height filling Page 12 to ~95% with zero Underfull/Overfull boxes
 
 # Shared row vertical coordinates [y0, y1] in figure fraction across all 2x2 figures (Figs 10-14)
-ROW0_Y = (0.622, 0.822)  # Top panels: [0.822..0.996] gives clean air between Row0 headers and top legend
-ROW1_Y = (0.144, 0.344)  # Bottom panels: [0.344..0.622] gives clean air for Row0 xticks, mid legends, Row1 headers
-MID_LEG_Y = 0.486
+ROW0_Y = (0.605, 0.830)  # Top panels: [0.830..0.996] gives clean air between Row0 headers and top legend
+ROW1_Y = (0.128, 0.354)  # Bottom panels: [0.354..0.605] gives clean air for Row0 xticks, mid legends, Row1 headers
+MID_LEG_Y = 0.480
 TOP_LEG_Y = 0.996
 
 CURVE_COLORS = {
@@ -100,10 +100,11 @@ def _make_aligned_2x2(
     right_x1: float = 0.985,
     wspace_frac: float = 0.135,
     bottom_span: bool = False,
+    fig_h: float = PAIR_H,
 ) -> Tuple[Figure, Tuple[Axes, ...]]:
-    """Construct a pixel-aligned 2x2 (or 2-top + 1-wide-bottom) figure on fixed (COL_W, PAIR_H) canvas."""
+    """Construct a pixel-aligned 2x2 (or 2-top + 1-wide-bottom) figure on fixed (COL_W, fig_h) canvas."""
     _apply_style()
-    fig = plt.figure(figsize=(COL_W, PAIR_H))
+    fig = plt.figure(figsize=(COL_W, fig_h))
     total_w = right_x1 - left_x0
     col_w = (total_w - wspace_frac) / 2.0
     x_left = left_x0
@@ -279,7 +280,10 @@ def build_cost_speed(out_dir: Path) -> Path:
 # ==============================================================================
 def build_rs_mechanisms(out_dir: Path) -> Path:
     rt_doc = json.loads((EXP_DIR / "rtree_supplement.json").read_text(encoding="utf-8"))
-    fig, (ax_ab, ax_sl, ax_em) = _make_aligned_2x2(left_x0=0.145, right_x1=0.985, wspace_frac=0.145, bottom_span=True)
+    # Match eval_rs_sensitivity.pdf height (2.55 in) on Page 10 for exact side-by-side symmetry
+    fig, (ax_ab, ax_sl, ax_em) = _make_aligned_2x2(
+        left_x0=0.145, right_x1=0.985, wspace_frac=0.145, bottom_span=True, fig_h=2.54
+    )
 
     top_handles = [
         Patch(facecolor=CURVE_COLORS["HC"], label="HC"),
