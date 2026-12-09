@@ -7,10 +7,11 @@
 | Goal | Primary Entrypoint | Verification / Run Command |
 |---|---|---|
 | **Count exact SFC crossings / local runs in Python** | `sfc_crossings` (`sfc_crossings_lib/src/sfc_crossings/_api.py`) | `python -B -m unittest discover -s sfc_crossings_lib/tests` |
-| **Embed standalone C11 counter (no Python)** | `sfc_crossings_lib/csrc/sfc_crossings.h` (`wideint.c`, `bmc.c`, `hilbert_2d.c`, `hilbert_nd.c`, `sfc_crossings.c`) | `python -B -m unittest discover -s sfc_crossings_lib/tests -p "test_c_*.py"` |
+| **Embed standalone C11 counter (no Python)** | `sfc_crossings_lib/csrc/sfc_crossings.h` (`wideint.c`, `bmc.c`, `hilbert_2d.c`, `hilbert_nd.c`, `sfc_crossings.c`) | `python -B -m unittest discover -s sfc_crossings_lib/tests -p "test_native.py"` |
 | **2D analytical local cost $C_L$ & exterior cuts $E_\pi$** | `tools/sfc_cost_2d.py`, `tools/parquet_retention_bound_poc.py` | `python -B -m unittest discover -s tests` |
 | **Advise Apache Hudi / Iceberg / Delta Lake layouts** | `sfc_layout_advisor/` (`advisor-core` Java 11+, `advisor-spark` JDK 17/21 + Spark 4.1.3) | `(cd sfc_layout_advisor && mvn test)` or `mvn -Pit verify` |
 | **Run cross-platform paper benchmarks (`smoke` / `full`)** | `tools/eval_devbox_suite.py`, `scripts/run_unix.sh`, `scripts/run_windows_devbox.ps1` | `./scripts/run_unix.sh smoke` or `.\scripts\run_windows_devbox.ps1 -Mode smoke` |
+| **Regenerate paper & README benchmark visuals** | `tools/plot_eval_devbox.py`, `scripts/generate_readme_visuals.py` | `python -B tools/plot_eval_devbox.py` and `python -B scripts/generate_readme_visuals.py` |
 
 ## 1B. Native Windows DevBox Agent Runbook (`C:\sfc_workspace`)
 
@@ -47,7 +48,8 @@ When asked to run or update the full PVLDB benchmark suite on a Windows machine 
 
      # Or target specific stage(s) from:
      #   c_cert_dims, rtree, parquet_ablations, parquet_multicol,
-     #   engines, engines_rg_sweep, hudi_workloads, scale_dynamic
+     #   engines, engines_rg_sweep, hudi_workloads, scale_dynamic,
+     #   r2_proofs_str, r2_bmc_sla
      powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode full -Only "c_cert_dims,rtree,parquet_ablations"
      ```
    - **Tip for Windows OS Standby Cache Purge:** Running PowerShell **As Administrator** additionally enables global `NtSetSystemInformation(MemoryPurgeStandbyList)` alongside per-file `FILE_FLAG_NO_BUFFERING` NTFS cache eviction.
@@ -77,11 +79,13 @@ When asked to run or update the full PVLDB benchmark suite on a Windows machine 
 
 - Keep large generated datasets, virtualenvs, and temporary tables inside `artifacts/` (macOS/Linux) or `C:\sfc_workspace\` (Windows).
 - **Never** force-add `.parquet`, `.csv`, `.npz`, `.log`, `artifacts/`, `C:\sfc_workspace\`, `frameworks/`, or Maven `target/` directories to Git.
-- Only compact cross-platform benchmark summaries (`< 250 KB` JSONs and `VERDICT.md`) belong in `exp_results/`.
+- Only compact cross-platform benchmark summaries (`< 250 KB` per JSON file and `VERDICT.md`) belong in `exp_results/`.
 
 ## 4. Documentation Map
 
-- Root overview: [`README.md`](README.md)
+- Root overview & polyglot architecture: [`README.md`](README.md)
+- Expanded formal proofs (`Lemma 7`, `Lemma 8`), summary algebra & baseline specs: [`docs/formal-proofs-and-operators.md`](docs/formal-proofs-and-operators.md)
+- Synced experiment result inventory: [`exp_results/README.md`](exp_results/README.md)
 - Detailed Python API, plotting & legacy callers: [`docs/usage-and-compatibility.md`](docs/usage-and-compatibility.md) and [`sfc_crossings_lib/README.md`](sfc_crossings_lib/README.md)
 - Cross-OS benchmark guide & troubleshooting: [`docs/reproducing-experiments.md`](docs/reproducing-experiments.md)
 - Java Lakehouse Advisor guide: [`sfc_layout_advisor/README.md`](sfc_layout_advisor/README.md)

@@ -15,6 +15,7 @@ Writes `exp_results/r2_bmc_pool_and_sla.json`.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -672,18 +673,32 @@ def run_lakehouse_ut_online_admission(rows: int = 4_000_000, rg_rows: int = 4_09
     }
 
 
-def main() -> None:
+def run_r2_bmc_pool_and_sla(mode: str = "full", out_dir: Path = EXP_DIR) -> Dict[str, Any]:
     t0 = time.perf_counter()
+    bmc_rows = 200_000 if mode == "smoke" else 4_000_000
+    sla_pts = 65_536 if mode == "smoke" else 10_000_000
+    sla_ell = 8 if mode == "smoke" else 10
+    ut_rows = 200_000 if mode == "smoke" else 4_000_000
     doc = {
-        "bmc_60_candidate_pool": run_60_candidate_bmc_pool(),
-        "sla_safety_multiplier_calibration": run_sla_safety_multiplier_calibration(),
-        "lakehouse_ut_online_admission": run_lakehouse_ut_online_admission(),
+        "mode": mode,
+        "bmc_60_candidate_pool": run_60_candidate_bmc_pool(rows=bmc_rows),
+        "sla_safety_multiplier_calibration": run_sla_safety_multiplier_calibration(n_pts=sla_pts, hist_ell=sla_ell),
+        "lakehouse_ut_online_admission": run_lakehouse_ut_online_admission(rows=ut_rows),
         "elapsed_sec": round(time.perf_counter() - t0, 2),
     }
-    EXP_DIR.mkdir(parents=True, exist_ok=True)
-    dst = EXP_DIR / "r2_bmc_pool_and_sla.json"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dst = out_dir / "r2_bmc_pool_and_sla.json"
     dst.write_text(json.dumps(doc, indent=2), encoding="utf-8")
     print(f"Wrote {dst} in {doc['elapsed_sec']}s")
+    return doc
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("smoke", "full"), default="full")
+    parser.add_argument("--out-dir", type=Path, default=EXP_DIR)
+    args = parser.parse_args()
+    doc = run_r2_bmc_pool_and_sla(mode=args.mode, out_dir=args.out_dir)
     print(json.dumps(doc, indent=2))
 
 

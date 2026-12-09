@@ -2,7 +2,7 @@
 
 **结论先说：layout 决定哪些记录被放进同一个 row group，从而影响统计信息能排除哪些组；SQL 引擎再根据过滤列、输出列、文件元数据和读取策略，决定读取哪些字节。曲线上的区间数、row group 数、读取字节数和执行时间，是四种不同的量。**
 
-本文是独立的机制说明，尚未加入 `paper.tex`。其中的 Parquet 文件、SQL 结果和读取偏移均由真实程序生成，不是根据示意图模拟出的 I/O。规范性说明引用官方文档；带具体字节数的结论来自本次实测；SSD 物理读取量和大规模性能收益未测量。
+> **导读定位：** 本文对应 [`examples/parquet_range_layout/`](../examples/parquet_range_layout/README.md) 中的 **16 行微观字节偏移机制演示**（用于逐字节拆解 Parquet footer、column chunk 与 min/max 裁剪原理）。大规模冷盘物理 I/O（`1M–600M` 行 / `TPC-H SF1–SF100`、`NYC 14M–168.4M`）以及生产级 **Apache Hudi 1.2.1、Apache Iceberg 1.12.0、Delta Lake 4.4.1**（`16–128 MB` 字节切分行组）实测结果已完整收录于论文第 5–6 节与仓库主页 [`README.md`](../README.md) / [`exp_results/`](../exp_results/README.md)。
 
 ## 1. 从 SQL 到文件：中间每一层是什么
 

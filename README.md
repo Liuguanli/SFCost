@@ -209,10 +209,11 @@ SFCost/
 ├── sfc_crossings_lib/        Standalone C11 core (csrc/) and Python package (sfc_crossings)
 ├── sfc_layout_advisor/       Java layout advisor (core, Spark 4.1 adapter, Hudi/Iceberg/Delta ITs)
 ├── tools/                    Turnkey benchmark suite (eval_devbox_suite.py), harnesses, and plotters
-├── scripts/                  One-command runners: run_windows_devbox.ps1 & run_unix.sh
-├── exp_results/              Git-tracked compact JSON summaries and Go/No-Go VERDICT.md
-├── docs/                     API/benchmark guides, derivations, and interactive HTML illustrations
+├── scripts/                  One-command runners & README visual generator
+├── exp_results/              Git-tracked compact JSON summaries and 10-section VERDICT.md
+├── docs/                     Proofs, API/benchmark guides, derivations, and interactive HTML visuals
 ├── examples/                 Self-contained Parquet min/max pruning mechanism demo
 ├── parquet_layout_pilot/     Controlled synthetic storage-layout pilot
-└── tests/                    Unit tests for 2D/ND references, access bounds, and harnesses
+├── notebooks/                Retained interactive exploration and prototype notebooks
+└── tests/                    Unit tests for C11/Python counters, access bounds, and harnesses
 ```

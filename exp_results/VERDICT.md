@@ -48,3 +48,9 @@
 ## 8. SF=1->100 Crossover, Dynamic Maintenance (D1-D3) & d=1..4 Multi-Dimensional Clustering
 - **PASS** -- D1 50-batch total I/O: Ours=55,122 vs NoRewrite=366,716 & WAIR=100,560; D2 4x domain expansion error: ZeroRescan=1.32% vs Clamp=968.4%; d=1..4 sparse V max regret=0.0%
 
+## 9. Formal Lemma 7/8 Verification, STR [24] Packed R-Tree & T=1..16 Parallelism
+- **PASS** -- Lemma 7 5-class bound verified (max straddle configs/depth=16), Lemma 8 ZC cut formula verified across p=[8, 10, 12, 14, 16]; Clustered 16:1 R-tree reads HC=59.26 vs STR=70.83; T=1->16 file skip 0.0%->87.38%
+
+## 10. 60-Candidate Uneven-LBMC Pool, Safety-Multiplier SLA & C-Native Lakehouse U_t
+- **PASS** -- 60-candidate LBMC pool: 0 violations, max Score_10 regret=0.0% (Spearman rho>=0.9963); 10M HC SLA: U_pi recall=98.54% (0% breaches) vs zero-breach c*H-Unif recall=79.88% (c_min=5.04x); C-native lakehouse U_t: 0.1802 ms/query, recall=88.32% (0 violations)
+

@@ -21,6 +21,7 @@ Produces `exp_results/r2_proofs_and_str.json`:
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -428,19 +429,32 @@ def run_high_t_parallelism_audit(rows: int = 2_000_000, rg_rows: int = 16_384) -
     return {"rows": rows, "rg_rows": rg_rows, "curve": "HILBERT", "parallelism_sweep": results}
 
 
-def main() -> None:
+def run_r2_proofs_and_str(mode: str = "full", out_dir: Path = EXP_DIR) -> Dict[str, Any]:
     t0 = time.perf_counter()
+    n_str = 65_536 if mode == "smoke" else 1_000_000
+    rows_t = 200_000 if mode == "smoke" else 2_000_000
+    rg_t = 4_096 if mode == "smoke" else 16_384
     doc = {
+        "mode": mode,
         "lemma7_state_space": verify_lemma7_state_space(),
         "lemma8_zc_cut_formula": verify_lemma8_zc_cut_formula(),
-        "str_and_theorem3_supplement": run_str_and_thm3_comparison(),
-        "high_t_parallelism_audit": run_high_t_parallelism_audit(),
+        "str_and_theorem3_supplement": run_str_and_thm3_comparison(n=n_str),
+        "high_t_parallelism_audit": run_high_t_parallelism_audit(rows=rows_t, rg_rows=rg_t),
         "elapsed_sec": round(time.perf_counter() - t0, 2),
     }
-    EXP_DIR.mkdir(parents=True, exist_ok=True)
-    dst = EXP_DIR / "r2_proofs_and_str.json"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dst = out_dir / "r2_proofs_and_str.json"
     dst.write_text(json.dumps(doc, indent=2), encoding="utf-8")
     print(f"Wrote {dst} in {doc['elapsed_sec']}s")
+    return doc
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("smoke", "full"), default="full")
+    parser.add_argument("--out-dir", type=Path, default=EXP_DIR)
+    args = parser.parse_args()
+    doc = run_r2_proofs_and_str(mode=args.mode, out_dir=args.out_dir)
     print(json.dumps(doc, indent=2))
 
 

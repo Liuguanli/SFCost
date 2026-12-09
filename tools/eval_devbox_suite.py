@@ -3,7 +3,7 @@
 
 Designed so a Native Windows DevBox (16 threads, 64 GB RAM, no WSL2, no C compiler required)
 can automatically provision datasets into ``C:\\sfc_workspace``, run all experiments, print an
-immediate Go/No-Go improvement scorecard, and write compact Git-syncable summaries (<250 KB)
+immediate Go/No-Go improvement scorecard, and write compact Git-syncable summaries (<250 KB/file)
 into ``exp_results/`` for plotting on macOS.
 
 Subcommands:
@@ -1904,10 +1904,23 @@ def run_engines_bytecut(workspace: Path, paths: Dict[str, Path], mode: str,
 # ---------------------------------------------------------------------------
 
 def generate_verdict() -> str:
+    host_str = f"{platform.system()} {platform.release()} ({platform.machine()})"
+    hw_path = SYNC_DIR / "hardware_env.json"
+    if hw_path.exists():
+        try:
+            hw_doc = json.loads(hw_path.read_text(encoding="utf-8"))
+            os_cap = hw_doc.get("os", {}).get("caption", "")
+            arch = hw_doc.get("cpu", {}).get("architecture", platform.machine())
+            if "Windows 11" in os_cap:
+                host_str = f"Windows 11 ({arch})"
+            elif os_cap:
+                host_str = f"{os_cap} ({arch})"
+        except Exception:
+            pass
     lines = [
         "# Experiment Gain & Sanity Verdict",
         "",
-        f"- Host OS: `{platform.system()} {platform.release()} ({platform.machine()})`",
+        f"- Host OS: `{host_str}`",
         f"- Cost Backend: `{BACKEND}`",
         "",
     ]
@@ -2144,6 +2157,56 @@ def generate_verdict() -> str:
         lines.append(f"- **{'PASS' if ok_sdm else 'CHECK'}** -- {det_sdm}")
         lines.append("")
 
+    r2p_path = SYNC_DIR / "r2_proofs_and_str.json"
+    if r2p_path.exists():
+        r2p = json.loads(r2p_path.read_text(encoding="utf-8"))
+        lines.append("## 9. Formal Lemma 7/8 Verification, STR [24] Packed R-Tree & T=1..16 Parallelism")
+        l7_ok = bool(r2p["lemma7_state_space"]["verified_5_classes_exhaustive"])
+        l8_precs = r2p["lemma8_zc_cut_formula"]["verified_precisions"]
+        l8_ok = len(l8_precs) >= 3
+        str_c = r2p["str_and_theorem3_supplement"]["datasets"]["Clustered"]
+        hc_beats_str_16 = str_c["aspect16_mean_A"]["HC"] < str_c["aspect16_mean_A"]["STR"]
+        par = r2p["high_t_parallelism_audit"]["parallelism_sweep"]
+        t_skip_grows = par[-1]["mean_file_skip_pct"] > par[0]["mean_file_skip_pct"]
+        ok_r2p = l7_ok and l8_ok and hc_beats_str_16 and t_skip_grows
+        det_r2p = (
+            f"Lemma 7 5-class bound verified (max straddle configs/depth={r2p['lemma7_state_space']['max_straddling_configs_observed_per_depth']}), "
+            f"Lemma 8 ZC cut formula verified across p={l8_precs}; "
+            f"Clustered 16:1 R-tree reads HC={str_c['aspect16_mean_A']['HC']} vs STR={str_c['aspect16_mean_A']['STR']}; "
+            f"T=1->16 file skip {par[0]['mean_file_skip_pct']}%->{par[-1]['mean_file_skip_pct']}%"
+        )
+        checks.append(("Lemma 7/8, STR & High-T Skip", ok_r2p, det_r2p))
+        lines.append(f"- **{'PASS' if ok_r2p else 'CHECK'}** -- {det_r2p}")
+        lines.append("")
+
+    r2b_path = SYNC_DIR / "r2_bmc_pool_and_sla.json"
+    if r2b_path.exists():
+        r2b = json.loads(r2b_path.read_text(encoding="utf-8"))
+        lines.append("## 10. 60-Candidate Uneven-LBMC Pool, Safety-Multiplier SLA & C-Native Lakehouse U_t")
+        bmc = r2b["bmc_60_candidate_pool"]
+        max_bmc_reg = max(w["Score_10_regret_pct"] for w in bmc["workloads"].values())
+        min_bmc_rho = min(w["spearman_rho_across_60_candidates"] for w in bmc["workloads"].values())
+        hc_sla = r2b["sla_safety_multiplier_calibration"]["curves"]["HC"]
+        lh_ut = r2b["lakehouse_ut_online_admission"]
+        ok_r2b = (
+            bmc["total_bound_violations_across_all_60"] == 0
+            and max_bmc_reg <= 1.0
+            and hc_sla["U_pi_Q_H"]["false_admission_pct"] == 0.0
+            and lh_ut["single_compacted_table"]["violations"] == 0
+            and lh_ut["uncompacted_4_batch_table_cut_independent"]["violations"] == 0
+        )
+        det_r2b = (
+            f"60-candidate LBMC pool: 0 violations, max Score_10 regret={max_bmc_reg}% (Spearman rho>={min_bmc_rho}); "
+            f"10M HC SLA: U_pi recall={hc_sla['U_pi_Q_H']['safe_recall_pct']}% (0% breaches) vs "
+            f"zero-breach c*H-Unif recall={hc_sla['H_Unif_zero_violation_c_min']['safe_recall_pct']}% "
+            f"(c_min={hc_sla['H_Unif_zero_violation_c_min']['c_min']}x); "
+            f"C-native lakehouse U_t: {lh_ut['c_native_ut_median_ms']} ms/query, "
+            f"recall={lh_ut['single_compacted_table']['sla_safe_recall_pct']}% (0 violations)"
+        )
+        checks.append(("60-Candidate LBMC, Calibrated SLA & Lakehouse U_t", ok_r2b, det_r2b))
+        lines.append(f"- **{'PASS' if ok_r2b else 'CHECK'}** -- {det_r2b}")
+        lines.append("")
+
     all_ok = bool(checks) and all(ok for _, ok, _ in checks)
     banner = "OVERALL VERDICT: READY TO PUSH TO GIT (ALL KEY GAINS VERIFIED)" if all_ok else "OVERALL VERDICT: REVIEW ITEMS MARKED 'CHECK' ABOVE"
     lines.insert(4, f"**{banner}**\n")
@@ -2169,12 +2232,14 @@ ALL_STAGES = (
     "engines_rg_sweep",
     "hudi_workloads",
     "scale_dynamic",
+    "r2_proofs_str",
+    "r2_bmc_sla",
 )
 
 BATCH_STAGES = {
     "1": ("c_cert_dims", "rtree", "parquet_ablations", "parquet_multicol", "engines", "engines_rg_sweep"),
-    "2": ("hudi_workloads", "scale_dynamic"),
-    "3": ("hudi_workloads", "scale_dynamic"),
+    "2": ("hudi_workloads", "scale_dynamic", "r2_proofs_str", "r2_bmc_sla"),
+    "3": ("hudi_workloads", "scale_dynamic", "r2_proofs_str", "r2_bmc_sla"),
     "all": ALL_STAGES,
 }
 
@@ -2236,6 +2301,8 @@ def main() -> None:
         "engines_rg_sweep": SYNC_DIR / "engines_rg_sweep.json",
         "hudi_workloads": SYNC_DIR / "hudi_workloads.json",
         "scale_dynamic": SYNC_DIR / "scale_dynamic_multidim.json",
+        "r2_proofs_str": SYNC_DIR / "r2_proofs_and_str.json",
+        "r2_bmc_sla": SYNC_DIR / "r2_bmc_pool_and_sla.json",
     }
 
     def _should_run(st: str) -> bool:
@@ -2292,6 +2359,14 @@ def main() -> None:
     if _should_run("scale_dynamic"):
         from tools.eval_scale_and_dynamic import run_all_scale_and_dynamic
         run_all_scale_and_dynamic(ws, nyc_parquet=paths["nyc"], mode=args.mode, out_dir=SYNC_DIR)
+
+    if _should_run("r2_proofs_str"):
+        from tools.eval_r2_proofs_and_str import run_r2_proofs_and_str
+        run_r2_proofs_and_str(mode=args.mode, out_dir=SYNC_DIR)
+
+    if _should_run("r2_bmc_sla"):
+        from tools.eval_r2_bmc_pool_and_sla import run_r2_bmc_pool_and_sla
+        run_r2_bmc_pool_and_sla(mode=args.mode, out_dir=SYNC_DIR)
 
     generate_verdict()
 
