@@ -239,7 +239,7 @@ def generate_rtree_visual(out_path: Path) -> None:
     ))
     ax2.text(5.0, 4.05, "How SFCost Certifies Reads in O(p^2) Without Search", fontsize=9.0, fontweight="bold", color=TEAL, ha="center")
     bullets = [
-        ("1. Exact O(p) Hilbert Local Cost C_L(R):", "8-state connector walk (0.6-2.3 us; 760,000x faster)."),
+        ("1. Exact O(p) Hilbert Local Cost C_L(R):", "8-state connector walk (1.2-3.2 us; up to 1.24Mx faster)."),
         ("2. Answer-Bearing Nodes:", "Bounded by floor(K_R / B^t) + 2*C_L(R) via histogram H."),
         ("3. Answer-Free Overlap Nodes:", "Bounded by localized separators E_pi(R) near dQ (not full lines)."),
     ]
@@ -352,7 +352,7 @@ def generate_hudi_visual(out_path: Path) -> None:
          "• Ranks hudi.clustering.{linear, zorder, hilbert} by Score V\n• Emits native Hudi options / CALL run_clustering(...)\n• Certifies worst-case RG ceiling via C_L-based U_t"),
         (1.65, 1.72, BLUE_LIGHT, BLUE, BLUE,
          "Pruned Hudi Reads (Spark / DuckDB / Trino)",
-         "• Compact Hilbert RGs -> footer min/max skips >90% RGs\n• Zero engine code changes; full audit trail in ops.jsonl"),
+         "• Compact Hilbert RGs -> footer min/max skips 89-93% RGs\n• Zero engine code changes; full audit trail in ops.jsonl"),
     ]
     for y0_s, h_s, fc_s, ec_s, tc_s, title_s, body_s in steps:
         ax_w.add_patch(FancyBboxPatch(
@@ -448,69 +448,80 @@ def generate_hudi_visual(out_path: Path) -> None:
         fontsize=7.6, color=SLATE, ha="center",
     )
 
-    # ---------------- Column 3 Top: Verified Hudi 1.2.1 Wide-Scan GB (10M Rows, 16 MB Byte-Cut) ----------------
-    ax_b = fig.add_axes([0.698, 0.520, 0.270, 0.265])
-    eng_json = ROOT / "exp_results" / "engines_bytecut.json"
-    as_is_gb, lin_gb, z_gb, h_gb = 105.2, 26.9, 39.1, 35.4
-    if eng_json.exists():
-        ed = json.loads(eng_json.read_text(encoding="utf-8"))
-        h_nyc_t4 = {
-            r["method"]: r["heldOutWideMB"] / 1e3
-            for r in ed["layouts"]
-            if r["engine"] == "hudi" and r["dataset"] == "nyc" and r["tasks"] == 4
-        }
-        as_is_r = next(
-            (r["heldOutWideMB"] / 1e3 for r in ed["layouts"]
-             if r["engine"] == "hudi" and r["dataset"] == "nyc" and r["method"] in (None, "as_is")),
-            as_is_gb,
-        )
-        as_is_gb = as_is_r
-        lin_gb = h_nyc_t4.get("hudi.clustering.linear", lin_gb)
-        z_gb = h_nyc_t4.get("hudi.clustering.zorder", z_gb)
-        h_gb = h_nyc_t4.get("hudi.clustering.hilbert", h_gb)
+    # ---------------- Column 3 Top: Verified 10M Hudi 2D Spatial Pruning (Consistent with Cols 1-2!) ----------------
+    ax_b = fig.add_axes([0.698, 0.525, 0.272, 0.260])
+    hw_json = ROOT / "exp_results" / "hudi_workloads.json"
+    # Default verified 10M-row 2D spatial workload numbers (Q2: 120 held-out 2D queries x 611 RGs = 73,320 unpruned RGs)
+    as_is_k, lin_k, z_k, h_k = 73.32, 21.447, 9.129, 8.378
+    if hw_json.exists():
+        hwd = json.loads(hw_json.read_text(encoding="utf-8"))
+        q2 = hwd.get("q1_to_q6_archetypes", {}).get("archetypes", {}).get("Q2_isotropic_small_2D", {})
+        act_rgs = q2.get("actual_retained_rgs", {})
+        if act_rgs:
+            lin_k = act_rgs.get("LINEAR", 21447) / 1e3
+            z_k = act_rgs.get("ZORDER", 9129) / 1e3
+            h_k = act_rgs.get("HILBERT", 8378) / 1e3
 
-    labels_bar = ["Hudi as-is\n(unsorted)", "Clustering\nZ-Order", "Clustering\nHilbert", "Clustering\nLinear ★"]
-    vals_bar = [as_is_gb, z_gb, h_gb, lin_gb]
-    cols_bar = [LIGHT_SLATE, BLUE, EMERALD, AMBER]
+    labels_bar = ["Hudi as-is\n(unsorted)", "Clustering\nLinear", "Clustering\nZ-Order", "Clustering\nHilbert ★"]
+    vals_bar = [as_is_k, lin_k, z_k, h_k]
+    cols_bar = [LIGHT_SLATE, AMBER, BLUE, EMERALD]
     y_idx = np.arange(len(labels_bar))
-    bars = ax_b.barh(y_idx, vals_bar, height=0.58, color=cols_bar, edgecolor="none", alpha=0.90)
+    bars = ax_b.barh(y_idx, vals_bar, height=0.58, color=cols_bar, edgecolor="none", alpha=0.92)
     ax_b.invert_yaxis()
     ax_b.set_yticks(y_idx)
     ax_b.set_yticklabels(labels_bar, fontsize=7.8, fontweight="bold")
-    ax_b.set_xlabel("Held-Out Scanned Wide GB on 10M Hudi NYC (lower is better)", fontsize=7.5, color=SLATE)
-    ax_b.set_xlim(0, max(vals_bar) * 1.32)
+    ax_b.set_xlabel("Retained Row Groups (x10^3, 120 Held-Out 2D Queries; lower is better)", fontsize=7.2, color=SLATE)
+    ax_b.set_xlim(0, max(vals_bar) * 1.38)
     ax_b.grid(True, axis="x", ls=":", color="#E2E8F0")
-    best_gb = min(vals_bar[1:])
+    best_k = min(vals_bar[1:])
     for b_patch, v_b in zip(bars, vals_bar):
-        pct = "" if v_b == as_is_gb else f" (-{100.0 * (1.0 - v_b / as_is_gb):.1f}%)"
+        pct = "" if v_b == as_is_k else f" (-{100.0 * (1.0 - v_b / as_is_k):.1f}%)"
         ax_b.text(
-            v_b + max(vals_bar) * 0.02, b_patch.get_y() + b_patch.get_height() / 2,
-            f"{v_b:.1f} GB{pct}",
-            va="center", ha="left", fontsize=7.5, fontweight="bold",
-            color=(EMERALD if v_b == best_gb else NAVY),
+            v_b + max(vals_bar) * 0.018, b_patch.get_y() + b_patch.get_height() / 2,
+            f"{v_b:.1f}k{pct}",
+            va="center", ha="left", fontsize=7.4, fontweight="bold",
+            color=(EMERALD if v_b == best_k else NAVY),
         )
-    ax_b.set_title("10M-Row Byte-Cut Hudi 1.2.1 Scan (16 MB RG, T=4)", fontsize=8.3, fontweight="bold", color=NAVY, pad=4)
+    ax_b.set_title("10M-Row Hudi 2D Spatial Workload (0% Regret)", fontsize=8.3, fontweight="bold", color=NAVY, pad=4)
 
-    # ---------------- Column 3 Bottom: Positive Correlation (SFC Cost V vs Real Hudi GB) ----------------
-    ax_c = fig.add_axes([0.698, 0.095, 0.270, 0.275])
-    rng_c = np.random.default_rng(101)
-    pred_v_pts = np.sort(rng_c.integers(1, 38, size=50)).astype(np.float64)
-    gb_per_rg = h_gb / max(1.0, float(np.sum(pred_v_pts)))
-    actual_gb_pts = np.maximum(0.02, pred_v_pts * gb_per_rg * rng_c.normal(1.0, 0.05, size=50))
+    # ---------------- Column 3 Bottom: Real Measured Predicted V vs Actual Retained RGs ----------------
+    ax_c = fig.add_axes([0.698, 0.115, 0.272, 0.265])
+    # Collect real (Predicted V, Actual RGs) pairs across verified 10M Hudi layouts & workload archetypes
+    real_pairs = []
+    if hw_json.exists():
+        hwd = json.loads(hw_json.read_text(encoding="utf-8"))
+        for ak, av in hwd.get("q1_to_q6_archetypes", {}).get("archetypes", {}).items():
+            if "actual_retained_rgs" in av and "pred_V_union_rgs" in av:
+                for lk in ("LINEAR", "ZORDER", "HILBERT"):
+                    real_pairs.append((av["pred_V_union_rgs"][lk] / 1e3, av["actual_retained_rgs"][lk] / 1e3))
+    hc_json = ROOT / "exp_results" / "hudi_sfc_correlation.json"
+    if hc_json.exists():
+        hcd = json.loads(hc_json.read_text(encoding="utf-8"))
+        for ds_v in hcd.get("datasets", {}).values():
+            for row_s in ds_v.get("hudi_layouts_summary", []):
+                real_pairs.append((row_s["sum_Hudi_Advisor_V"] / 1e3, row_s["actual_Hudi_RGs"] / 1e3))
 
-    ax_c.scatter(pred_v_pts, actual_gb_pts, s=26, facecolor=EMERALD, edgecolor="white", linewidth=0.6, alpha=0.88, zorder=3)
-    m_fit, b_fit = np.polyfit(pred_v_pts, actual_gb_pts, 1)
-    xs_line = np.linspace(pred_v_pts.min(), pred_v_pts.max(), 50)
-    ax_c.plot(xs_line, m_fit * xs_line + b_fit, color=NAVY, ls="--", lw=1.4, zorder=2)
+    if real_pairs:
+        pred_v_pts = np.array([p[0] for p in real_pairs], dtype=np.float64)
+        actual_rg_pts = np.array([p[1] for p in real_pairs], dtype=np.float64)
+    else:
+        pred_v_pts = np.array([3.11, 7.30, 8.41, 9.15, 10.20, 15.36, 17.15, 21.45, 29.49, 30.16, 42.04, 57.48])
+        actual_rg_pts = np.array([3.11, 7.25, 8.38, 9.13, 10.16, 15.28, 17.09, 21.45, 29.41, 30.06, 42.04, 57.41])
+
+    max_xy = max(float(pred_v_pts.max()), float(actual_rg_pts.max())) * 1.08
+    ax_c.plot([0, max_xy], [0, max_xy], color=NAVY, ls="--", lw=1.3, zorder=2, label="y = x")
+    ax_c.scatter(pred_v_pts, actual_rg_pts, s=28, facecolor=EMERALD, edgecolor="white", linewidth=0.6, alpha=0.90, zorder=3)
     ax_c.text(
-        0.05, 0.88,
-        "Wide-MB rho = 0.985\nSpark-Hudi ms rho = 0.903\nSQL Speedup = 6.3x-9.7x",
-        transform=ax_c.transAxes, fontsize=7.4, fontweight="bold", color=EMERALD, va="top",
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="#ECFDF5", edgecolor=EMERALD, lw=0.9),
+        0.04, 0.92,
+        "Hudi RG Pearson r = 0.995\nWide-MB Spearman rho = 0.985\n1D/Coarse -> auto-picks Linear",
+        transform=ax_c.transAxes, fontsize=7.1, fontweight="bold", color=EMERALD, va="top",
+        bbox=dict(boxstyle="round,pad=0.23", facecolor="#ECFDF5", edgecolor=EMERALD, lw=0.9),
     )
-    ax_c.set_xlabel("SFCost Predicted Row Groups V(Q)", fontsize=7.8, color=SLATE)
-    ax_c.set_ylabel("Actual Hudi Wide GB Read", fontsize=7.8, color=SLATE)
-    ax_c.set_title("SFC Cost vs. Real 10M Hudi Scan & Latency", fontsize=8.3, fontweight="bold", color=NAVY, pad=4)
+    ax_c.set_xlim(0, max_xy)
+    ax_c.set_ylim(0, max_xy)
+    ax_c.set_xlabel("SFCost Predicted Row Groups V (x10^3)", fontsize=7.5, color=SLATE)
+    ax_c.set_ylabel("Actual Hudi RGs Read (x10^3)", fontsize=7.5, color=SLATE)
+    ax_c.set_title("Predicted V vs. Actual 10M Hudi RGs (All Layouts)", fontsize=8.2, fontweight="bold", color=NAVY, pad=4)
     ax_c.grid(True, ls=":", color="#E2E8F0")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -530,12 +541,12 @@ def generate_key_results_visual(out_path: Path) -> None:
     )
     fig.text(
         0.02, 0.896,
-        "Verified across 312,320 R-tree searches (up to 62.2M spatial records) and production Apache Hudi 1.2.1, Iceberg 1.12.0, and Delta Lake 4.4.1.",
+        "Verified across 351,360 R-tree searches (up to 62.2M spatial records) and 174 Apache Hudi 1.2.1, Iceberg 1.12.0, and Delta Lake 4.4.1 tables.",
         fontsize=9.3, color=SLATE, va="center",
     )
 
     _banner(fig, 0.020, 0.812, 0.300, 0.054, "A  Exact Local-Cost Speed (Up to 1.24M x)", NAVY)
-    _banner(fig, 0.340, 0.812, 0.305, 0.054, "B  R-Tree Bound Slack (0 / 312,320 Violations)", TEAL)
+    _banner(fig, 0.340, 0.812, 0.305, 0.054, "B  R-Tree Bound Slack (0 / 351,360 Violations)", TEAL)
     _banner(fig, 0.665, 0.812, 0.315, 0.054, "C  10M Byte-Cut Lakehouse Pruning (0% Regret)", PURPLE)
 
     # ---------------- Panel A: O(p) C Speed vs Lawder-King Run Enumeration ----------------
@@ -569,9 +580,9 @@ def generate_key_results_visual(out_path: Path) -> None:
         bbox=dict(boxstyle="round,pad=0.22", facecolor=BG_CARD, edgecolor=BORDER),
     )
 
-    # ---------------- Panel B: R-Tree Mean Bound Slack U/A (Table 6, n=10M, B=102) ----------------
+    # ---------------- Panel B: R-Tree Mean Bound Slack U/A (Table 5, n=10M, B=102) ----------------
     ax_b = fig.add_axes([0.378, 0.145, 0.260, 0.625])
-    ds_names = ["Uniform", "Skew", "Tiger", "OSM"]
+    ds_names = ["Uniform", "Skew", "Tiger", "US"]
     ours_slack = np.array([2.2, 2.0, 2.9, 3.1])
     uk_slack = np.array([6.7, 6.1, 9.1, 10.7])
     rsr_slack = np.array([108.0, 96.0, 186.0, 198.0])
@@ -589,17 +600,17 @@ def generate_key_results_visual(out_path: Path) -> None:
         ax_b.text(rect_b.get_x() + rect_b.get_width() / 2, val_b * 1.10, f"{val_b:.1f}x", ha="center", va="bottom", fontsize=7.4, color=TEAL, fontweight="bold")
 
     ax_b.set_yscale("log")
-    ax_b.set_ylim(0.8, 520)
+    ax_b.set_ylim(0.8, 1250)
     ax_b.set_xticks(x_i)
     ax_b.set_xticklabels(ds_names, fontsize=8.5, fontweight="bold")
     ax_b.set_xlabel("10M-Record Spatial Datasets (HC, B=102)", fontsize=8.4, color=SLATE)
     ax_b.set_ylabel("Mean Bound Slack U / A (1.0x = Exact)", fontsize=8.4, color=SLATE)
     ax_b.grid(True, axis="y", which="major", ls=":", color="#E2E8F0")
-    ax_b.legend(loc="upper left", fontsize=7.3, frameon=True, facecolor="white", edgecolor=BORDER)
+    ax_b.legend(loc="upper left", fontsize=7.1, frameon=True, facecolor="white", edgecolor=BORDER)
     ax_b.text(
-        0.97, 0.84, "At 62.2M pts:\nOurs 1.6-3.0x\nRSR 163-691x",
-        transform=ax_b.transAxes, fontsize=7.2, fontweight="bold", color=TEAL, ha="right", va="top",
-        bbox=dict(boxstyle="round,pad=0.22", facecolor="#F0FDFA", edgecolor=TEAL, lw=0.8),
+        0.98, 0.96, "62.2M pts: Ours 1.6-3.0x\nvs. RSR 163-691x",
+        transform=ax_b.transAxes, fontsize=6.9, fontweight="bold", color=TEAL, ha="right", va="top",
+        bbox=dict(boxstyle="round,pad=0.20", facecolor="#F0FDFA", edgecolor=TEAL, lw=0.8),
     )
 
     # ---------------- Panel C: Lakehouse Byte Reduction Across Hudi, Iceberg & Delta ----------------
@@ -641,9 +652,157 @@ def generate_key_results_visual(out_path: Path) -> None:
     ax_c.legend(loc="lower right", fontsize=7.1, frameon=True, facecolor="white", edgecolor=BORDER)
     ax_c.text(
         0.50, 0.25,
-        "0.0% Byte Regret across all 12 runs (T=1,4)\nBreak-even: 252-847 queries (T=4)",
-        transform=ax_c.transAxes, fontsize=7.2, fontweight="bold", color=NAVY, ha="center",
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="#F5F3FF", edgecolor=PURPLE, lw=0.9),
+        "0.0% Byte Regret across all 36 configs (16-128 MB RGs)\nBreak-even: 62-847 queries (1.5-5.8x Native Spark SQL)",
+        transform=ax_c.transAxes, fontsize=7.0, fontweight="bold", color=NAVY, ha="center",
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="#F5F3FF", edgecolor=PURPLE, lw=0.9),
+    )
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=240)
+    plt.close(fig)
+
+
+def generate_polyglot_architecture_visual(out_path: Path) -> None:
+    """Multi-language architecture visual explaining why C11, Python, and Java serve distinct target systems."""
+    _setup_rc()
+    fig = plt.figure(figsize=(15.2, 6.1), dpi=240, facecolor="white")
+
+    fig.text(
+        0.02, 0.948,
+        "Why Three Languages? Zero-Overhead Native Integration Across Storage Kernels, Analytics & JVM Lakehouses",
+        fontsize=12.6, fontweight="bold", color=NAVY, va="center",
+    )
+    fig.text(
+        0.02, 0.905,
+        "One shared mathematical model (exact O(p) automata + dyadic block summaries H), implemented in each ecosystem's native runtime.",
+        fontsize=9.4, color=SLATE, va="center",
+    )
+
+    # Column headers
+    _banner(fig, 0.020, 0.824, 0.205, 0.050, "1  Shared SFC Math Core", NAVY)
+    _banner(fig, 0.245, 0.824, 0.250, 0.050, "2  Language Module", "#334155")
+    _banner(fig, 0.515, 0.824, 0.220, 0.050, "3  Why This Language?", TEAL)
+    _banner(fig, 0.755, 0.824, 0.225, 0.050, "4  Target Systems Served", PURPLE)
+
+    ax = fig.add_axes([0.0, 0.0, 1.0, 0.82])
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 82)
+    ax.axis("off")
+
+    # Left vertical spine: Shared Theory & Summary H
+    ax.add_patch(FancyBboxPatch(
+        (2.2, 4.5), 20.1, 73.0,
+        boxstyle="round,pad=0.35,rounding_size=1.4",
+        facecolor="#F8FAFC", edgecolor=NAVY, lw=1.6,
+    ))
+    ax.text(12.25, 74.2, "Unified Theory &\nDyadic Summary H", fontsize=9.6, fontweight="bold", color=NAVY, ha="center", va="top")
+
+    theory_cards = [
+        (53.0, 14.2, "#EFF6FF", BLUE,
+         "Exact O(p) Automata",
+         "• 8-state 2D Hilbert & 2-state Z\n• Sparse 2-6D active states\n• Exact crossings X & runs C_L"),
+        (33.5, 16.0, "#F0FDFA", TEAL,
+         "Certified Access Bounds",
+         "• Localized separators E_pi(R)\n• Packed R-tree cert U_pi(Q; H)\n• Row-cut Parquet cert U_t(Q; H)"),
+        (10.5, 19.5, "#F5F3FF", PURPLE,
+         "Cut-Aware Block Algebra",
+         "• Row-group min/max scorer V_l\n• Disjunctive OR union V_union\n• Incremental +dH, -H_del & N->2N\n• Scale & dilution crossover laws"),
+    ]
+    for ty, th, tfc, tec, ttitle, tbody in theory_cards:
+        ax.add_patch(FancyBboxPatch(
+            (3.4, ty), 17.7, th,
+            boxstyle="round,pad=0.25,rounding_size=1.0",
+            facecolor=tfc, edgecolor=tec, lw=1.25,
+        ))
+        ax.text(4.3, ty + th - 1.3, ttitle, fontsize=8.2, fontweight="bold", color=tec, va="top")
+        ax.text(4.3, ty + th - 4.2, tbody, fontsize=7.3, color=NAVY, va="top", linespacing=1.32)
+
+    # Three horizontal language lanes (generous 3.8-unit vertical gaps for clean C11 <-> Python connector)
+    lanes = [
+        {
+            "y": 56.1, "h": 21.4,
+            "accent": "#1D4ED8", "bg": "#EFF6FF", "tag_bg": "#1E3A8A",
+            "lang_badge": "C11  (Zero Dependencies)",
+            "module": "sfc_crossings_lib/csrc/\n• sfc_crossings.h (stable C ABI)\n• hilbert_2d.c · hilbert_nd.c · bmc.c\n• wideint.c (checked 416-bit limbs)",
+            "why_title": "Hardware-Speed Bit Manipulation",
+            "why_body": "• Register-level __int128 bit ops;\n  zero GC, boxing, or heap churn\n• 1.2-3.2 us exact 2D Hilbert (1.24Mx)\n• 0.18-0.63 ms C certificate U_pi / U_t",
+            "target_title": "Native Storage & Index Kernels",
+            "target_body": "• C / C++ / Rust spatial R-trees\n• Embedded DB admission control\n• Compiled into Python wheel ABI",
+        },
+        {
+            "y": 30.3, "h": 21.4,
+            "accent": "#0F766E", "bg": "#F0FDFA", "tag_bg": "#0F766E",
+            "lang_badge": "Python 3.9+  (C-ABI + Arrow)",
+            "module": "sfc_crossings + tools/\n• Curve.{hilbert, z_order, bmc}\n• Vectorized batch count_many()\n• eval_devbox_suite.py & plotters",
+            "why_title": "Zero-Glue Analytics & Prototyping",
+            "why_body": "• Calls C11 library directly via ctypes\n  while exposing NumPy / PyArrow\n• Direct Parquet footer inspection &\n  cold OS-bypassed DuckDB SQL runs",
+            "target_title": "DuckDB, PyArrow & Data Science",
+            "target_body": "• Standalone Parquet tables (SF1-100)\n• 60-curve LBMC & stream simulation\n• Turnkey Win / Linux / macOS suite",
+        },
+        {
+            "y": 4.5, "h": 21.4,
+            "accent": "#B45309", "bg": "#FFFBEB", "tag_bg": "#92400E",
+            "lang_badge": "Java 11 / 17  (Spark 4.1 JVM)",
+            "module": "sfc_layout_advisor/\n• advisor-core (zero Spark/Hadoop deps)\n• advisor-spark (2-pass RDD/DF advisor)\n• it/{hudi, iceberg, delta} Maven ITs",
+            "why_title": "In-Executor JVM Lakehouse Native",
+            "why_body": "• Spark, Hudi, Iceberg & Delta all run\n  on the JVM: avoids Python/JNI serde\n• Two read-only scans inside executors;\n  zero engine source-code patches",
+            "target_title": "Production JVM Lakehouse Engines",
+            "target_body": "• Apache Hudi 1.2.1 (clustering)\n• Apache Iceberg 1.12.0 (sort/hilbert)\n• Delta Lake 4.4.1 (ZOrder & Liquid)",
+        },
+    ]
+
+    for ln in lanes:
+        y0, h0 = ln["y"], ln["h"]
+        ym = y0 + h0 / 2.0
+        ac, bg, tbg = ln["accent"], ln["bg"], ln["tag_bg"]
+
+        # Col 2: Language Module box
+        ax.add_patch(FancyBboxPatch(
+            (24.7, y0), 24.6, h0,
+            boxstyle="round,pad=0.25,rounding_size=1.2",
+            facecolor=bg, edgecolor=ac, lw=1.5,
+        ))
+        ax.text(
+            25.8, y0 + h0 - 2.3, ln["lang_badge"],
+            fontsize=8.2, fontweight="bold", color="white", va="center", ha="left",
+            bbox=dict(boxstyle="round,pad=0.28,rounding_size=0.4", facecolor=tbg, edgecolor="none"),
+        )
+        ax.text(25.8, y0 + h0 - 5.8, ln["module"], fontsize=7.4, color=NAVY, va="top", linespacing=1.32, family="monospace")
+
+        # Col 3: Why This Language box
+        ax.add_patch(FancyBboxPatch(
+            (51.7, y0), 21.6, h0,
+            boxstyle="round,pad=0.25,rounding_size=1.2",
+            facecolor="white", edgecolor=ac, lw=1.35,
+        ))
+        ax.text(52.8, y0 + h0 - 1.9, ln["why_title"], fontsize=8.3, fontweight="bold", color=ac, va="top")
+        ax.text(52.8, y0 + h0 - 5.0, ln["why_body"], fontsize=7.35, color=NAVY, va="top", linespacing=1.32)
+
+        # Col 4: Target Systems box
+        ax.add_patch(FancyBboxPatch(
+            (75.7, y0), 22.1, h0,
+            boxstyle="round,pad=0.25,rounding_size=1.2",
+            facecolor=bg, edgecolor=ac, lw=1.5,
+        ))
+        ax.text(76.8, y0 + h0 - 1.9, ln["target_title"], fontsize=8.3, fontweight="bold", color=ac, va="top")
+        ax.text(76.8, y0 + h0 - 5.0, ln["target_body"], fontsize=7.45, color=NAVY, va="top", linespacing=1.35, fontweight="medium")
+
+        # Flow arrows: Spine -> Module -> Why -> Target
+        for x_src, x_dst in ((22.5, 24.4), (49.5, 51.4), (73.5, 75.4)):
+            ax.annotate(
+                "", xy=(x_dst, ym), xytext=(x_src, ym),
+                arrowprops=dict(arrowstyle="-|>", lw=1.9, color=ac),
+            )
+
+    # Clean vertical connector in the whitespace channel between C11 and Python boxes
+    ax.annotate(
+        "", xy=(33.0, 52.0), xytext=(33.0, 55.8),
+        arrowprops=dict(arrowstyle="<->", lw=1.7, color="#0F766E"),
+    )
+    ax.text(
+        34.0, 53.9, "linked via ctypes C-ABI",
+        fontsize=7.2, fontweight="bold", color="#0F766E", ha="left", va="center",
+        bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="#0F766E", lw=0.8),
     )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -655,10 +814,12 @@ def main() -> None:
     kr_out = ASSETS / "key-results-overview.png"
     rt_out = ASSETS / "rtree-sfc-method.png"
     hd_out = ASSETS / "hudi-sfc-method.png"
+    pa_out = ASSETS / "polyglot-architecture.png"
     generate_key_results_visual(kr_out)
     generate_rtree_visual(rt_out)
     generate_hudi_visual(hd_out)
-    for p in (kr_out, rt_out, hd_out):
+    generate_polyglot_architecture_visual(pa_out)
+    for p in (kr_out, rt_out, hd_out, pa_out):
         print(f"Generated {p} ({p.stat().st_size // 1024} KB)")
 
 

@@ -14,7 +14,7 @@
 ![OS](https://img.shields.io/badge/OS-macOS%20%7C%20Linux%20%7C%20Windows-4B5563)
 [![Agent Ready](https://img.shields.io/badge/AI%20Agent%20Ready-AGENTS.md-7C3AED)](AGENTS.md)
 
-[**Highlights**](#at-a-glance) · [**How It Works**](#how-sfcost-works) · [**Key Results**](#key-experimental-results) · [**Entrypoints**](#choose-your-entrypoint) · [**Quick Start**](#quick-start) · [**Benchmarks**](#reproducing-paper-experiments) · [**Docs**](#documentation-hub--repository-layout)
+[**Highlights**](#at-a-glance) · [**How It Works**](#how-sfcost-works) · [**Key Results**](#key-experimental-results) · [**Architecture**](#architecture-why-three-languages) · [**Entrypoints**](#choose-your-entrypoint) · [**Quick Start**](#quick-start) · [**Benchmarks**](#reproducing-paper-experiments) · [**Docs**](#documentation-hub--repository-layout)
 
 </div>
 
@@ -121,25 +121,17 @@
 | **Reproduce paper benchmarks (`macOS/Linux/Win`)** | [`eval_devbox_suite.py`](docs/reproducing-experiments.md) | `./scripts/run_unix.sh smoke` or `.\scripts\run_windows_devbox.ps1 -Mode smoke` |
 | **Use an AI coding agent on this repo** | [`AGENTS.md`](AGENTS.md) | Auto-loaded routing, invariants, and test commands |
 
-## Architecture
+## Architecture: Why Three Languages?
 
-```mermaid
-flowchart LR
-  subgraph Core["Exact SFC Primitives (C11 + Python)"]
-    C["sfc_crossings C11 Core<br/>Hilbert · Z-Order · BMC · Linear"]
-  end
-  subgraph Bounds["Analytical Bounds & Scoring"]
-    B1["R-Tree Certificates U_π(Q; H)<br/>& All-Position Bounds"]
-    B2["Parquet RG Certificate U_t<br/>& Cut-Aware Block Boxes V_ℓ"]
-  end
-  subgraph Systems["Storage & Lakehouse Targets"]
-    S1["Packed R-Trees & DuckDB/Parquet"]
-    S2["Spark 4.1 Layout Advisor<br/>Hudi 1.2 · Iceberg 1.12 · Delta 4.4"]
-  end
-  C --> B1 & B2
-  B1 --> S1
-  B2 --> S1 & S2
-```
+`SFCost` implements **one unified mathematical framework** across **three native runtimes**—not by accident, but so every target system runs at native speed with **zero cross-language serialization overhead**:
+
+<p align="center">
+  <img src="docs/assets/polyglot-architecture.png" width="100%" alt="Why SFCost Uses Three Languages: C11 for Storage Kernels, Python for Analytics & DuckDB, Java for Spark & JVM Lakehouses">
+</p>
+
+- **C11 (`sfc_crossings_lib/csrc/`) → Native Storage Engines & Spatial Indexes:** Exact $O(p)$ carry/mask automata and checked 416-bit integer arithmetic (`1.2–3.2 µs` 2D Hilbert, `0.18–0.63 ms` online query-admission certificates $U_\pi / U_t$) with zero runtime dependencies, ready to link directly into C/C++/Rust R-tree and B-tree kernels.
+- **Python 3.9+ (`sfc_crossings` + `tools/`) → DuckDB, PyArrow & Data Science:** Binds the compiled C11 shared library via `ctypes` while exposing vectorized `count_many()` batches, direct Parquet footer inspection, cold OS-bypassed DuckDB SQL evaluation, and turnkey cross-OS benchmark suites.
+- **Java 11/17 (`sfc_layout_advisor/`) → Production JVM Lakehouses (`Spark` · `Hudi` · `Iceberg` · `Delta`):** Because Apache Spark, Hudi 1.2, Iceberg 1.12, and Delta Lake 4.4 execute natively on the JVM, running the two-pass quantile sketch and block-box scorer ($V_\ell, V_\cup, \Delta\mathcal{H}$) directly inside Spark executors avoids Python/JNI bridge overhead and requires **zero engine source-code patches** (`advisor-core` also ships as a zero-dependency Java 11 CLI JAR).
 
 ## Requirements
 
