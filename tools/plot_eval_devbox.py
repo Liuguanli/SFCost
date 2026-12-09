@@ -813,15 +813,17 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     m_io = [(d1[k]["rewrite_io_rgs"] + d1[k]["advise_io_rgs"]) / 1e3 for k, _ in pols]
     ax_d1.bar(x_d1, q_io, width=0.50, color=CURVE_COLORS["LINEAR"], zorder=3)
     ax_d1.bar(x_d1, m_io, bottom=q_io, width=0.50, color=CURVE_COLORS["ZORDER"], zorder=3)
+    tot_max_d1 = max(qi + mi for qi, mi in zip(q_io, m_io))
+    y_top_d1 = tot_max_d1 * 1.16
     tot_ours = q_io[-1] + m_io[-1]
     tot_wair = q_io[-2] + m_io[-2]
     pct_vs_wair = round(100.0 * (1.0 - tot_ours / max(1e-9, tot_wair)))
-    ax_d1.text(x_d1[-1] - 0.14, tot_ours + 14, f"{tot_ours:.0f}k\n(−{pct_vs_wair}%)", ha="center", va="bottom",
+    ax_d1.text(x_d1[-1] - 0.14, tot_ours + 0.035 * y_top_d1, f"{tot_ours:.0f}k\n(−{pct_vs_wair}%)", ha="center", va="bottom",
                fontsize=NOTE_PT - 0.7, fontweight="bold", color="#1b5e20")
     ax_d1.set_xticks(x_d1)
     ax_d1.set_xticklabels([lbl for _, lbl in pols], fontsize=BODY_PT - 1.9)
-    ax_d1.set_ylim(0, 415)
-    ax_d1.set_yticks([0, 200, 400])
+    ax_d1.set_ylim(0, y_top_d1)
+    ax_d1.yaxis.set_major_locator(MaxNLocator(3))
     ax_d1.set_ylabel("total I/O ($10^3$ RGs)", labelpad=1.0)
     _panel_header(ax_d1, "(c) D1: 50-batch stream", pad=2.0)
     ax_d1.grid(True, axis="y", lw=0.3, alpha=0.38, zorder=0)

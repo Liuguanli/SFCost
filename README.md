@@ -33,8 +33,8 @@
       <sub>C-native <i>U</i><sub>π</sub>(<i>Q</i>; 𝓗) runs in <b>0.22–0.63 ms</b> with <b>0 violations across 351,360 searches</b> up to 62.2M records (<b>1.6–3.1×</b> mean slack vs. <b>96–691×</b> for RSR, <b>98.9%</b> 10M SLA recall, and exact virtual empty-cell scaling verified to <i>p</i>=36 / 68.7B records).</sub>
     </td>
     <td width="34%" valign="top">
-      <b>🚀 53%–93% Lakehouse Pruning</b><br>
-      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, incremental Δ𝓗, zero-rescan <i>N</i>→2<i>N</i> doubling) achieve <b>0% byte regret</b> on <b>1M–60M-row cold Parquet</b> & <b>all 16 MB (32/36 across 16–128 MB) Hudi, Iceberg, and Delta Lake</b> settings, plus scale crossovers to <b>SF100 (600M rows)</b> (<b>1.7–27.2×</b> cold DuckDB & <b>1.2–5.8×</b> native Spark SQL).</sub>
+      <b>🚀 49%–93% Lakehouse Pruning</b><br>
+      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, incremental Δ𝓗, zero-rescan <i>N</i>→2<i>N</i> doubling) achieve <b>0% byte regret</b> on <b>1M–60M-row cold Parquet</b> & <b>all 12/12 16 MB (31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake</b> settings, plus crossovers to <b>SF100 (600M rows)</b> (<b>1.7–27.2×</b> cold DuckDB & <b>1.2–5.8×</b> native Spark SQL).</sub>
     </td>
   </tr>
 </table>
@@ -95,7 +95,7 @@
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/eval_engines_bytecut.png" width="98%" alt="10M Hudi, Iceberg, and Delta Byte-Cut Layouts"><br>
-      <sub><b>Hudi · Iceberg · Delta (16–128 MB RGs):</b> 0% regret at 16 MB (32/36 across 16–128 MB); Cold DuckDB & Spark SQL</sub>
+      <sub><b>Hudi · Iceberg · Delta (16–128 MB RGs):</b> 0% regret on 12/12 16 MB (31/36 across 16–128 MB); Cold DuckDB & Spark SQL</sub>
     </td>
   </tr>
   <tr>

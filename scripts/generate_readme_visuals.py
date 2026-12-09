@@ -652,7 +652,7 @@ def generate_key_results_visual(out_path: Path) -> None:
     ax_c.legend(loc="lower right", fontsize=7.1, frameon=True, facecolor="white", edgecolor=BORDER)
     ax_c.text(
         0.50, 0.25,
-        "0.0% Regret on 12/12 16 MB (32/36 across 16-128 MB; 34/36 <0.8%)\nBreak-even: 11-76 queries (1.5-5.8x Spark SQL at 16-64 MB)",
+        "0.0% Regret on 12/12 16 MB (31/36 across 16-128 MB; 34/36 <0.8%)\nBreak-even: 9-98 queries (1.5-5.8x Spark SQL at 16-64 MB)",
         transform=ax_c.transAxes, fontsize=6.8, fontweight="bold", color=NAVY, ha="center",
         bbox=dict(boxstyle="round,pad=0.24", facecolor="#F5F3FF", edgecolor=PURPLE, lw=0.9),
     )

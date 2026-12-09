@@ -668,7 +668,7 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
     batch_n = 2_000 if mode == "smoke" else 50_000
     n_epochs = 25 if mode == "smoke" else 50
     rg_rows = 1_024 if mode == "smoke" else 16_384
-    queries_per_epoch = 40 if mode == "smoke" else 100
+    queries_per_epoch = 20 if mode == "smoke" else 40
     dom_u, dom_v = (0.0, 1.0 + 1e-9), (0.0, 1.0 + 1e-9)
 
     # Base table starts with 1D-skewed ingestion (initially sorted by LINEAR)
@@ -725,6 +725,8 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
         curve_switches = 0
         advise_cpu_ms = 0.0
         cum_excess_rgs = 0.0
+        cum_al_delta_rgs = 0.0
+        epochs_since_compact = 999
         total_ingested_rgs = -(-base_n // rg_rows)
 
         for ep in range(n_epochs):
@@ -732,11 +734,13 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
             b_rgs = max(1, -(-batch_n // rg_rows))
             pending_deltas.append((dh, f_box, b_rgs))
             total_ingested_rgs += b_rgs
+            epochs_since_compact += 1
             qs, qbs = epoch_workloads[ep]
 
             t_a0 = time.perf_counter()
             do_compact = False
             do_recluster_curve = cur_curve
+            wair_overlap_base_rgs = 0
 
             if pol == "No_Rewrite":
                 pass
@@ -744,25 +748,50 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
                 if (ep + 1) % 10 == 0:
                     do_compact = True
             elif pol == "WAIR_Boundary_Incremental":
-                # Reclusters boundary + pending deltas whenever pending RGs >= 15% of base RGs (keeps fixed curve)
-                if sum(x[2] for x in pending_deltas) >= 0.15 * max(1, len(cur_bboxes)):
+                # Liu et al. (SIGMOD'26 [28]): measure exact boundary-overlap ratio between base RGs and pending deltas;
+                # trigger incremental reclustering of overlapping boundary RGs + deltas when overlap_ratio >= theta=0.25
+                # (subject to 4-batch minimum cooldown to prevent thrashing on wide initial LEX strips).
+                pend_rgs_cnt = sum(x[2] for x in pending_deltas)
+                if len(cur_bboxes) > 0 and pending_deltas:
+                    ov_mask = np.zeros(len(cur_bboxes), dtype=bool)
+                    for _, (fu0, fu1, fv0, fv1), _ in pending_deltas:
+                        fx0, fx1 = _qbar_1d(fu0, fu1, *dom_u, bits)
+                        fy0, fy1 = _qbar_1d(fv0, fv1, *dom_v, bits)
+                        ov_mask |= (
+                            (cur_bboxes[:, 0] < fx1)
+                            & (cur_bboxes[:, 2] > fx0)
+                            & (cur_bboxes[:, 1] < fy1)
+                            & (cur_bboxes[:, 3] > fy0)
+                        )
+                    wair_overlap_base_rgs = int(np.count_nonzero(ov_mask))
+                tot_part_rgs = max(1, len(cur_bboxes) + pend_rgs_cnt)
+                overlap_ratio = (wair_overlap_base_rgs + pend_rgs_cnt) / float(tot_part_rgs)
+                if epochs_since_compact >= 4 and overlap_ratio >= 0.25:
                     do_compact = True
             elif pol == "AutoLiquid_Sampled_KD":
-                # Samples 2% of table every 5 epochs to check clustering overlap
+                # Nakandala et al. (PVLDB'26 [31]): track query-scan telemetry on pending deltas and run a 5% sampled
+                # KD-tree / candidate check every 5 epochs; recluster (allowing curve switch) when delta scan >= 2x rewrite!
+                ep_delta_rgs = 0.0
+                for _, (f_u0, f_u1, f_v0, f_v1), d_rgs in pending_deltas:
+                    hits = sum(1 for ulo, uhi, vlo, vhi in qs if f_u1 >= ulo and f_u0 <= uhi and f_v1 >= vlo and f_v0 <= vhi)
+                    ep_delta_rgs += d_rgs * hits
+                cum_al_delta_rgs += ep_delta_rgs
                 if (ep + 1) % 5 == 0:
-                    advise_rgs += 0.04 * (len(cur_bboxes) + sum(x[2] for x in pending_deltas))
-                    H_tot = H_sorted + sum(x[0] for x in pending_deltas)
-                    cand_s = {
-                        c: float(np.mean(_score_bboxes_2d(_bboxes_from_hist2d(H_tot, bits, ell, c, rg_rows), qbs)))
-                        for c in ("LEX", "ZC", "HC")
-                    }
-                    best_c = min(cand_s, key=cand_s.__getitem__)
-                    if len(pending_deltas) >= 6 or best_c != cur_curve:
+                    tot_cur_rgs = len(cur_bboxes) + sum(x[2] for x in pending_deltas)
+                    advise_rgs += 0.05 * tot_cur_rgs
+                    rewrite_cost_al = 2.5 * tot_cur_rgs
+                    if cum_al_delta_rgs >= 2.0 * rewrite_cost_al:
+                        H_tot = H_sorted + sum(x[0] for x in pending_deltas)
+                        cand_s = {
+                            c: float(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_tot, bits, ell, c, rg_rows), qbs)))
+                            for c in ("LEX", "ZC", "HC")
+                        }
                         do_compact = True
-                        do_recluster_curve = best_c
+                        do_recluster_curve = min(cand_s, key=cand_s.__getitem__)
+                        cum_al_delta_rgs = 0.0
             elif pol == "Ours_DeltaH_Benefit_Gate":
-                # Online ski-rental benefit gate in RAM (0 disk reads!): accumulate actual epoch excess scan RGs
-                # over the optimal compacted curve pi*, and trigger compaction only once cumulative excess >= C_rewrite!
+                # Online ski-rental benefit gate in RAM (0 disk reads!) with 4-batch minimum cooldown:
+                # accumulate epoch excess scan RGs over optimal pi*, compacting once cumulative excess >= C_rewrite!
                 base_ep_rgs = float(np.sum(_score_bboxes_2d(cur_bboxes, qbs)))
                 delta_ep_rgs = 0.0
                 for _, (f_u0, f_u1, f_v0, f_v1), d_rgs in pending_deltas:
@@ -779,9 +808,9 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
                 }
                 best_c = min(cand_ep_rgs, key=cand_ep_rgs.__getitem__)
                 tot_rgs_after = -(-int(np.sum(H_tot)) // rg_rows)
-                rewrite_cost = 6.0 * tot_rgs_after  # read all cols + sort + ZSTD-compress + write in 2-col scan-RG units
+                rewrite_cost = 2.5 * tot_rgs_after  # read + sort + write cost in RG units
                 cum_excess_rgs += max(0.0, c_now_ep - cand_ep_rgs[best_c])
-                if cum_excess_rgs >= rewrite_cost:
+                if epochs_since_compact >= 4 and cum_excess_rgs >= rewrite_cost:
                     do_compact = True
                     do_recluster_curve = best_c
                     cum_excess_rgs = 0.0
@@ -789,20 +818,22 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
             advise_cpu_ms += (time.perf_counter() - t_a0) * 1000.0
 
             if do_compact and pending_deltas:
+                pend_rgs_before = sum(x[2] for x in pending_deltas)
                 for d_h, _, _ in pending_deltas:
                     H_sorted += d_h
                 tot_rgs_now = -(-int(np.sum(H_sorted)) // rg_rows)
-                # Symmetric full-row sort+ZSTD rewrite cost across all policies (WAIR rewrites ~45% boundary RGs + deltas)
+                # Symmetric 2.5x per-RG read+sort+write weight across all policies
                 if pol == "WAIR_Boundary_Incremental":
-                    write_rgs += 4.8 * (0.45 * len(cur_bboxes) + sum(x[2] for x in pending_deltas))
+                    write_rgs += 2.5 * (wair_overlap_base_rgs + pend_rgs_before)
                 else:
-                    write_rgs += 6.0 * tot_rgs_now
+                    write_rgs += 2.5 * tot_rgs_now
                 if do_recluster_curve != cur_curve:
                     curve_switches += 1
                 cur_curve = do_recluster_curve
                 cur_bboxes = _bboxes_from_hist2d(H_sorted, bits, ell, cur_curve, rg_rows)
                 pending_deltas.clear()
                 compactions += 1
+                epochs_since_compact = 0
 
             # Execute epoch queries across sorted base RGs + any remaining uncompacted delta batches
             read_rgs += float(np.sum(_score_bboxes_2d(cur_bboxes, qbs)))
