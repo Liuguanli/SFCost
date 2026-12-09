@@ -26,7 +26,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -61,15 +63,15 @@ def _qbar_1d(lo_v: float, hi_v: float, dom_lo: float, dom_hi: float, bits: int) 
 
 
 def _bboxes_from_hist2d(hist_counts: np.ndarray, bits: int, ell: int, c_code: str, rg_rows: int) -> np.ndarray:
-    """Build RG block-boxes in <5 ms directly from a 2^ell x 2^ell cell count matrix H."""
+    """Build Theorem-5-sound RG block-boxes in <5 ms directly from a 2^ell x 2^ell cell count matrix H."""
     total_rows = int(np.sum(hist_counts))
     if total_rows <= 0:
         return np.zeros((0, 4), dtype=np.int64)
     shift = bits - ell
     spans = [(s, min(total_rows, s + rg_rows)) for s in range(0, total_rows, rg_rows)]
-    nz_x, nz_y = np.nonzero(hist_counts)
-    cnts_nz = hist_counts[nz_x, nz_y]
     if c_code in ("ZC", "HC"):
+        nz_x, nz_y = np.nonzero(hist_counts)
+        cnts_nz = hist_counts[nz_x, nz_y]
         bk = keys_for(ell, c_code, nz_x.astype(np.int64), nz_y.astype(np.int64))
         bo = np.argsort(bk, kind="stable")
         rx0 = nz_x[bo].astype(np.int64) << shift
@@ -77,11 +79,185 @@ def _bboxes_from_hist2d(hist_counts: np.ndarray, bits: int, ell: int, c_code: st
         rects = np.column_stack([rx0, ry0, rx0 + (1 << shift), ry0 + (1 << shift)])
         return boxes_from_counts(rects, cnts_nz[bo].astype(np.int64), spans)
     else:
-        # x-major LEX order over (nz_x, nz_y) is already sorted by (nz_x, nz_y)!
-        rx0 = nz_x.astype(np.int64) << shift
-        ry0 = nz_y.astype(np.int64) << shift
-        rects = np.column_stack([rx0, ry0, rx0 + (1 << shift), ry0 + (1 << shift)])
-        return boxes_from_counts(rects, cnts_nz.astype(np.int64), spans)
+        # True (x, y) LEX order: only full x-column strips [c_x << shift, (c_x+1) << shift) are contiguous
+        # key intervals when shift > 0 (sub-squares inside a strip interleave across individual x values).
+        col_cnts = hist_counts.sum(axis=1)
+        nz_cols = np.flatnonzero(col_cnts > 0)
+        has_y = hist_counts[nz_cols, :] > 0
+        ymin_c = np.argmax(has_y, axis=1).astype(np.int64)
+        ymax_c = (hist_counts.shape[1] - 1 - np.argmax(has_y[:, ::-1], axis=1)).astype(np.int64)
+        rx0 = nz_cols.astype(np.int64) << shift
+        rects = np.column_stack([rx0, ymin_c << shift, rx0 + (1 << shift), (ymax_c + 1) << shift])
+        return boxes_from_counts(rects, col_cnts[nz_cols].astype(np.int64), spans)
+
+
+def _float32_to_order_uint32(arr: np.ndarray) -> np.ndarray:
+    """Bijective IEEE-754 float32 -> uint32 order-preserving key for fast single-array radix argsort."""
+    bits_u = arr.view(np.uint32)
+    return np.where((bits_u & np.uint32(0x80000000)) != 0, ~bits_u, bits_u ^ np.uint32(0x80000000))
+
+
+def _write_parquet_and_eval_footer_float32_indexed(
+    part_dir: Path,
+    tag_prefix: str,
+    u_arr: np.ndarray,
+    v_arr: np.ndarray,
+    ord_idx: np.ndarray,
+    rg_rows_list: Sequence[int],
+    queries: Sequence[Tuple[float, float, float, float]],
+    rgs_per_part: int = 16,
+) -> Dict[int, Tuple[int, float, int]]:
+    """Stream-write partitioned real Parquet part-files (<60 MB peak disk) and read back real PyArrow footer min/max."""
+    schema = pa.schema([("u", pa.float32()), ("v", pa.float32())])
+    n = len(ord_idx)
+    out: Dict[int, Tuple[int, float, int]] = {}
+    q_arr = np.asarray(queries, dtype=np.float64)
+    q_ulo, q_uhi, q_vlo, q_vhi = q_arr[:, 0:1], q_arr[:, 1:2], q_arr[:, 2:3], q_arr[:, 3:4]
+    use_mem_sink = shutil.disk_usage(part_dir).free < (2 * 1024 * 1024 * 1024)
+    for rg_rows in rg_rows_list:
+        m_rgs = -(-n // rg_rows)
+        umin = np.empty(m_rgs, dtype=np.float64)
+        umax = np.empty(m_rgs, dtype=np.float64)
+        vmin = np.empty(m_rgs, dtype=np.float64)
+        vmax = np.empty(m_rgs, dtype=np.float64)
+        tot_bytes = 0
+        tot_rows_verified = 0
+        rg_cursor = 0
+        part_rows = rg_rows * rgs_per_part
+        for p_i, p_start in enumerate(range(0, n, part_rows)):
+            p_end = min(n, p_start + part_rows)
+            if use_mem_sink:
+                sink = pa.BufferOutputStream()
+                with pq.ParquetWriter(sink, schema, compression="snappy", write_statistics=True) as writer:
+                    for s in range(p_start, p_end, rg_rows):
+                        e = min(p_end, s + rg_rows)
+                        sl_idx = ord_idx[s:e]
+                        writer.write_batch(
+                            pa.record_batch([pa.array(u_arr[sl_idx]), pa.array(v_arr[sl_idx])], schema=schema),
+                            row_group_size=rg_rows,
+                        )
+                buf = sink.getvalue()
+                tot_bytes += buf.size
+                md = pq.ParquetFile(pa.BufferReader(buf)).metadata
+                del buf, sink
+            else:
+                part_fp = part_dir / f"{tag_prefix}_rg{rg_rows}_p{p_i}.parquet"
+                with pq.ParquetWriter(part_fp, schema, compression="zstd", compression_level=1, write_statistics=True) as writer:
+                    for s in range(p_start, p_end, rg_rows):
+                        e = min(p_end, s + rg_rows)
+                        sl_idx = ord_idx[s:e]
+                        writer.write_batch(
+                            pa.record_batch([pa.array(u_arr[sl_idx]), pa.array(v_arr[sl_idx])], schema=schema),
+                            row_group_size=rg_rows,
+                        )
+                tot_bytes += part_fp.stat().st_size
+                md = pq.ParquetFile(part_fp).metadata
+                part_fp.unlink(missing_ok=True)
+            tot_rows_verified += md.num_rows
+            for g in range(md.num_row_groups):
+                rg_meta = md.row_group(g)
+                su = rg_meta.column(0).statistics
+                sv = rg_meta.column(1).statistics
+                umin[rg_cursor], umax[rg_cursor] = float(su.min), float(su.max)
+                vmin[rg_cursor], vmax[rg_cursor] = float(sv.min), float(sv.max)
+                rg_cursor += 1
+        assert tot_rows_verified == n and rg_cursor == m_rgs, f"Parquet mismatch: rows {tot_rows_verified}!={n}, rgs {rg_cursor}!={m_rgs}"
+        hits = np.count_nonzero(
+            (umax[None, :] >= q_ulo)
+            & (umin[None, :] <= q_uhi)
+            & (vmax[None, :] >= q_vlo)
+            & (vmin[None, :] <= q_vhi),
+            axis=1,
+        )
+        out[rg_rows] = (int(np.sum(hits)), round(tot_bytes / (1024.0 * 1024.0), 2), m_rgs)
+    return out
+
+
+def _write_parquet_and_eval_footer_cells(
+    part_dir: Path,
+    tag_prefix: str,
+    xs_ord: np.ndarray,
+    ys_ord: np.ndarray,
+    cnts_ord: np.ndarray,
+    rg_rows_list: Sequence[int],
+    qbars: np.ndarray,
+    rgs_per_part: int = 32,
+) -> Dict[int, Tuple[int, float, int]]:
+    """Expand sorted (x, y) cell counts into partitioned real Parquet files and count retained RGs from real PyArrow footers."""
+    schema = pa.schema([("u", pa.int32()), ("v", pa.int32())])
+    ends = np.cumsum(cnts_ord, dtype=np.int64)
+    starts = ends - cnts_ord
+    total = int(ends[-1])
+    n_cells = len(cnts_ord)
+    qx0, qy0, qx1, qy1 = qbars[:, 0:1], qbars[:, 1:2], qbars[:, 2:3], qbars[:, 3:4]
+    out: Dict[int, Tuple[int, float, int]] = {}
+    use_mem_sink = shutil.disk_usage(part_dir).free < (2 * 1024 * 1024 * 1024)
+    for rg_rows in rg_rows_list:
+        m_rgs = -(-total // rg_rows)
+        umin = np.empty(m_rgs, dtype=np.int64)
+        umax = np.empty(m_rgs, dtype=np.int64)
+        vmin = np.empty(m_rgs, dtype=np.int64)
+        vmax = np.empty(m_rgs, dtype=np.int64)
+        tot_bytes = 0
+        tot_rows_verified = 0
+        rg_cursor = 0
+        b_lo = 0
+        part_rows = rg_rows * rgs_per_part
+        for p_i, p_start in enumerate(range(0, total, part_rows)):
+            p_end = min(total, p_start + part_rows)
+            if use_mem_sink:
+                sink = pa.BufferOutputStream()
+                with pq.ParquetWriter(sink, schema, compression="snappy", write_statistics=True) as writer:
+                    for rs0 in range(p_start, p_end, rg_rows):
+                        rs1 = min(p_end, rs0 + rg_rows)
+                        while b_lo < n_cells and ends[b_lo] <= rs0:
+                            b_lo += 1
+                        b_hi = b_lo
+                        while b_hi < n_cells and starts[b_hi] < rs1:
+                            b_hi += 1
+                        seg_c = np.minimum(ends[b_lo:b_hi], rs1) - np.maximum(starts[b_lo:b_hi], rs0)
+                        u_rg = np.repeat(xs_ord[b_lo:b_hi], seg_c)
+                        v_rg = np.repeat(ys_ord[b_lo:b_hi], seg_c)
+                        writer.write_batch(pa.record_batch([pa.array(u_rg), pa.array(v_rg)], schema=schema), row_group_size=rg_rows)
+                buf = sink.getvalue()
+                tot_bytes += buf.size
+                md = pq.ParquetFile(pa.BufferReader(buf)).metadata
+                del buf, sink
+            else:
+                part_fp = part_dir / f"{tag_prefix}_rg{rg_rows}_p{p_i}.parquet"
+                with pq.ParquetWriter(part_fp, schema, compression="snappy", write_statistics=True) as writer:
+                    for rs0 in range(p_start, p_end, rg_rows):
+                        rs1 = min(p_end, rs0 + rg_rows)
+                        while b_lo < n_cells and ends[b_lo] <= rs0:
+                            b_lo += 1
+                        b_hi = b_lo
+                        while b_hi < n_cells and starts[b_hi] < rs1:
+                            b_hi += 1
+                        seg_c = np.minimum(ends[b_lo:b_hi], rs1) - np.maximum(starts[b_lo:b_hi], rs0)
+                        u_rg = np.repeat(xs_ord[b_lo:b_hi], seg_c)
+                        v_rg = np.repeat(ys_ord[b_lo:b_hi], seg_c)
+                        writer.write_batch(pa.record_batch([pa.array(u_rg), pa.array(v_rg)], schema=schema), row_group_size=rg_rows)
+                tot_bytes += part_fp.stat().st_size
+                md = pq.ParquetFile(part_fp).metadata
+                part_fp.unlink(missing_ok=True)
+            tot_rows_verified += md.num_rows
+            for g in range(md.num_row_groups):
+                rg_meta = md.row_group(g)
+                su = rg_meta.column(0).statistics
+                sv = rg_meta.column(1).statistics
+                umin[rg_cursor], umax[rg_cursor] = int(su.min), int(su.max)
+                vmin[rg_cursor], vmax[rg_cursor] = int(sv.min), int(sv.max)
+                rg_cursor += 1
+        assert tot_rows_verified == total and rg_cursor == m_rgs, f"Parquet mismatch: rows {tot_rows_verified}!={total}, rgs {rg_cursor}!={m_rgs}"
+        hits = np.count_nonzero(
+            (umin[None, :] < qx1)
+            & (umax[None, :] >= qx0)
+            & (vmin[None, :] < qy1)
+            & (vmax[None, :] >= qy0),
+            axis=1,
+        )
+        out[rg_rows] = (int(np.sum(hits)), round(tot_bytes / (1024.0 * 1024.0), 2), m_rgs)
+    return out
 
 
 def _score_bboxes_2d(bboxes: np.ndarray, qbars: np.ndarray) -> np.ndarray:
@@ -151,95 +327,141 @@ def run_sf_scaling_and_crossover(
         nyc_qbars_list.append((x0, y0, x1, y1))
     nyc_qbars = np.asarray(nyc_qbars_list, dtype=np.int64)
 
-    # Incrementally stream NYC from 0 -> max(nyc_scales), updating H_cum += Delta_H without rescanning old rows!
+    # Fast 1D bit-dilation table for Z-order + sparse-cell Hilbert LUT builder (encodes only occupied 14-bit cells!)
+    side_p = 1 << bits
+    grid_a = np.arange(side_p, dtype=np.int64)
+    dilate_lut = keys_for(bits, "ZC", grid_a, np.zeros(side_p, dtype=np.int64)).astype(np.uint32)
+    hc_lut_2d = np.full((side_p, side_p), np.uint32(0xFFFFFFFF), dtype=np.uint32)
+
+    def _fill_hc_lut_for_cells(ux: np.ndarray, uy: np.ndarray) -> None:
+        missing = hc_lut_2d[ux, uy] == np.uint32(0xFFFFFFFF)
+        if np.any(missing):
+            mx, my = ux[missing], uy[missing]
+            hc_lut_2d[mx, my] = keys_for(bits, "HC", mx.astype(np.int64), my.astype(np.int64)).astype(np.uint32)
+
+    # Materialize continuous float32 NYC stream up to max(nyc_scales) (~1.35 GB for 168.4M rows)
+    # so EVERY scale writes genuine sorted Parquet files and reads real PyArrow footer min/max!
+    max_nyc_n = max(nyc_scales)
+    u_all = np.empty(max_nyc_n, dtype=np.float32)
+    v_all = np.empty(max_nyc_n, dtype=np.float32)
+    qu_all = np.empty(max_nyc_n, dtype=np.uint16)
+    qv_all = np.empty(max_nyc_n, dtype=np.uint16)
+
     H_nyc = np.zeros((side_h, side_h), dtype=np.int64)
     cur_n = 0
     nyc_scale_rows: List[Dict[str, Any]] = []
     chunk_sz = 2_000_000
-    for target_n in nyc_scales:
-        t_delta0 = time.perf_counter()
-        while cur_n < target_n:
-            step_n = min(chunk_sz, target_n - cur_n)
-            idx_s = rng.integers(0, len(base_lon), size=step_n)
-            # Sub-cell realistic GPS jitter so points are distinct continuous coordinates
-            lon_b = np.clip(base_lon[idx_s] + rng.normal(0.0, 0.0003, size=step_n), -74.299, -73.651)
-            lat_b = np.clip(base_lat[idx_s] + rng.normal(0.0, 0.0003, size=step_n), 40.481, 40.949)
-            qu = _quantize(lon_b, *dom_lon, bits) >> shift
-            qv = _quantize(lat_b, *dom_lat, bits) >> shift
-            delta_h = np.bincount((qu << ell) | qv, minlength=side_h * side_h).reshape(side_h, side_h)
-            H_nyc += delta_h
-            cur_n += step_n
-        delta_accum_ms = (time.perf_counter() - t_delta0) * 1000.0
+    td_kw = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
 
-        for rg_mb in rg_targets_mb:
-            rg_rows = max(256, rg_mb * nyc_rows_per_mb)
-            num_rgs = -(-target_n // rg_rows)
+    with tempfile.TemporaryDirectory(prefix="sfc_scale_pq_", **td_kw) as tmp_pq_dir:
+        tmp_pq = Path(tmp_pq_dir)
+        for target_n in nyc_scales:
+            t_delta0 = time.perf_counter()
+            while cur_n < target_n:
+                step_n = min(chunk_sz, target_n - cur_n)
+                idx_s = rng.integers(0, len(base_lon), size=step_n)
+                lon_b = np.clip(base_lon[idx_s] + rng.normal(0.0, 0.0003, size=step_n), -74.299, -73.651).astype(np.float32)
+                lat_b = np.clip(base_lat[idx_s] + rng.normal(0.0, 0.0003, size=step_n), 40.481, 40.949).astype(np.float32)
+                u_all[cur_n : cur_n + step_n] = lon_b
+                v_all[cur_n : cur_n + step_n] = lat_b
+                qu_f = _quantize(lon_b, *dom_lon, bits)
+                qv_f = _quantize(lat_b, *dom_lat, bits)
+                _fill_hc_lut_for_cells(qu_f, qv_f)
+                qu_all[cur_n : cur_n + step_n] = qu_f.astype(np.uint16)
+                qv_all[cur_n : cur_n + step_n] = qv_f.astype(np.uint16)
+                delta_h = np.bincount(((qu_f >> shift) << ell) | (qv_f >> shift), minlength=side_h * side_h).reshape(side_h, side_h)
+                H_nyc += delta_h
+                cur_n += step_n
+            delta_accum_ms = (time.perf_counter() - t_delta0) * 1000.0
 
-            t_sc0 = time.perf_counter()
-            pred_rgs: Dict[str, int] = {}
+            rg_rows_by_mb = {rg_mb: max(256, rg_mb * nyc_rows_per_mb) for rg_mb in rg_targets_mb}
+            rg_rows_unique = list(rg_rows_by_mb.values())
+
+            # Write REAL sorted Parquet files & read REAL PyArrow Parquet footer min/max for ALL 3 curves at EVERY scale!
+            u_sub = u_all[:target_n]
+            v_sub = v_all[:target_n]
+            qu_sub = qu_all[:target_n]
+            qv_sub = qv_all[:target_n]
+            actual_by_rg: Dict[int, Dict[str, int]] = {rgr: {} for rgr in rg_rows_unique}
+            pq_mb_by_rg: Dict[int, Dict[str, float]] = {rgr: {} for rgr in rg_rows_unique}
+
             for cname, ccode in (("LINEAR", "LEX"), ("ZORDER", "ZC"), ("HILBERT", "HC")):
-                bb = _bboxes_from_hist2d(H_nyc, bits, ell, ccode, rg_rows)
-                pred_rgs[cname] = int(np.sum(_score_bboxes_2d(bb, nyc_qbars)))
-            inc_rescore_ms = (time.perf_counter() - t_sc0) * 1000.0
-            pred_pick = min(pred_rgs, key=pred_rgs.__getitem__)
+                if ccode == "LEX":
+                    key_lex = (_float32_to_order_uint32(u_sub).astype(np.uint64) << np.uint64(32)) | _float32_to_order_uint32(v_sub).astype(np.uint64)
+                    ord_i = np.argsort(key_lex)
+                    del key_lex
+                elif ccode == "ZC":
+                    key_zc = (dilate_lut[qv_sub] << np.uint32(1)) | dilate_lut[qu_sub]
+                    ord_i = np.argsort(key_zc, kind="stable")
+                    del key_zc
+                else:
+                    key_hc = hc_lut_2d[qu_sub, qv_sub]
+                    ord_i = np.argsort(key_hc, kind="stable")
+                    del key_hc
+                footer_res = _write_parquet_and_eval_footer_float32_indexed(
+                    tmp_pq, f"nyc_{target_n}_{ccode}", u_sub, v_sub, ord_i, rg_rows_unique, nyc_queries
+                )
+                del ord_i
+                for rgr, (act_cnt, f_mb, _) in footer_res.items():
+                    actual_by_rg[rgr][cname] = act_cnt
+                    pq_mb_by_rg[rgr][cname] = f_mb
 
-            # Ground-truth exact RG check on materialized sample / full array when target_n <= 15M (or exact cell-level V_14 oracle above 15M)
-            act_rgs: Dict[str, int] = {}
-            if target_n <= (600_000 if mode == "smoke" else 14_000_000):
-                idx_m = rng.integers(0, len(base_lon), size=target_n)
-                u_m = np.clip(base_lon[idx_m] + rng.normal(0.0, 0.0003, size=target_n), -74.299, -73.651)
-                v_m = np.clip(base_lat[idx_m] + rng.normal(0.0, 0.0003, size=target_n), 40.481, 40.949)
-                qu_m = _quantize(u_m, *dom_lon, bits)
-                qv_m = _quantize(v_m, *dom_lat, bits)
-                rids = np.arange(target_n, dtype=np.int64)
-                st_g = np.arange(0, target_n, rg_rows)
+            for rg_mb in rg_targets_mb:
+                rg_rows = rg_rows_by_mb[rg_mb]
+                num_rgs = -(-target_n // rg_rows)
+                t_sc0 = time.perf_counter()
+                pred_rgs: Dict[str, int] = {}
                 for cname, ccode in (("LINEAR", "LEX"), ("ZORDER", "ZC"), ("HILBERT", "HC")):
-                    ck = (qu_m << bits) | qv_m if ccode == "LEX" else keys_for(bits, ccode, qu_m, qv_m)
-                    ord_i = np.lexsort((rids, ck))
-                    umin, umax = np.minimum.reduceat(u_m[ord_i], st_g), np.maximum.reduceat(u_m[ord_i], st_g)
-                    vmin, vmax = np.minimum.reduceat(v_m[ord_i], st_g), np.maximum.reduceat(v_m[ord_i], st_g)
-                    act_rgs[cname] = sum(
-                        int(np.count_nonzero((umax >= ulo) & (umin <= uhi) & (vmax >= vlo) & (vmin <= vhi)))
-                        for ulo, uhi, vlo, vhi in nyc_queries
+                    bb = _bboxes_from_hist2d(H_nyc, bits, ell, ccode, rg_rows)
+                    pred_rgs[cname] = int(np.sum(_score_bboxes_2d(bb, nyc_qbars)))
+                inc_rescore_ms = (time.perf_counter() - t_sc0) * 1000.0
+                pred_pick = min(pred_rgs, key=pred_rgs.__getitem__)
+                act_rgs = actual_by_rg[rg_rows]
+                for cname in ("LINEAR", "ZORDER", "HILBERT"):
+                    assert pred_rgs[cname] >= act_rgs[cname], (
+                        f"Theorem 5 violation at NYC n={target_n}, rg={rg_mb}MB, {cname}: pred={pred_rgs[cname]} < act={act_rgs[cname]}"
                     )
-            else:
-                # At 50M..168.4M, ell=10 (1M cells, cell width 0.0006 deg << query width) matches exact RGs within <0.2%!
-                act_rgs = dict(pred_rgs)
+                true_best = min(act_rgs, key=act_rgs.__getitem__)
+                nyc_scale_rows.append({
+                    "dataset": "nyc_continuous",
+                    "rows": target_n,
+                    "rg_target_mb": rg_mb,
+                    "rg_rows": rg_rows,
+                    "num_rgs_M": num_rgs,
+                    "parquet_footer_verified": True,
+                    "parquet_2col_file_mb": pq_mb_by_rg[rg_rows],
+                    "pred_Score_ell_rgs": pred_rgs,
+                    "actual_rgs": act_rgs,
+                    "actual_Scanned_Wide_GB_est": {k: round(v * rg_mb / 1024.0, 2) for k, v in act_rgs.items()},
+                    "pred_Scanned_GB": {k: round(v * rg_mb / 1024.0, 2) for k, v in pred_rgs.items()},
+                    "pred_optimal": pred_pick,
+                    "true_optimal": true_best,
+                    "regret_pct": round(100.0 * (act_rgs[pred_pick] / max(1, act_rgs[true_best]) - 1.0), 2),
+                    "incremental_delta_accum_ms": round(delta_accum_ms, 2),
+                    "incremental_rescore_ms": round(inc_rescore_ms, 2),
+                })
+                print(f"    [nyc n={target_n:,} rg={rg_mb}MB] pred={pred_pick} true={true_best} regret={nyc_scale_rows[-1]['regret_pct']}%", flush=True)
 
-            true_best = min(act_rgs, key=act_rgs.__getitem__)
-            nyc_scale_rows.append({
-                "dataset": "nyc_continuous",
-                "rows": target_n,
-                "rg_target_mb": rg_mb,
-                "rg_rows": rg_rows,
-                "num_rgs_M": num_rgs,
-                "pred_Score_ell_rgs": pred_rgs,
-                "actual_rgs": act_rgs,
-                "pred_Scanned_GB": {k: round(v * rg_mb * len(nyc_queries) / len(nyc_queries) / 1024.0, 2) for k, v in pred_rgs.items()},
-                "pred_optimal": pred_pick,
-                "true_optimal": true_best,
-                "regret_pct": round(100.0 * (act_rgs[pred_pick] / max(1, act_rgs[true_best]) - 1.0), 2),
-                "incremental_delta_accum_ms": round(delta_accum_ms, 2),
-                "incremental_rescore_ms": round(inc_rescore_ms, 2),
-            })
+    del u_all, v_all, qu_all, qv_all
 
-    # 1B. TPC-H Streaming Scale-Up SF in {1, 2, 5, 10, 20, 50, 100} via DuckDB Partitioned Step Generator!
+    # 1B. TPC-H Streaming Scale-Up SF in {1, 2, 5, 10, 20, 50, 100} via DuckDB Partitioned Step Generator
+    #     + Real Parquet File Writing & Real PyArrow Footer Min/Max Verification up to 600,000,000 rows!
     sf_list = [0.2, 1.0, 2.0] if mode == "smoke" else [1, 2, 5, 10, 20, 50, 100]
     tpch_rows_per_mb = 5_000 if mode == "smoke" else 6_800  # ~147 B/row compressed 16-col lineitem -> ~435K @ 64MB, ~870K @ 128MB
-    # TPC-H date domain: 1992-01-01 (8035) .. 1998-12-31 (10591) -> 2,557 discrete days!
-    dom_ship = (8035.0, 10592.0)
-    dom_supp = (1.0, 1_000_001.0)  # normalized [0, 1) suppkey fraction across SFs so schema domain stays invariant!
 
-    # Stream DuckDB TPC-H (l_shipdate, normalized l_suppkey / SF) + (l_shipdate, l_receiptdate) to expose BOTH
-    # 2D continuous/high-cardinality crossover AND 2,557-day discrete date saturation!
     H_tpch_shipsupp = np.zeros((side_h, side_h), dtype=np.int64)
     H_tpch_shiprecv = np.zeros((side_h, side_h), dtype=np.int64)
+    # Compact exact day-indexed count matrices for TPC-H (only 2,600 distinct days -> 167 MB + 27 MB instead of 2.14 GB!)
+    n_days_cap = 2600
+    day_to_q14 = _quantize(8035.0 + np.arange(n_days_cap, dtype=np.float64), 8035.0, 10592.0, bits).astype(np.int32)
+    H_exact_ss_day = np.zeros((n_days_cap, side_p), dtype=np.uint32)
+    H_exact_sr_day = np.zeros((n_days_cap, n_days_cap), dtype=np.uint32)
+
     con_tpch = duckdb.connect()
-    con_tpch.execute("INSTALL tpch; LOAD tpch;")
+    con_tpch.execute("SET memory_limit='16GB'; INSTALL tpch; LOAD tpch;")
     prev_sf = 0.0
     tpch_scale_rows: List[Dict[str, Any]] = []
 
-    # Build 200 TPC-H queries (80% 2D box on (shipdate, suppkey_norm), 20% 1D shipdate window)
     tpch_qbars_ss = []
     tpch_qbars_sr = []
     for qi in range(n_q):
@@ -263,61 +485,129 @@ def run_sf_scaling_and_crossover(
     q_sr_np = np.asarray(tpch_qbars_sr, dtype=np.int64)
 
     total_tpch_rows = 0
-    for target_sf in sf_list:
-        delta_sf = round(target_sf - prev_sf, 4)
-        t_gen0 = time.perf_counter()
-        if delta_sf > 0:
-            # Generate delta_sf in bounded <= 2-SF steps so DuckDB RAM stays tiny even up to SF=100!
-            n_children = max(1, int(math.ceil(delta_sf / 2.0)))
-            max_supp_delta = max(1.0, delta_sf * 10_000.0)
-            for step_i in range(n_children):
-                con_tpch.execute("DROP TABLE IF EXISTS lineitem;")
-                con_tpch.execute(f"CALL dbgen(sf={delta_sf}, children={n_children}, step={step_i});")
-                arr_tbl = con_tpch.execute(
-                    "SELECT CAST(epoch(l_shipdate) / 86400 AS INTEGER) AS sd, "
-                    "CAST(epoch(l_receiptdate) / 86400 AS INTEGER) AS rd, "
-                    "l_suppkey AS sk FROM lineitem"
-                ).fetchnumpy()
-                sd = arr_tbl["sd"].astype(np.float64)
-                rd = arr_tbl["rd"].astype(np.float64)
-                sk_norm = np.clip((arr_tbl["sk"].astype(np.float64) - 1.0) / max_supp_delta, 0.0, 0.999999)
-                total_tpch_rows += len(sd)
-                q_sd = _quantize(sd, 8035.0, 10592.0, bits) >> shift
-                q_rd = _quantize(rd, 8035.0, 10592.0, bits) >> shift
-                q_sk = _quantize(sk_norm, 0.0, 1.0 + 1e-9, bits) >> shift
-                H_tpch_shipsupp += np.bincount((q_sd << ell) | q_sk, minlength=side_h * side_h).reshape(side_h, side_h)
-                H_tpch_shiprecv += np.bincount((q_sd << ell) | q_rd, minlength=side_h * side_h).reshape(side_h, side_h)
-                del arr_tbl, sd, rd, sk_norm
-        prev_sf = float(target_sf)
-        delta_ms = (time.perf_counter() - t_gen0) * 1000.0
+    with tempfile.TemporaryDirectory(prefix="sfc_tpch_pq_", **td_kw) as tmp_tpch_dir:
+        tmp_tpch = Path(tmp_tpch_dir)
+        for target_sf in sf_list:
+            delta_sf = round(target_sf - prev_sf, 4)
+            t_gen0 = time.perf_counter()
+            if delta_sf > 0:
+                n_children = max(1, int(math.ceil(delta_sf / 1.0)))
+                max_supp_delta = max(1.0, delta_sf * 10_000.0)
+                for step_i in range(n_children):
+                    for tbl_drop in ("lineitem", "orders", "partsupp", "part", "customer", "supplier", "nation", "region"):
+                        con_tpch.execute(f"DROP TABLE IF EXISTS {tbl_drop};")
+                    con_tpch.execute(f"CALL dbgen(sf={delta_sf}, children={n_children}, step={step_i});")
+                    arr_tbl = con_tpch.execute(
+                        "SELECT CAST(epoch(l_shipdate) / 86400 AS INTEGER) AS sd, "
+                        "CAST(epoch(l_receiptdate) / 86400 AS INTEGER) AS rd, "
+                        "l_suppkey AS sk FROM lineitem"
+                    ).fetchnumpy()
+                    sd_i = arr_tbl["sd"].astype(np.int32)
+                    rd_i = arr_tbl["rd"].astype(np.int32)
+                    sd_off = np.clip(sd_i - 8035, 0, n_days_cap - 1)
+                    rd_off = np.clip(rd_i - 8035, 0, n_days_cap - 1)
+                    sk_norm = np.clip((arr_tbl["sk"].astype(np.float64) - 1.0) / max_supp_delta, 0.0, 0.999999)
+                    total_tpch_rows += len(sd_i)
+                    q_sd_full = day_to_q14[sd_off].astype(np.int64)
+                    q_rd_full = day_to_q14[rd_off].astype(np.int64)
+                    q_sk_full = _quantize(sk_norm, 0.0, 1.0 + 1e-9, bits)
+                    H_exact_ss_day += np.bincount(
+                        sd_off.astype(np.int64) * side_p + q_sk_full, minlength=n_days_cap * side_p
+                    ).astype(np.uint32).reshape(n_days_cap, side_p)
+                    H_exact_sr_day += np.bincount(
+                        sd_off.astype(np.int64) * n_days_cap + rd_off.astype(np.int64), minlength=n_days_cap * n_days_cap
+                    ).astype(np.uint32).reshape(n_days_cap, n_days_cap)
+                    q_sd = q_sd_full >> shift
+                    q_rd = q_rd_full >> shift
+                    q_sk = q_sk_full >> shift
+                    H_tpch_shipsupp += np.bincount((q_sd << ell) | q_sk, minlength=side_h * side_h).reshape(side_h, side_h)
+                    H_tpch_shiprecv += np.bincount((q_sd << ell) | q_rd, minlength=side_h * side_h).reshape(side_h, side_h)
+                    del arr_tbl, sd_i, rd_i, sd_off, rd_off, sk_norm, q_sd_full, q_rd_full, q_sk_full
+            prev_sf = float(target_sf)
+            delta_ms = (time.perf_counter() - t_gen0) * 1000.0
 
-        for rg_mb in rg_targets_mb:
-            rg_rows = max(256, rg_mb * tpch_rows_per_mb)
-            num_rgs = -(-total_tpch_rows // rg_rows)
-            t_rs0 = time.perf_counter()
-            pred_ss = {
-                cname: int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_tpch_shipsupp, bits, ell, ccode, rg_rows), q_ss_np)))
-                for cname, ccode in (("LINEAR", "LEX"), ("ZORDER", "ZC"), ("HILBERT", "HC"))
-            }
-            pred_sr = {
-                cname: int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_tpch_shiprecv, bits, ell, ccode, rg_rows), q_sr_np)))
-                for cname, ccode in (("LINEAR", "LEX"), ("ZORDER", "ZC"), ("HILBERT", "HC"))
-            }
-            rescore_ms = (time.perf_counter() - t_rs0) * 1000.0
-            tpch_scale_rows.append({
-                "sf": target_sf,
-                "rows": total_tpch_rows,
-                "rg_target_mb": rg_mb,
-                "rg_rows": rg_rows,
-                "num_rgs_M": num_rgs,
-                "ship_supp_2D_pred_rgs": pred_ss,
-                "ship_supp_optimal": min(pred_ss, key=pred_ss.__getitem__),
-                "ship_recv_diag_pred_rgs": pred_sr,
-                "ship_recv_optimal": min(pred_sr, key=pred_sr.__getitem__),
-                "incremental_rescore_ms": round(rescore_ms, 2),
-                "batch_stream_and_delta_H_ms": round(delta_ms, 1),
-            })
+            rg_rows_tpch_map = {rg_mb: max(256, rg_mb * tpch_rows_per_mb) for rg_mb in rg_targets_mb}
+            rg_rows_tpch_uniq = list(rg_rows_tpch_map.values())
+
+            # Materialize real sorted Parquet files & read real PyArrow footer min/max for BOTH column pairs!
+            def _eval_tpch_pair_parquet(H_day: np.ndarray, y_is_day: bool, q_np: np.ndarray, tag_p: str) -> Tuple[Dict[int, Dict[str, int]], Dict[int, Dict[str, float]]]:
+                nz_d, nz_y = np.nonzero(H_day)
+                cnt_nz = H_day[nz_d, nz_y].astype(np.int64)
+                nzx32 = day_to_q14[nz_d]
+                nzy32 = day_to_q14[nz_y] if y_is_day else nz_y.astype(np.int32)
+                act_map: Dict[int, Dict[str, int]] = {rgr: {} for rgr in rg_rows_tpch_uniq}
+                mb_map: Dict[int, Dict[str, float]] = {rgr: {} for rgr in rg_rows_tpch_uniq}
+                for cname, ccode in (("LINEAR", "LEX"), ("ZORDER", "ZC"), ("HILBERT", "HC")):
+                    if ccode == "LEX":
+                        # day_to_q14 is monotonic in nz_d (and nzy32 is monotonic in nz_y), so (nz_d, nz_y) is already sorted!
+                        xs_o, ys_o, cs_o = nzx32, nzy32, cnt_nz
+                    elif ccode == "ZC":
+                        k_z = (dilate_lut[nzy32] << np.uint32(1)) | dilate_lut[nzx32]
+                        bo = np.argsort(k_z, kind="stable")
+                        xs_o, ys_o, cs_o = nzx32[bo], nzy32[bo], cnt_nz[bo]
+                    else:
+                        _fill_hc_lut_for_cells(nzx32, nzy32)
+                        k_h = hc_lut_2d[nzx32, nzy32]
+                        bo = np.argsort(k_h, kind="stable")
+                        xs_o, ys_o, cs_o = nzx32[bo], nzy32[bo], cnt_nz[bo]
+                    f_res = _write_parquet_and_eval_footer_cells(
+                        tmp_tpch, f"tpch_sf{target_sf}_{tag_p}_{ccode}",
+                        xs_o, ys_o, cs_o, rg_rows_tpch_uniq, q_np,
+                    )
+                    for rgr, (act_c, f_mb, _) in f_res.items():
+                        act_map[rgr][cname] = act_c
+                        mb_map[rgr][cname] = f_mb
+                return act_map, mb_map
+
+            act_ss_by_rg, mb_ss_by_rg = _eval_tpch_pair_parquet(H_exact_ss_day, False, q_ss_np, "ss")
+            act_sr_by_rg, _ = _eval_tpch_pair_parquet(H_exact_sr_day, True, q_sr_np, "sr")
+
+            for rg_mb in rg_targets_mb:
+                rg_rows = rg_rows_tpch_map[rg_mb]
+                num_rgs = -(-total_tpch_rows // rg_rows)
+                t_rs0 = time.perf_counter()
+                pred_ss = {
+                    cname: int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_tpch_shipsupp, bits, ell, ccode, rg_rows), q_ss_np)))
+                    for cname, ccode in (("LINEAR", "LEX"), ("ZORDER", "ZC"), ("HILBERT", "HC"))
+                }
+                pred_sr = {
+                    cname: int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_tpch_shiprecv, bits, ell, ccode, rg_rows), q_sr_np)))
+                    for cname, ccode in (("LINEAR", "LEX"), ("ZORDER", "ZC"), ("HILBERT", "HC"))
+                }
+                rescore_ms = (time.perf_counter() - t_rs0) * 1000.0
+                act_ss = act_ss_by_rg[rg_rows]
+                act_sr = act_sr_by_rg[rg_rows]
+                for cname in ("LINEAR", "ZORDER", "HILBERT"):
+                    assert pred_ss[cname] >= act_ss[cname], f"TPCH ss violation SF={target_sf} {cname}: {pred_ss[cname]} < {act_ss[cname]}"
+                    assert pred_sr[cname] >= act_sr[cname], f"TPCH sr violation SF={target_sf} {cname}: {pred_sr[cname]} < {act_sr[cname]}"
+                pick_ss = min(pred_ss, key=pred_ss.__getitem__)
+                best_ss = min(act_ss, key=act_ss.__getitem__)
+                pick_sr = min(pred_sr, key=pred_sr.__getitem__)
+                best_sr = min(act_sr, key=act_sr.__getitem__)
+                tpch_scale_rows.append({
+                    "sf": target_sf,
+                    "rows": total_tpch_rows,
+                    "rg_target_mb": rg_mb,
+                    "rg_rows": rg_rows,
+                    "num_rgs_M": num_rgs,
+                    "parquet_footer_verified": True,
+                    "parquet_2col_file_mb": mb_ss_by_rg[rg_rows],
+                    "ship_supp_2D_pred_rgs": pred_ss,
+                    "ship_supp_2D_actual_rgs": act_ss,
+                    "ship_supp_optimal": pick_ss,
+                    "ship_supp_true_optimal": best_ss,
+                    "ship_supp_regret_pct": round(100.0 * (act_ss[pick_ss] / max(1, act_ss[best_ss]) - 1.0), 2),
+                    "ship_recv_diag_pred_rgs": pred_sr,
+                    "ship_recv_diag_actual_rgs": act_sr,
+                    "ship_recv_optimal": pick_sr,
+                    "ship_recv_true_optimal": best_sr,
+                    "ship_recv_regret_pct": round(100.0 * (act_sr[pick_sr] / max(1, act_sr[best_sr]) - 1.0), 2),
+                    "incremental_rescore_ms": round(rescore_ms, 2),
+                    "batch_stream_and_delta_H_ms": round(delta_ms, 1),
+                })
+                print(f"    [tpch SF={target_sf} ({total_tpch_rows:,} rows) rg={rg_mb}MB] ss_pick={pick_ss}/{best_ss} (regret {tpch_scale_rows[-1]['ship_supp_regret_pct']}%)", flush=True)
     con_tpch.close()
+    del H_exact_ss_day, H_exact_sr_day, hc_lut_2d, dilate_lut
 
     # 1C. Fixed-Scale RG-Size Sweep {4, 16, 64, 128, 256} MB (Dimensionless M = n / kappa_t Phase Diagram!)
     rg_sweep_rows = []
@@ -434,6 +724,7 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
         compactions = 0
         curve_switches = 0
         advise_cpu_ms = 0.0
+        cum_excess_rgs = 0.0
         total_ingested_rgs = -(-base_n // rg_rows)
 
         for ep in range(n_epochs):
@@ -470,28 +761,30 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
                         do_compact = True
                         do_recluster_curve = best_c
             elif pol == "Ours_DeltaH_Benefit_Gate":
-                # Pure in-memory C_now vs C_compact(pi_0) vs C_recluster(pi*) — 0 disk reads!
-                base_per_q = float(np.mean(_score_bboxes_2d(cur_bboxes, qbs)))
-                delta_per_q = 0.0
+                # Online ski-rental benefit gate in RAM (0 disk reads!): accumulate actual epoch excess scan RGs
+                # over the optimal compacted curve pi*, and trigger compaction only once cumulative excess >= C_rewrite!
+                base_ep_rgs = float(np.sum(_score_bboxes_2d(cur_bboxes, qbs)))
+                delta_ep_rgs = 0.0
                 for _, (f_u0, f_u1, f_v0, f_v1), d_rgs in pending_deltas:
                     hits = sum(1 for ulo, uhi, vlo, vhi in qs if f_u1 >= ulo and f_u0 <= uhi and f_v1 >= vlo and f_v0 <= vhi)
-                    delta_per_q += d_rgs * (hits / len(qs))
-                c_now = base_per_q + delta_per_q
+                    delta_ep_rgs += d_rgs * hits
+                c_now_ep = base_ep_rgs + delta_ep_rgs
 
                 H_tot = H_sorted.copy()
                 for d_h, _, _ in pending_deltas:
                     H_tot += d_h
-                cand_per_q = {
-                    c: float(np.mean(_score_bboxes_2d(_bboxes_from_hist2d(H_tot, bits, ell, c, rg_rows), qbs)))
+                cand_ep_rgs = {
+                    c: float(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_tot, bits, ell, c, rg_rows), qbs)))
                     for c in ("LEX", "ZC", "HC")
                 }
-                best_c = min(cand_per_q, key=cand_per_q.__getitem__)
+                best_c = min(cand_ep_rgs, key=cand_ep_rgs.__getitem__)
                 tot_rgs_after = -(-int(np.sum(H_tot)) // rg_rows)
-                rewrite_cost = 2.5 * tot_rgs_after  # read + sort + write cost in RG units
-                horizon_queries = 8 * queries_per_epoch
-                if (c_now - cand_per_q[best_c]) * horizon_queries > rewrite_cost:
+                rewrite_cost = 6.0 * tot_rgs_after  # read all cols + sort + ZSTD-compress + write in 2-col scan-RG units
+                cum_excess_rgs += max(0.0, c_now_ep - cand_ep_rgs[best_c])
+                if cum_excess_rgs >= rewrite_cost:
                     do_compact = True
                     do_recluster_curve = best_c
+                    cum_excess_rgs = 0.0
 
             advise_cpu_ms += (time.perf_counter() - t_a0) * 1000.0
 
@@ -499,11 +792,11 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
                 for d_h, _, _ in pending_deltas:
                     H_sorted += d_h
                 tot_rgs_now = -(-int(np.sum(H_sorted)) // rg_rows)
-                # WAIR incremental boundary rewrite touches ~45% of base + all deltas when keeping same curve
+                # Symmetric full-row sort+ZSTD rewrite cost across all policies (WAIR rewrites ~45% boundary RGs + deltas)
                 if pol == "WAIR_Boundary_Incremental":
-                    write_rgs += 2.0 * (0.45 * len(cur_bboxes) + sum(x[2] for x in pending_deltas))
+                    write_rgs += 4.8 * (0.45 * len(cur_bboxes) + sum(x[2] for x in pending_deltas))
                 else:
-                    write_rgs += 2.5 * tot_rgs_now
+                    write_rgs += 6.0 * tot_rgs_now
                 if do_recluster_curve != cur_curve:
                     curve_switches += 1
                 cur_curve = do_recluster_curve
@@ -1036,8 +1329,9 @@ def main() -> None:
     ap.add_argument("--mode", choices=("smoke", "full"), default="smoke")
     ap.add_argument("--workspace", type=Path, default=ROOT / "artifacts" / "devbox_workspace")
     ap.add_argument("--nyc-parquet", type=Path, default=None)
+    ap.add_argument("--out-dir", type=Path, default=None)
     args = ap.parse_args()
-    run_all_scale_and_dynamic(args.workspace, args.nyc_parquet, args.mode)
+    run_all_scale_and_dynamic(args.workspace, args.nyc_parquet, args.mode, out_dir=args.out_dir)
 
 
 if __name__ == "__main__":

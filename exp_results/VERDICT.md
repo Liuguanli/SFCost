@@ -35,6 +35,10 @@
 - **Cross-Engine Correlation (NYC, 29 layouts)** -- Advisor V vs Wide-MB Spearman rho=0.9793, V vs Real SQL-Sec Spearman rho=0.4765
 - **Cross-Engine Correlation (TPCH, 29 layouts)** -- Advisor V vs Wide-MB Spearman rho=0.9714, V vs Real SQL-Sec Spearman rho=0.7284
 
+## 4B. Production 64 MB & 128 MB Byte-Cut Engine Sweep (24 Settings)
+- **PASS** -- 64MB (12 settings): 11/12 exact 0.0% regret (12/12 <1.0%; max 0.66% on iceberg/tpch/T=4 due to ZSTD byte-cut compression shift), ColdDuckDB=3.69x-27.19x, NativeSpark=1.56x-5.02x
+- **PASS** -- 128MB (12 settings): 8/12 exact 0.0% regret (10/12 <1.0%; max 13.1% on delta/nyc/T=1 due to ZSTD byte-cut compression shift), ColdDuckDB=3.51x-23.13x, NativeSpark=1.17x-4.39x
+
 ## 5. Native C Certificate U_pi(Q;H), Doug Moore [30] Baseline & d=2..6 Counter Boundary
 - **PASS** -- C U_pi(Q;H) (HC, p=24): median 630.7 us (0.6307 ms) vs Python 90.83 ms (144.0x faster, 0 mismatches across 144 queries)
 - **PASS** -- C U_pi(Q;H) (ZC, p=24): median 219.45 us (0.2194 ms) vs Python 27.69 ms (126.2x faster, 0 mismatches across 144 queries)

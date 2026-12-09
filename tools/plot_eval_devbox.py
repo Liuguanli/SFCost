@@ -49,7 +49,7 @@ DOCS_ASSETS = ROOT / "docs" / "assets"
 
 # PVLDB exact single-column canvas geometry (241.2 pt width = 3.35 in)
 COL_W = 3.35
-PAIR_H = 2.22  # Balanced PVLDB height filling Page 12 to ~95% with zero Underfull/Overfull boxes
+PAIR_H = 2.08  # Balanced height (~90% Page 12 fill on Overleaf with 6+ lines of safety buffer keeping ACKS on Page 12)
 
 # Shared row vertical coordinates [y0, y1] in figure fraction across all 2x2 figures (Figs 10-14)
 ROW0_Y = (0.605, 0.830)  # Top panels: [0.830..0.996] gives clean air between Row0 headers and top legend
@@ -280,7 +280,7 @@ def build_cost_speed(out_dir: Path) -> Path:
 # ==============================================================================
 def build_rs_mechanisms(out_dir: Path) -> Path:
     rt_doc = json.loads((EXP_DIR / "rtree_supplement.json").read_text(encoding="utf-8"))
-    # Match eval_rs_sensitivity.pdf height (2.55 in) on Page 10 for exact side-by-side symmetry
+    # Match eval_rs_sensitivity.pdf height (2.54 in) on Page 10 for exact side-by-side symmetry
     fig, (ax_ab, ax_sl, ax_em) = _make_aligned_2x2(
         left_x0=0.145, right_x1=0.985, wspace_frac=0.145, bottom_span=True, fig_h=2.54
     )
@@ -485,6 +485,7 @@ def build_parquet_multicol(out_dir: Path) -> Path:
     )
 
     sel_points = [
+        ("SampleSort_0.25pct", "SS-0.25%", "#9e9e9e", "P"),
         ("SampleSort_1pct", "SS-1%", "#7f7f7f", "o"),
         ("Score_8", "Sc.$_8$", CURVE_COLORS["LINEAR"], "^"),
         ("Score_10", "Sc.$_{10}$", CURVE_COLORS["HILBERT"], "D"),
@@ -774,9 +775,11 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     sf_128 = sorted([r for r in m1["tpch_sf_crossover"] if r["rg_target_mb"] == 128], key=lambda x: x["sf"])
     xs_sf = np.arange(len(sf_64))
     sf_lbls = [str(r["sf"]) for r in sf_64]
-    zc_sf = [r["ship_supp_2D_pred_rgs"]["ZORDER"] / r["ship_supp_2D_pred_rgs"]["LINEAR"] for r in sf_64]
-    hc_sf64 = [r["ship_supp_2D_pred_rgs"]["HILBERT"] / r["ship_supp_2D_pred_rgs"]["LINEAR"] for r in sf_64]
-    hc_sf128 = [r["ship_supp_2D_pred_rgs"]["HILBERT"] / r["ship_supp_2D_pred_rgs"]["LINEAR"] for r in sf_128]
+    ss_key64 = "ship_supp_2D_actual_rgs" if "ship_supp_2D_actual_rgs" in sf_64[0] else "ship_supp_2D_pred_rgs"
+    ss_key128 = "ship_supp_2D_actual_rgs" if "ship_supp_2D_actual_rgs" in sf_128[0] else "ship_supp_2D_pred_rgs"
+    zc_sf = [r[ss_key64]["ZORDER"] / r[ss_key64]["LINEAR"] for r in sf_64]
+    hc_sf64 = [r[ss_key64]["HILBERT"] / r[ss_key64]["LINEAR"] for r in sf_64]
+    hc_sf128 = [r[ss_key128]["HILBERT"] / r[ss_key128]["LINEAR"] for r in sf_128]
 
     ax_sf.axhline(1.0, color=CURVE_COLORS["LINEAR"], lw=1.0, ls="--", zorder=2)
     ax_sf.plot(xs_sf, zc_sf, color=CURVE_COLORS["ZORDER"], marker="^", ms=2.7, lw=0.95, zorder=3)
@@ -785,7 +788,7 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     ax_sf.axvline(2.5, color="#888888", lw=0.6, ls=":")
     ax_sf.text(2.6, 2.24, "$\\mathrm{SF}^\\star{=}10$", fontsize=NOTE_PT - 0.5, color="#444444", ha="left", va="top")
     ax_sf.annotate(
-        "0.37×", xy=(6.0, hc_sf64[-1]), xytext=(5.25, 1.32),
+        f"{hc_sf64[-1]:.2f}×", xy=(6.0, hc_sf64[-1]), xytext=(5.25, 1.32),
         fontsize=NOTE_PT - 0.55, fontweight="bold", color=CURVE_COLORS["HILBERT"], ha="center", va="bottom",
         arrowprops=dict(arrowstyle="->", lw=0.45, color=CURVE_COLORS["HILBERT"]),
     )
@@ -811,7 +814,9 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     ax_d1.bar(x_d1, q_io, width=0.50, color=CURVE_COLORS["LINEAR"], zorder=3)
     ax_d1.bar(x_d1, m_io, bottom=q_io, width=0.50, color=CURVE_COLORS["ZORDER"], zorder=3)
     tot_ours = q_io[-1] + m_io[-1]
-    ax_d1.text(x_d1[-1] - 0.14, tot_ours + 14, "55k\n(−45%)", ha="center", va="bottom",
+    tot_wair = q_io[-2] + m_io[-2]
+    pct_vs_wair = round(100.0 * (1.0 - tot_ours / max(1e-9, tot_wair)))
+    ax_d1.text(x_d1[-1] - 0.14, tot_ours + 14, f"{tot_ours:.0f}k\n(−{pct_vs_wair}%)", ha="center", va="bottom",
                fontsize=NOTE_PT - 0.7, fontweight="bold", color="#1b5e20")
     ax_d1.set_xticks(x_d1)
     ax_d1.set_xticklabels([lbl for _, lbl in pols], fontsize=BODY_PT - 1.9)

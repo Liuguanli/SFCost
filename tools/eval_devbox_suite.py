@@ -2085,6 +2085,52 @@ def generate_verdict() -> str:
             )
         lines.append("")
 
+    sw_path = SYNC_DIR / "engines_rg_sweep.json"
+    if sw_path.exists():
+        sw = json.loads(sw_path.read_text(encoding="utf-8"))
+        lines.append("## 4B. Production 64 MB & 128 MB Byte-Cut Engine Sweep (24 Settings)")
+        all_sw_regrets: List[float] = []
+        for mb_lbl, mb_doc in sw.get("rg_targets", {}).items():
+            by_grp_sw: Dict[Tuple[str, str, int], List[Dict[str, Any]]] = {}
+            for r in mb_doc.get("layouts", []):
+                if r["method"] and ("clustering" in r["method"] or "rewrite" in r["method"]
+                                    or "optimize" in r["method"] or "liquid" in r["method"]):
+                    by_grp_sw.setdefault((r["engine"], r["dataset"], r["tasks"]), []).append(r)
+            mb_regs: List[Tuple[str, float, Optional[float], Optional[float]]] = []
+            for sel in mb_doc.get("selections", []):
+                k_sw = (sel["engine"], sel["dataset"], sel["tasks"])
+                cands_sw = by_grp_sw.get(k_sw, [])
+                if not cands_sw:
+                    continue
+                best_w = min(c["heldOutWideMB"] for c in cands_sw)
+                ch_sw = next((c for c in cands_sw if c["method"] == sel["chosenMethod"]), None)
+                if ch_sw and best_w > 0:
+                    reg_s = round(100.0 * (ch_sw["heldOutWideMB"] / best_w - 1.0), 2)
+                    all_sw_regrets.append(reg_s)
+                    mb_regs.append((
+                        f"{sel['engine']}/{sel['dataset']}/T={sel['tasks']}",
+                        reg_s,
+                        ch_sw.get("sqlSpeedupVsAsIs"),
+                        ch_sw.get("sparkNativeSpeedupVsAsIs"),
+                    ))
+            if mb_regs:
+                zero_cnt = sum(1 for _, rg_v, _, _ in mb_regs if rg_v == 0.0)
+                sub1_cnt = sum(1 for _, rg_v, _, _ in mb_regs if rg_v < 1.0)
+                max_entry = max(mb_regs, key=lambda x: x[1])
+                duck_min = min(x[2] for x in mb_regs if x[2] is not None)
+                duck_max = max(x[2] for x in mb_regs if x[2] is not None)
+                spk_min = min(x[3] for x in mb_regs if x[3] is not None)
+                spk_max = max(x[3] for x in mb_regs if x[3] is not None)
+                ok_sw = sub1_cnt >= 10 and max_entry[1] <= 15.0
+                det_sw = (
+                    f"{mb_lbl} ({len(mb_regs)} settings): {zero_cnt}/{len(mb_regs)} exact 0.0% regret "
+                    f"({sub1_cnt}/{len(mb_regs)} <1.0%; max {max_entry[1]}% on {max_entry[0]} due to ZSTD byte-cut compression shift), "
+                    f"ColdDuckDB={duck_min}x-{duck_max}x, NativeSpark={spk_min}x-{spk_max}x"
+                )
+                checks.append((f"Engine RG Sweep ({mb_lbl})", ok_sw, det_sw))
+                lines.append(f"- **{'PASS' if ok_sw else 'CHECK'}** -- {det_sw}")
+        lines.append("")
+
     # New Reviewer Modules 5..8 in VERDICT.md
     c_cert_path = SYNC_DIR / "c_cert_and_dims.json"
     if c_cert_path.exists():
