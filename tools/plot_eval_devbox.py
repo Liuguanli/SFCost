@@ -49,7 +49,7 @@ DOCS_ASSETS = ROOT / "docs" / "assets"
 
 # PVLDB exact single-column canvas geometry (241.2 pt width = 3.35 in)
 COL_W = 3.35
-PAIR_H = 1.98  # Compact 2x2 height keeping ACKNOWLEDGMENTS comfortably inside Page 12 on Overleaf pdflatex
+PAIR_H = 2.04  # Balanced 2x2 height keeping ACKNOWLEDGMENTS comfortably inside Page 12 on Overleaf pdflatex
 
 # Shared row vertical coordinates [y0, y1] in figure fraction across all 2x2 figures (Figs 10-14)
 ROW0_Y = (0.605, 0.830)  # Top panels: [0.830..0.996] gives clean air between Row0 headers and top legend
