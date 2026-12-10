@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from tools.eval_accept_upgrades import LearnedBMTree2D
 from tools.eval_c_cert_and_dims import (
     compile_c_libs, fast_curve_tables, find_c_compiler, pack_histogram_pyramid, verify_c_rect_costs_exact,
 )
@@ -148,6 +149,15 @@ class ReviewerUpgradesTest(unittest.TestCase):
             self.assertTrue(bool(np.all(pb[:, 1] <= ab[:, 1])))
             self.assertTrue(bool(np.all(pb[:, 2] >= ab[:, 2])))
             self.assertTrue(bool(np.all(pb[:, 3] >= ab[:, 3])))
+
+        # Verify LearnedBMTree2D forms an exact bijection over all 2^(2p) grid cells
+        gx4, gy4 = np.meshgrid(np.arange(16, dtype=np.int64), np.arange(16, dtype=np.int64), indexing="ij")
+        bmt = LearnedBMTree2D(bits=4, split_depth=4)
+        bmt.fit(gx4.ravel(), gy4.ravel(), [(2, 3, 7, 12), (8, 1, 15, 6)])
+        bm_k = bmt.encode(gx4.ravel(), gy4.ravel())
+        self.assertEqual(len(np.unique(bm_k)), 256)
+        self.assertEqual(int(bm_k.min()), 0)
+        self.assertEqual(int(bm_k.max()), 255)
 
 
 if __name__ == "__main__":

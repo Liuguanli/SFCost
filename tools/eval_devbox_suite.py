@@ -2199,6 +2199,16 @@ def generate_verdict() -> str:
             f"Clamp={d2_last['Direct_Clamp_rel_error_pct']}%; "
             f"d=1..4 sparse V max regret={max(w['regret_pct'] for w in m4_w.values())}%"
         )
+        m1_fw = sdm.get("module1_sf_scaling_crossover", {}).get("full_width_top_scale_cold_sql")
+        if m1_fw:
+            nyc_fw = m1_fw.get("nyc_18col_fullwidth", {})
+            tpc_fw = m1_fw.get("tpch_16col_fullwidth", {})
+            det_sdm += (
+                f"; Full-width Cold SQL: NYC 18-col HC/LEX={nyc_fw.get('hilbert_vs_linear_cold_sql_speedup')}x "
+                f"(-{nyc_fw.get('hilbert_vs_linear_compressed_gb_savings_pct')}% comp GB), "
+                f"TPC-H 16-col SF={tpc_fw.get('sf')} HC/LEX={tpc_fw.get('hilbert_vs_linear_cold_sql_speedup')}x "
+                f"(-{tpc_fw.get('hilbert_vs_linear_compressed_gb_savings_pct')}% comp GB)"
+            )
         checks.append(("Scale, Dynamic & Multi-Dim", ok_sdm, det_sdm))
         lines.append(f"- **{'PASS' if ok_sdm else 'CHECK'}** -- {det_sdm}")
         lines.append("")
@@ -2253,6 +2263,37 @@ def generate_verdict() -> str:
         lines.append(f"- **{'PASS' if ok_r2b else 'CHECK'}** -- {det_r2b}")
         lines.append("")
 
+    acc_path = SYNC_DIR / "accept_upgrades.json"
+    if acc_path.exists():
+        acc = json.loads(acc_path.read_text(encoding="utf-8"))
+        lines.append("## 11. Physical Streaming Wall-Clock, Zero-I/O U_t Routing, BMTree [25] & ZSTD Calibration")
+        p_st = acc["d1_physical_parquet_stream"]
+        ut_rt = acc["zero_io_ut_admission_and_routing"]
+        bmt = acc["learned_bmtree_comparison"]
+        k_cal = acc["bytecut_kappa_calibration"]
+        ut_g = ut_rt["gates"]["Ours_C_Native_Ut_O_p"]
+        ok_acc = (
+            p_st["ours_speedup_vs_no_rewrite"] > 1.0
+            and ut_g["bound_violations"] == 0
+            and ut_g["sla_breach_count"] == 0
+            and bmt["dynamic_4x_expansion_and_shift"]["Score_10_regret_pct"] <= 5.0
+        )
+        cal_txt = (
+            f"{k_cal['uncalibrated_exact_zero_regret_count']}->{k_cal['calibrated_exact_zero_regret_count']}/{k_cal['total_settings_checked']} 0% regret"
+            if "calibrated_exact_zero_regret_count" in k_cal
+            else "micro-sample measured"
+        )
+        det_acc = (
+            f"Physical stream wall-clock: Ours={p_st['policies']['Ours_DeltaH_SkiRental']['total_wall_sec']}s "
+            f"({p_st['ours_speedup_vs_no_rewrite']}x vs NoRewrite, {p_st['ours_speedup_vs_wair']}x vs WAIR, {p_st['ours_speedup_vs_autoliquid']}x vs AutoLiquid); "
+            f"0-I/O C U_t routing: {ut_g['admission_latency_ms']} ms ({ut_rt['c_ut_speedup_over_cold_nvme_footers']}x faster than cold footers, 0% breaches, {ut_g['safe_interactive_recall_pct']}% recall); "
+            f"BMTree shift excess=+{bmt['dynamic_4x_expansion_and_shift']['frozen_bmtree_excess_over_ours_pct']}%; "
+            f"0.25% ZSTD calibration: {cal_txt}"
+        )
+        checks.append(("Physical Stream, Zero-I/O U_t, BMTree & ZSTD Calibration", ok_acc, det_acc))
+        lines.append(f"- **{'PASS' if ok_acc else 'CHECK'}** -- {det_acc}")
+        lines.append("")
+
     all_ok = bool(checks) and all(ok for _, ok, _ in checks)
     banner = "OVERALL VERDICT: READY TO PUSH TO GIT (ALL KEY GAINS VERIFIED)" if all_ok else "OVERALL VERDICT: REVIEW ITEMS MARKED 'CHECK' ABOVE"
     lines.insert(4, f"**{banner}**\n")
@@ -2280,12 +2321,13 @@ ALL_STAGES = (
     "scale_dynamic",
     "r2_proofs_str",
     "r2_bmc_sla",
+    "accept_upgrades",
 )
 
 BATCH_STAGES = {
     "1": ("c_cert_dims", "rtree", "parquet_ablations", "parquet_multicol", "engines", "engines_rg_sweep"),
-    "2": ("hudi_workloads", "scale_dynamic", "r2_proofs_str", "r2_bmc_sla"),
-    "3": ("hudi_workloads", "scale_dynamic", "r2_proofs_str", "r2_bmc_sla"),
+    "2": ("hudi_workloads", "scale_dynamic", "r2_proofs_str", "r2_bmc_sla", "accept_upgrades"),
+    "3": ("hudi_workloads", "scale_dynamic", "r2_proofs_str", "r2_bmc_sla", "accept_upgrades"),
     "all": ALL_STAGES,
 }
 
@@ -2349,6 +2391,7 @@ def main() -> None:
         "scale_dynamic": SYNC_DIR / "scale_dynamic_multidim.json",
         "r2_proofs_str": SYNC_DIR / "r2_proofs_and_str.json",
         "r2_bmc_sla": SYNC_DIR / "r2_bmc_pool_and_sla.json",
+        "accept_upgrades": SYNC_DIR / "accept_upgrades.json",
     }
 
     def _should_run(st: str) -> bool:
@@ -2404,7 +2447,7 @@ def main() -> None:
 
     if _should_run("scale_dynamic"):
         from tools.eval_scale_and_dynamic import run_all_scale_and_dynamic
-        run_all_scale_and_dynamic(ws, nyc_parquet=paths["nyc"], mode=args.mode, out_dir=SYNC_DIR)
+        run_all_scale_and_dynamic(ws, nyc_parquet=paths["nyc"], mode=args.mode, out_dir=SYNC_DIR, offline=args.offline)
 
     if _should_run("r2_proofs_str"):
         from tools.eval_r2_proofs_and_str import run_r2_proofs_and_str
@@ -2413,6 +2456,12 @@ def main() -> None:
     if _should_run("r2_bmc_sla"):
         from tools.eval_r2_bmc_pool_and_sla import run_r2_bmc_pool_and_sla
         run_r2_bmc_pool_and_sla(mode=args.mode, out_dir=SYNC_DIR)
+
+    if _should_run("accept_upgrades"):
+        from tools.eval_accept_upgrades import run_accept_upgrades
+        run_accept_upgrades(
+            ws, nyc_parquet=paths["nyc"], tpch_parquet=paths["tpch"], mode=args.mode, out_dir=SYNC_DIR
+        )
 
     generate_verdict()
 

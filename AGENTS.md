@@ -49,7 +49,7 @@ When asked to run or update the full PVLDB benchmark suite on a Windows machine 
      # Or target specific stage(s) from:
      #   c_cert_dims, rtree, parquet_ablations, parquet_multicol,
      #   engines, engines_rg_sweep, hudi_workloads, scale_dynamic,
-     #   r2_proofs_str, r2_bmc_sla
+     #   r2_proofs_str, r2_bmc_sla, accept_upgrades
      powershell -ExecutionPolicy Bypass -File .\scripts\run_windows_devbox.ps1 -Mode full -Only "c_cert_dims,rtree,parquet_ablations"
      ```
    - **Tip for Windows OS Standby Cache Purge:** Running PowerShell **As Administrator** additionally enables global `NtSetSystemInformation(MemoryPurgeStandbyList)` alongside per-file `FILE_FLAG_NO_BUFFERING` NTFS cache eviction.

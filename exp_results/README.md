@@ -19,6 +19,7 @@
 | `engines_bytecut.json` | §6.4 (`Fig. 12`) | `10M`-row native `16 MB` byte-cut Hudi 1.2.1, Iceberg 1.12.0, and Delta Lake 4.4.1 evaluation ($T\in\{1,4\}$, Cold DuckDB & symmetric native Spark SQL) |
 | `engines_rg_sweep.json` | §6.4 (`Fig. 12b`) | Production `64 MB` and `128 MB` byte-cut row-group sweep across Hudi, Iceberg, and Delta Lake (`36` engine/dataset/parallelism/RG configurations total) |
 | `hudi_sfc_correlation.json` | §6.4 (`Fig. 12c`) | Per-query, pooled, and cross-layout Spearman/Pearson correlation hierarchy (`Fine C_L` $\to$ `Cert U_t` $\to$ `V_10` $\to$ `Advisor V`) on Apache Hudi |
-| `scale_dynamic_multidim.json` | §6.5 (`Fig. 13`, `14c`) | `SF1`$\to$`SF100` (`600M` rows) & NYC `1M`$\to$`168.4M` scale crossover, `D1` 50-batch streaming vs. `WAIR`/`AutoLiquid`, `D2` $N\to 2N$ doubling, `D3` delete vectors, and $d=1\ldots 4$ dilution |
+| `scale_dynamic_multidim.json` | §6.5 (`Fig. 13`, `14c`) | Raw 2009 12-month NYC (`~168M`) & global-domain `SF1`$\to$`SF100` (`600M` rows) crossover + full-width 16/18-col Cold DuckDB SQL, `D1` 50-batch stream, `D2` $N\to 2N$ doubling, `D3` deletes, and $d=1\ldots 4$ dilution |
+| `accept_upgrades.json` | §6.3–§6.5 | Physical disk-backed 18-col Parquet streaming wall-clock (`D1`), zero-metadata-I/O C-native $U_t(Q;\mathcal H)$ online routing vs. cold footers, learned `BMTree` [25] static/shift comparison, and `0.25%` ZSTD $\hat{\kappa}_\pi$ byte-cut calibration |
 | `hudi_workloads.json` | §6.5 (`Fig. 14a–b`) | Apache Hudi `Q1–Q6` canonical query archetypes (incl. disjunctive Boolean `V_∪`), native Spark Hudi `column_stats`, and 4-phase online workload shift |
 
