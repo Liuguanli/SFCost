@@ -87,12 +87,12 @@ Let a table batch contain $n_{\mathrm{key}}$ keyed rows partitioned into $n_t$ c
 
 ## 4. Reproducibility Details of Dynamic Maintenance Baselines (`Section 6.5`)
 
-In `tools/eval_scale_and_dynamic.py` (`D1: 50-batch streaming micro-batches`), all five policies start from the same initial sorted base table and process the exact same 50 micro-batches and query stream:
+In `tools/eval_scale_and_dynamic.py` (`D1: 50-batch streaming micro-batches`, `40` queries/batch, symmetric `2.5×` RG read+sort+write rewrite weight, and `4`-batch minimum cooldown on online policies), all five policies start from the same initial sorted base table and process the exact same 50 micro-batches and query stream:
 - **`No_Rewrite`**: Appends each micro-batch as new unsorted delta RGs without reclustering (`WAF = 1.0`).
 - **`Periodic_Every_10`**: Runs full-table sort compaction every 10 micro-batches using the initial curve (`LEX`).
-- **`WAIR_Boundary_Incremental`** (following Liu et al., SIGMOD'26 [28]): Tracks micro-partition min/max overlap degrees after each batch and incrementally reclusters only boundary-overlapping RGs plus pending unsorted deltas whenever the boundary-overlap ratio exceeds $\theta_{\mathrm{overlap}}=0.25$ (every 5 batches on skewed appends), keeping the fixed curve ordering.
-- **`AutoLiquid_Sampled_KD`** (following Nakandala et al., PVLDB'26 [31]): Maintains query-scan telemetry and runs a 5% sampled KD-tree / candidate layout simulation (`advise_io_rgs` charged for sample reads) when accumulated delta scan overhead exceeds $2\times$ single-compaction rewrite cost, switching to `HC` once sample-predicted savings exceed the threshold.
-- **`Ours_DeltaH_Benefit_Gate`**: Updates $\mathcal H_t = \mathcal H_{t-1} + \Delta\mathcal H_t$ in RAM (`0` advise disk reads), evaluates all candidate curves $(\mathrm{LEX},\mathrm{ZC},\mathrm{HC})$ in `<2 ms` via $V_\ell$, and triggers compaction (switching curve when optimal) iff expected next-window RG savings $(V_{\mathrm{before}} - V_{\mathrm{after}}(\pi^\star))\ge C_{\mathrm{rewrite}}$.
+- **`WAIR_Boundary_Incremental`** (following Liu et al., SIGMOD'26 [28]): Measures exact micro-partition min/max boundary-overlap ratios between base RGs and pending deltas after each batch and incrementally reclusters only overlapping boundary RGs plus pending unsorted deltas whenever the boundary-overlap ratio exceeds $\theta_{\mathrm{overlap}}=0.25$, keeping the active curve ordering.
+- **`AutoLiquid_Sampled_KD`** (following Nakandala et al., PVLDB'26 [31]): Maintains query-scan telemetry and runs a `5%` sampled KD-tree / candidate layout check every 5 batches (`advise_io_rgs` charged for sample reads), triggering full reclustering (switching to `HC` when optimal) once accumulated delta scan overhead reaches $2\times$ single-compaction rewrite cost.
+- **`Ours_DeltaH_Benefit_Gate`**: Updates $\mathcal H_t = \mathcal H_{t-1} + \Delta\mathcal H_t$ in RAM (`0` advise disk reads), evaluates all candidate curves $(\mathrm{LEX},\mathrm{ZC},\mathrm{HC})$ in `<2 ms` via $V_\ell$, and uses an online ski-rental gate that triggers compaction (switching curve when optimal) once cumulative excess scan RGs exceed $C_{\mathrm{rewrite}}$ (`13` compactions across 50 batches, `WAF = 18.5×`).
 
 ---
 

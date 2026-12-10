@@ -761,11 +761,11 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     ax_ns.plot(xs_n, hc_rel, color=CURVE_COLORS["HILBERT"], marker="D", ms=2.9, lw=1.1, zorder=4)
     ax_ns.plot(xs_n, hc_128_rel, color=CURVE_COLORS["HILBERT"], ls=":", lw=1.0, zorder=3)
     ax_ns.axvline(2.5, color="#888888", lw=0.6, ls=":")
-    ax_ns.text(2.58, 1.56, "$N^\\star$", fontsize=NOTE_PT - 0.3, color="#444444", ha="left", va="top")
+    ax_ns.text(2.58, 1.62, "$N^\\star$", fontsize=NOTE_PT - 0.3, color="#444444", ha="left", va="top")
     ax_ns.set_xticks(xs_n)
     ax_ns.set_xticklabels(x_lbl_n, fontsize=BODY_PT - 1.6)
-    ax_ns.set_ylim(0.62, 1.72)
-    ax_ns.set_yticks([0.7, 1.0, 1.3, 1.6])
+    ax_ns.set_ylim(0.44, 1.78)
+    ax_ns.set_yticks([0.5, 1.0, 1.5])
     ax_ns.set_ylabel("RGs / LINEAR", labelpad=1.2)
     _panel_header(ax_ns, "(a) NYC scale crossover")
     ax_ns.grid(True, axis="y", lw=0.3, alpha=0.38, zorder=0)
@@ -804,8 +804,8 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     pols = [
         ("No_Rewrite", "No"),
         ("Periodic_Every_10", "P10"),
-        ("AutoLiquid_Sampled_KD", "AL"),
         ("WAIR_Boundary_Incremental", "WR"),
+        ("AutoLiquid_Sampled_KD", "AL"),
         ("Ours_DeltaH_Benefit_Gate", "Ours"),
     ]
     x_d1 = np.arange(len(pols))
@@ -814,11 +814,11 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     ax_d1.bar(x_d1, q_io, width=0.50, color=CURVE_COLORS["LINEAR"], zorder=3)
     ax_d1.bar(x_d1, m_io, bottom=q_io, width=0.50, color=CURVE_COLORS["ZORDER"], zorder=3)
     tot_max_d1 = max(qi + mi for qi, mi in zip(q_io, m_io))
-    y_top_d1 = tot_max_d1 * 1.16
+    y_top_d1 = tot_max_d1 * 1.18
     tot_ours = q_io[-1] + m_io[-1]
-    tot_wair = q_io[-2] + m_io[-2]
+    tot_wair = d1["WAIR_Boundary_Incremental"]["total_io_rgs"] / 1e3
     pct_vs_wair = round(100.0 * (1.0 - tot_ours / max(1e-9, tot_wair)))
-    ax_d1.text(x_d1[-1] - 0.14, tot_ours + 0.035 * y_top_d1, f"{tot_ours:.0f}k\n(−{pct_vs_wair}%)", ha="center", va="bottom",
+    ax_d1.text(x_d1[-1] - 0.12, tot_ours + 0.04 * y_top_d1, f"{tot_ours:.0f}k\n(−{pct_vs_wair}%)", ha="center", va="bottom",
                fontsize=NOTE_PT - 0.7, fontweight="bold", color="#1b5e20")
     ax_d1.set_xticks(x_d1)
     ax_d1.set_xticklabels([lbl for _, lbl in pols], fontsize=BODY_PT - 1.9)
@@ -844,8 +844,12 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     err_ours = [r["ZeroRescan_Dyadic_rel_error_pct"] for r in d2]
     ax_d2.plot(exp_f, err_clamp, color=CURVE_COLORS["VIOL"], marker="^", ms=3.0, lw=1.05, ls="--", zorder=3)
     ax_d2.plot(exp_f, err_ours, color=CURVE_COLORS["HILBERT"], marker="D", ms=3.0, lw=1.15, zorder=4)
-    ax_d2.text(3.92, err_clamp[-1] * 1.15, "968%", ha="right", va="bottom", fontsize=NOTE_PT - 0.5, color=CURVE_COLORS["VIOL"])
-    ax_d2.text(4.0, 3.0, "1.3% (2.7ms)", ha="right", va="bottom", fontsize=NOTE_PT - 0.6, fontweight="bold", color=CURVE_COLORS["HILBERT"])
+    ax_d2.text(3.92, err_clamp[-1] * 1.15, f"{err_clamp[-1]:.0f}%", ha="right", va="bottom", fontsize=NOTE_PT - 0.5, color=CURVE_COLORS["VIOL"])
+    ax_d2.text(
+        4.0, max(3.2, err_ours[-1] * 1.45),
+        f"{err_ours[-1]:.1f}% ({d2[-1]['cumulative_doubling_ram_ms']:.1f}ms)",
+        ha="right", va="bottom", fontsize=NOTE_PT - 0.6, fontweight="bold", color=CURVE_COLORS["HILBERT"],
+    )
     ax_d2.set_yscale("symlog", linthresh=3.0)
     ax_d2.set_xlim(0.85, 4.22)
     ax_d2.set_xticks([1, 2, 3, 4])

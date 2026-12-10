@@ -34,7 +34,7 @@
     </td>
     <td width="34%" valign="top">
       <b>🚀 49%–93% Lakehouse Pruning</b><br>
-      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, incremental Δ𝓗, zero-rescan <i>N</i>→2<i>N</i> doubling) achieve <b>0% byte regret</b> on <b>1M–60M-row cold Parquet</b> & <b>all 12/12 16 MB (31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake</b> settings, plus crossovers to <b>SF100 (600M rows)</b> (<b>1.7–27.2×</b> cold DuckDB & <b>1.2–5.8×</b> native Spark SQL).</sub>
+      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, incremental Δ𝓗, zero-rescan <i>N</i>→2<i>N</i> doubling) achieve <b>0% regret</b> across <b>1M–600M-row (SF1–SF100) Parquet</b> & <b>all 12/12 16 MB (31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake</b> settings (<b>1.7–27.2×</b> cold DuckDB & <b>1.2–5.8×</b> native Spark SQL).</sub>
     </td>
   </tr>
 </table>
@@ -101,7 +101,7 @@
   <tr>
     <td align="center" width="50%">
       <img src="docs/assets/eval_scale_dynamic.png" width="98%" alt="SF1-100 Scale Crossover and D1-D2 Dynamic Maintenance"><br>
-      <sub><b>Scale Crossover & Dynamic Maintenance:</b> LINEAR→HILBERT at SF*=10 (600M rows) & 45% lower stream I/O</sub>
+      <sub><b>Scale Crossover & Dynamic Maintenance:</b> Footer-verified LINEAR→HILBERT to SF100 (600M rows, 0% regret) & 27%–79% lower stream I/O</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/eval_hudi_multidim.png" width="98%" alt="Hudi Q1-Q6 Archetypes, 4-Phase Shift, and d=1..6 Dilution"><br>
