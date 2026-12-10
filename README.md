@@ -34,7 +34,7 @@
     </td>
     <td width="34%" valign="top">
       <b>🚀 49%–93% Lakehouse Pruning</b><br>
-      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, incremental Δ𝓗, zero-rescan <i>N</i>→2<i>N</i> doubling) achieve <b>0% regret</b> across <b>1M–600M-row (SF1–SF100) Parquet</b> & <b>all 12/12 16 MB (31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake</b> settings (<b>1.7–27.2×</b> cold DuckDB & <b>1.2–5.8×</b> native Spark SQL).</sub>
+      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, incremental Δ𝓗, zero-rescan <i>N</i>→2<i>N</i> doubling) achieve <b>0% regret</b> across <b>1M–600M-row (SF1–SF100) Parquet</b> & <b>all 12/12 16 MB (31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake maintenance</b> settings (<b>1.7–27.2×</b> cold DuckDB & <b>1.2–5.8×</b> native Spark SQL).</sub>
     </td>
   </tr>
 </table>
