@@ -786,16 +786,16 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     ax_sf.plot(xs_sf, hc_sf64, color=CURVE_COLORS["HILBERT"], marker="D", ms=2.7, lw=1.1, zorder=4)
     ax_sf.plot(xs_sf, hc_sf128, color=CURVE_COLORS["HILBERT"], ls=":", lw=1.0, zorder=3)
     ax_sf.axvline(2.5, color="#888888", lw=0.6, ls=":")
-    ax_sf.text(2.6, 2.24, "$\\mathrm{SF}^\\star{=}10$", fontsize=NOTE_PT - 0.5, color="#444444", ha="left", va="top")
+    ax_sf.text(2.6, 2.48, "$\\mathrm{SF}^\\star{=}10$", fontsize=NOTE_PT - 0.5, color="#444444", ha="left", va="top")
     ax_sf.annotate(
-        f"{hc_sf64[-1]:.2f}×", xy=(6.0, hc_sf64[-1]), xytext=(5.25, 1.32),
+        f"{hc_sf64[-1]:.2f}×", xy=(6.0, hc_sf64[-1]), xytext=(5.25, 1.38),
         fontsize=NOTE_PT - 0.55, fontweight="bold", color=CURVE_COLORS["HILBERT"], ha="center", va="bottom",
         arrowprops=dict(arrowstyle="->", lw=0.45, color=CURVE_COLORS["HILBERT"]),
     )
     ax_sf.set_xticks(xs_sf)
     ax_sf.set_xticklabels(sf_lbls, fontsize=BODY_PT - 1.5)
-    ax_sf.set_ylim(0.16, 2.50)
-    ax_sf.set_yticks([0.5, 1.0, 1.5, 2.0])
+    ax_sf.set_ylim(0.16, 2.76)
+    ax_sf.set_yticks([0.5, 1.0, 1.5, 2.0, 2.5])
     _panel_header(ax_sf, "(b) TPC-H SF1–100 (2D)")
     ax_sf.grid(True, axis="y", lw=0.3, alpha=0.38, zorder=0)
     ax_sf.tick_params(pad=1.1)
@@ -818,7 +818,7 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     tot_ours = q_io[-1] + m_io[-1]
     tot_wair = d1["WAIR_Boundary_Incremental"]["total_io_rgs"] / 1e3
     pct_vs_wair = round(100.0 * (1.0 - tot_ours / max(1e-9, tot_wair)))
-    ax_d1.text(x_d1[-1] - 0.12, tot_ours + 0.04 * y_top_d1, f"{tot_ours:.0f}k\n(−{pct_vs_wair}%)", ha="center", va="bottom",
+    ax_d1.text(x_d1[-1] - 0.08, tot_ours + 0.04 * y_top_d1, f"{tot_ours:.0f}k\n(−{pct_vs_wair}%)", ha="center", va="bottom",
                fontsize=NOTE_PT - 0.7, fontweight="bold", color="#1b5e20")
     ax_d1.set_xticks(x_d1)
     ax_d1.set_xticklabels([lbl for _, lbl in pols], fontsize=BODY_PT - 1.9)
@@ -844,9 +844,9 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     err_ours = [r["ZeroRescan_Dyadic_rel_error_pct"] for r in d2]
     ax_d2.plot(exp_f, err_clamp, color=CURVE_COLORS["VIOL"], marker="^", ms=3.0, lw=1.05, ls="--", zorder=3)
     ax_d2.plot(exp_f, err_ours, color=CURVE_COLORS["HILBERT"], marker="D", ms=3.0, lw=1.15, zorder=4)
-    ax_d2.text(3.92, err_clamp[-1] * 1.15, f"{err_clamp[-1]:.0f}%", ha="right", va="bottom", fontsize=NOTE_PT - 0.5, color=CURVE_COLORS["VIOL"])
+    ax_d2.text(3.96, err_clamp[-1] * 1.35, f"{err_clamp[-1]:.0f}%", ha="right", va="bottom", fontsize=NOTE_PT - 0.5, color=CURVE_COLORS["VIOL"])
     ax_d2.text(
-        4.0, max(3.2, err_ours[-1] * 1.45),
+        4.0, 4.2,
         f"{err_ours[-1]:.1f}% ({d2[-1]['cumulative_doubling_ram_ms']:.1f}ms)",
         ha="right", va="bottom", fontsize=NOTE_PT - 0.6, fontweight="bold", color=CURVE_COLORS["HILBERT"],
     )
@@ -854,7 +854,7 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     ax_d2.set_xlim(0.85, 4.22)
     ax_d2.set_xticks([1, 2, 3, 4])
     ax_d2.set_xticklabels(["1×", "2×", "3×", "4×"])
-    ax_d2.set_ylim(-0.4, 3800)
+    ax_d2.set_ylim(-0.4, 8500)
     ax_d2.set_yticks([0, 10, 100, 1000])
     ax_d2.set_yticklabels(["0%", "10%", "$10^2$", "$10^3$"])
     ax_d2.set_xlabel("domain expansion factor", labelpad=0.8, fontsize=BODY_PT - 1.5)
