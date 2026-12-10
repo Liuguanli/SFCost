@@ -24,6 +24,7 @@ Implements:
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import math
 import shutil
@@ -93,8 +94,11 @@ def _bboxes_from_hist2d(hist_counts: np.ndarray, bits: int, ell: int, c_code: st
 
 def _float32_to_order_uint32(arr: np.ndarray) -> np.ndarray:
     """Bijective IEEE-754 float32 -> uint32 order-preserving key for fast single-array radix argsort."""
-    bits_u = arr.view(np.uint32)
-    return np.where((bits_u & np.uint32(0x80000000)) != 0, ~bits_u, bits_u ^ np.uint32(0x80000000))
+    out = np.array(arr.view(np.uint32), dtype=np.uint32, copy=True)
+    mask = (out.view(np.int32) >> np.int32(31)).view(np.uint32)
+    mask |= np.uint32(0x80000000)
+    out ^= mask
+    return out
 
 
 def _write_parquet_and_eval_footer_float32_indexed(
@@ -331,7 +335,10 @@ def run_sf_scaling_and_crossover(
     side_p = 1 << bits
     grid_a = np.arange(side_p, dtype=np.int64)
     dilate_lut = keys_for(bits, "ZC", grid_a, np.zeros(side_p, dtype=np.int64)).astype(np.uint32)
-    hc_lut_2d = np.full((side_p, side_p), np.uint32(0xFFFFFFFF), dtype=np.uint32)
+    td_kw = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
+    lut_dir_obj = tempfile.TemporaryDirectory(prefix="sfc_hc_lut_", **td_kw)
+    hc_lut_2d = np.memmap(Path(lut_dir_obj.name) / "hc_lut.bin", dtype=np.uint32, mode="w+", shape=(side_p, side_p))
+    hc_lut_2d[:] = np.uint32(0xFFFFFFFF)
 
     def _fill_hc_lut_for_cells(ux: np.ndarray, uy: np.ndarray) -> None:
         missing = hc_lut_2d[ux, uy] == np.uint32(0xFFFFFFFF)
@@ -339,22 +346,20 @@ def run_sf_scaling_and_crossover(
             mx, my = ux[missing], uy[missing]
             hc_lut_2d[mx, my] = keys_for(bits, "HC", mx.astype(np.int64), my.astype(np.int64)).astype(np.uint32)
 
-    # Materialize continuous float32 NYC stream up to max(nyc_scales) (~1.35 GB for 168.4M rows)
+    # Materialize continuous float32 NYC stream up to max(nyc_scales) via file-backed memmap (< 4 GB peak RAM)
     # so EVERY scale writes genuine sorted Parquet files and reads real PyArrow footer min/max!
     max_nyc_n = max(nyc_scales)
-    u_all = np.empty(max_nyc_n, dtype=np.float32)
-    v_all = np.empty(max_nyc_n, dtype=np.float32)
-    qu_all = np.empty(max_nyc_n, dtype=np.uint16)
-    qv_all = np.empty(max_nyc_n, dtype=np.uint16)
-
     H_nyc = np.zeros((side_h, side_h), dtype=np.int64)
     cur_n = 0
     nyc_scale_rows: List[Dict[str, Any]] = []
     chunk_sz = 2_000_000
-    td_kw = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
 
     with tempfile.TemporaryDirectory(prefix="sfc_scale_pq_", **td_kw) as tmp_pq_dir:
         tmp_pq = Path(tmp_pq_dir)
+        u_all = np.memmap(tmp_pq / "u_all.bin", dtype=np.float32, mode="w+", shape=(max_nyc_n,))
+        v_all = np.memmap(tmp_pq / "v_all.bin", dtype=np.float32, mode="w+", shape=(max_nyc_n,))
+        qu_all = np.memmap(tmp_pq / "qu_all.bin", dtype=np.uint16, mode="w+", shape=(max_nyc_n,))
+        qv_all = np.memmap(tmp_pq / "qv_all.bin", dtype=np.uint16, mode="w+", shape=(max_nyc_n,))
         for target_n in nyc_scales:
             t_delta0 = time.perf_counter()
             while cur_n < target_n:
@@ -373,6 +378,10 @@ def run_sf_scaling_and_crossover(
                 H_nyc += delta_h
                 cur_n += step_n
             delta_accum_ms = (time.perf_counter() - t_delta0) * 1000.0
+            if cur_n == max_nyc_n and base_lon is not None:
+                del base_lon, base_lat
+                base_lon = base_lat = None  # type: ignore[assignment]
+                gc.collect()
 
             rg_rows_by_mb = {rg_mb: max(256, rg_mb * nyc_rows_per_mb) for rg_mb in rg_targets_mb}
             rg_rows_unique = list(rg_rows_by_mb.values())
@@ -387,21 +396,44 @@ def run_sf_scaling_and_crossover(
 
             for cname, ccode in (("LINEAR", "LEX"), ("ZORDER", "ZC"), ("HILBERT", "HC")):
                 if ccode == "LEX":
-                    key_lex = (_float32_to_order_uint32(u_sub).astype(np.uint64) << np.uint64(32)) | _float32_to_order_uint32(v_sub).astype(np.uint64)
+                    key_lex = np.empty(target_n, dtype=np.uint64)
+                    tmp_u32 = _float32_to_order_uint32(u_sub)
+                    key_lex[:] = tmp_u32
+                    del tmp_u32
+                    key_lex <<= np.uint64(32)
+                    tmp_v32 = _float32_to_order_uint32(v_sub)
+                    key_lex |= tmp_v32
+                    del tmp_v32
+                    gc.collect()
                     ord_i = np.argsort(key_lex)
                     del key_lex
                 elif ccode == "ZC":
-                    key_zc = (dilate_lut[qv_sub] << np.uint32(1)) | dilate_lut[qu_sub]
+                    key_zc = np.empty(target_n, dtype=np.uint32)
+                    for s_c in range(0, target_n, chunk_sz):
+                        e_c = min(target_n, s_c + chunk_sz)
+                        key_zc[s_c:e_c] = (dilate_lut[qv_sub[s_c:e_c]] << np.uint32(1)) | dilate_lut[qu_sub[s_c:e_c]]
+                    gc.collect()
                     ord_i = np.argsort(key_zc, kind="stable")
                     del key_zc
                 else:
-                    key_hc = hc_lut_2d[qu_sub, qv_sub]
+                    key_hc = np.empty(target_n, dtype=np.uint32)
+                    for s_c in range(0, target_n, chunk_sz):
+                        e_c = min(target_n, s_c + chunk_sz)
+                        key_hc[s_c:e_c] = hc_lut_2d[qu_sub[s_c:e_c], qv_sub[s_c:e_c]]
+                    gc.collect()
                     ord_i = np.argsort(key_hc, kind="stable")
                     del key_hc
+                if target_n < (1 << 32):
+                    ord_u32 = ord_i.astype(np.uint32)
+                    del ord_i
+                    ord_i = ord_u32
+                    del ord_u32
+                gc.collect()
                 footer_res = _write_parquet_and_eval_footer_float32_indexed(
                     tmp_pq, f"nyc_{target_n}_{ccode}", u_sub, v_sub, ord_i, rg_rows_unique, nyc_queries
                 )
                 del ord_i
+                gc.collect()
                 for rgr, (act_cnt, f_mb, _) in footer_res.items():
                     actual_by_rg[rgr][cname] = act_cnt
                     pq_mb_by_rg[rgr][cname] = f_mb
@@ -442,7 +474,8 @@ def run_sf_scaling_and_crossover(
                 })
                 print(f"    [nyc n={target_n:,} rg={rg_mb}MB] pred={pred_pick} true={true_best} regret={nyc_scale_rows[-1]['regret_pct']}%", flush=True)
 
-    del u_all, v_all, qu_all, qv_all
+        del u_sub, v_sub, qu_sub, qv_sub, u_all, v_all, qu_all, qv_all
+        gc.collect()
 
     # 1B. TPC-H Streaming Scale-Up SF in {1, 2, 5, 10, 20, 50, 100} via DuckDB Partitioned Step Generator
     #     + Real Parquet File Writing & Real PyArrow Footer Min/Max Verification up to 600,000,000 rows!
@@ -457,8 +490,10 @@ def run_sf_scaling_and_crossover(
     H_exact_ss_day = np.zeros((n_days_cap, side_p), dtype=np.uint32)
     H_exact_sr_day = np.zeros((n_days_cap, n_days_cap), dtype=np.uint32)
 
+    duck_tmp_obj = tempfile.TemporaryDirectory(prefix="sfc_duck_tpch_", **td_kw)
+    duck_tmp_sql = str(Path(duck_tmp_obj.name).resolve()).replace("\\", "/")
     con_tpch = duckdb.connect()
-    con_tpch.execute("SET memory_limit='16GB'; INSTALL tpch; LOAD tpch;")
+    con_tpch.execute(f"SET memory_limit='4GB'; SET temp_directory='{duck_tmp_sql}'; INSTALL tpch; LOAD tpch;")
     prev_sf = 0.0
     tpch_scale_rows: List[Dict[str, Any]] = []
 
@@ -607,7 +642,10 @@ def run_sf_scaling_and_crossover(
                 })
                 print(f"    [tpch SF={target_sf} ({total_tpch_rows:,} rows) rg={rg_mb}MB] ss_pick={pick_ss}/{best_ss} (regret {tpch_scale_rows[-1]['ship_supp_regret_pct']}%)", flush=True)
     con_tpch.close()
+    duck_tmp_obj.cleanup()
     del H_exact_ss_day, H_exact_sr_day, hc_lut_2d, dilate_lut
+    gc.collect()
+    lut_dir_obj.cleanup()
 
     # 1C. Fixed-Scale RG-Size Sweep {4, 16, 64, 128, 256} MB (Dimensionless M = n / kappa_t Phase Diagram!)
     rg_sweep_rows = []
