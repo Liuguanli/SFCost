@@ -646,8 +646,8 @@ def build_engines_bytecut(out_dir: Path) -> Path:
     picks_t4 = {(s["engine"], s["dataset"]): s["chosenMethod"] for s in eng_doc["selections"] if s["tasks"] == 4}
 
     for col_i, (ax, ds_k, ds_lbl) in enumerate([
-        (ax_nyc, "nyc", "(a) NYC (as-is 94–143 GB)"),
-        (ax_tpc, "tpch", "(b) TPC-H (as-is 63–94 GB)"),
+        (ax_nyc, "nyc", "(a) NYC (as-is 94–143G)"),
+        (ax_tpc, "tpch", "(b) TPC-H (as-is 63–94G)"),
     ]):
         as_is_gbs = [
             by_key[(e_k, ds_k, None, 1)]["heldOutWideMB"] / 1e3
