@@ -648,6 +648,86 @@ EXPORT int cert_u_hist_batch(unsigned p, unsigned is_hc, int64_t records,
     return rc;
 }
 
+/* Theorem 4: Exact Parquet retention certificate U_t(Q; H) over general multi-row-per-cell tables.
+ * Unlike R-tree cert_u_hist_batch (which applies rank-space 1-point-per-row/col caps |R_x|, |R_y| <= N),
+ * Parquet cells hold arbitrarily many rows; K_R is bounded directly by the 64-bit 2D histogram prefix sum
+ * sat_query_2d(sat, h_bits, p - h_bits, rx1, ry1, rx2, ry2), and U_t minimizes Theorem 4 over all dyadic
+ * outward roundings R in {Q^(0)..Q^(p)} (plus aligned square completions when Q is square).
+ */
+EXPORT int cert_ut_parquet_batch_ws(void *ws_ptr,
+                                    unsigned p, unsigned is_hc,
+                                    unsigned h_bits, const int64_t *sat,
+                                    int64_t rg_rows, int64_t n_units,
+                                    const int64_t *rects, size_t n_queries, int64_t *out_ut) {
+    if (!ws_ptr || p > 60 || h_bits > p || rg_rows <= 0 || n_units < 0) return -1;
+    cert_workspace *ws = (cert_workspace *)ws_ptr;
+    ext_memo *memo = &ws->memo;
+    const unsigned h_shift = p - h_bits;
+
+    for (size_t qi = 0; qi < n_queries; qi++) {
+        const int64_t x1 = rects[4 * qi + 0];
+        const int64_t y1 = rects[4 * qi + 1];
+        const int64_t x2 = rects[4 * qi + 2];
+        const int64_t y2 = rects[4 * qi + 3];
+        if (x1 >= x2 || y1 >= y2) {
+            out_ut[qi] = 0;
+            continue;
+        }
+        const int is_sq = ((x2 - x1) == (y2 - y1));
+        int64_t best_u = n_units;
+
+        for (unsigned j = 0; j <= p; j++) {
+            const int64_t m = (int64_t)1 << j;
+            const int64_t top = (int64_t)1 << (p - j);
+            const int64_t cx1 = x1 >> j;
+            const int64_t cy1 = y1 >> j;
+            const int64_t cx2 = (x2 + m - 1) >> j;
+            const int64_t cy2 = (y2 + m - 1) >> j;
+
+            for (int kind = 0; kind < (is_sq ? 2 : 1); kind++) {
+                int64_t bx1 = cx1, by1 = cy1, bx2 = cx2, by2 = cy2;
+                if (kind == 1) {
+                    const int64_t side = (cx2 - cx1) > (cy2 - cy1) ? (cx2 - cx1) : (cy2 - cy1);
+                    const int64_t hx = (cx1 + side < top) ? (cx1 + side) : top;
+                    const int64_t hy = (cy1 + side < top) ? (cy1 + side) : top;
+                    bx1 = hx - side; by1 = hy - side; bx2 = hx; by2 = hy;
+                }
+                const unsigned q_bits = p - j;
+                uint64_t cl, ext, cut;
+                if (q_bits == 0) {
+                    cl = 1; ext = 0; cut = 0;
+                } else {
+                    cl = is_hc ? hc_local_cost_2d(q_bits, (uint64_t)bx1, (uint64_t)by1, (uint64_t)bx2, (uint64_t)by2)
+                               : zc_local_cost_2d(q_bits, (uint64_t)bx1, (uint64_t)by1, (uint64_t)bx2, (uint64_t)by2);
+                    ext = exterior_cuts_2d(memo, q_bits, is_hc, (uint64_t)bx1, (uint64_t)by1, (uint64_t)bx2, (uint64_t)by2);
+                    cut = is_hc ? hc_full_cut_2d(q_bits, (uint64_t)bx1, (uint64_t)by1, (uint64_t)bx2, (uint64_t)by2)
+                                : zc_full_cut_2d(q_bits, (uint64_t)bx1, (uint64_t)by1, (uint64_t)bx2, (uint64_t)by2);
+                }
+                const int64_t rx1 = bx1 << j, ry1 = by1 << j, rx2 = bx2 << j, ry2 = by2 << j;
+                const int64_t kr = sat_query_2d(sat, h_bits, h_shift, rx1, ry1, rx2, ry2);
+                const int64_t full = (kr + rg_rows - 1) / rg_rows + (int64_t)cut;
+                const int64_t ans_b = (kr / rg_rows + 2 * (int64_t)cl) < kr ? (kr / rg_rows + 2 * (int64_t)cl) : kr;
+                const int64_t bridge = ans_b + (int64_t)ext;
+                if (full < best_u) best_u = full;
+                if (bridge < best_u) best_u = bridge;
+            }
+        }
+        out_ut[qi] = best_u;
+    }
+    return 0;
+}
+
+EXPORT int cert_ut_parquet_batch(unsigned p, unsigned is_hc,
+                                 unsigned h_bits, const int64_t *sat,
+                                 int64_t rg_rows, int64_t n_units,
+                                 const int64_t *rects, size_t n_queries, int64_t *out_ut) {
+    void *ws = cert_workspace_create(h_bits);
+    if (!ws) return -1;
+    int rc = cert_ut_parquet_batch_ws(ws, p, is_hc, h_bits, sat, rg_rows, n_units, rects, n_queries, out_ut);
+    cert_workspace_destroy(ws);
+    return rc;
+}
+
 /* =========================================================================
  * Part 4: Doug Moore [30] Box-Extremes (O(d*p) Span & Successor Run Stepping)
  * ========================================================================= */

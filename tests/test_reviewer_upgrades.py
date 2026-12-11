@@ -1,6 +1,7 @@
 """Unit tests for all PVLDB reviewer-upgrade modules (C certificate, virtual Lemma 8, dynamic & multi-dim)."""
 from __future__ import annotations
 
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -50,7 +51,8 @@ class ReviewerUpgradesTest(unittest.TestCase):
     def test_c_certificate_and_moore_exact(self):
         if find_c_compiler() is None:
             self.skipTest("No C compiler available")
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        td_kw = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
+        with tempfile.TemporaryDirectory(**td_kw) as tmp:
             cdll_cert, cdll_enum, _ = compile_c_libs(Path(tmp))
             checked = verify_c_rect_costs_exact(cdll_cert)
             self.assertGreater(checked, 100)
@@ -158,6 +160,50 @@ class ReviewerUpgradesTest(unittest.TestCase):
         self.assertEqual(len(np.unique(bm_k)), 256)
         self.assertEqual(int(bm_k.min()), 0)
         self.assertEqual(int(bm_k.max()), 255)
+
+        # Verify C11 cert_ut_parquet_batch matches Python Theorem-4 U_t bit-for-bit on multi-row Parquet cells
+        if find_c_compiler() is not None:
+            import math
+            from tools.rankspace_square_bound_poc import query_geometry
+
+            with tempfile.TemporaryDirectory() as ctmp:
+                cdll_cert, _, _ = compile_c_libs(Path(ctmp))
+                p_ut, ell_ut, rg_ut = 8, 5, 32
+                sh_ut = p_ut - ell_ut
+                side_ut = 1 << ell_ut
+                # Put up to 500 rows in single cells (> 2^p = 256) so rank-space capping would fail!
+                h_ut = rng.integers(0, 500, size=(side_ut, side_ut), dtype=np.int64)
+                pref_ut = np.zeros((side_ut + 1, side_ut + 1), dtype=np.int64)
+                pref_ut[1:, 1:] = h_ut.cumsum(0).cumsum(1)
+                n_units_ut = math.ceil(int(pref_ut[-1, -1]) / rg_ut)
+                q_ut = [(10, 12, 85, 92), (0, 0, 64, 64), (33, 5, 190, 41), (120, 120, 140, 140)]
+                geom_ut = query_geometry(p_ut, "HC", q_ut)
+                py_ut = np.empty(len(q_ut), dtype=np.int64)
+                for qi in range(len(q_ut)):
+                    best_u = n_units_ut
+                    for si in range(geom_ut["rx1"].shape[1]):
+                        if not geom_ut["valid"][qi, si]:
+                            continue
+                        ax_i = int(geom_ut["rx1"][qi, si]) >> sh_ut
+                        ay_i = int(geom_ut["ry1"][qi, si]) >> sh_ut
+                        cx_i = -((-int(geom_ut["rx2"][qi, si])) >> sh_ut)
+                        dy_i = -((-int(geom_ut["ry2"][qi, si])) >> sh_ut)
+                        kr_i = int(pref_ut[cx_i, dy_i] - pref_ut[ax_i, dy_i] - pref_ut[cx_i, ay_i] + pref_ut[ax_i, ay_i])
+                        cl_i = int(geom_ut["cl"][qi, si])
+                        ex_i = int(geom_ut["ext"][qi, si])
+                        ct_i = int(geom_ut["cut"][qi, si])
+                        u_i = min(n_units_ut, math.ceil(kr_i / rg_ut) + ct_i, min(kr_i, kr_i // rg_ut + 2 * cl_i) + ex_i)
+                        if u_i < best_u:
+                            best_u = u_i
+                    py_ut[qi] = best_u
+                c_ut = np.empty(len(q_ut), dtype=np.int64)
+                q_np = np.ascontiguousarray(q_ut, dtype=np.int64)
+                rc_ut = cdll_cert.cert_ut_parquet_batch(
+                    p_ut, 1, ell_ut, pref_ut.ctypes.data, rg_ut, n_units_ut,
+                    q_np.ctypes.data, len(q_ut), c_ut.ctypes.data,
+                )
+                self.assertEqual(rc_ut, 0)
+                np.testing.assert_array_equal(c_ut, py_ut)
 
 
 if __name__ == "__main__":

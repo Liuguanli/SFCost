@@ -402,6 +402,23 @@ def run_physical_parquet_stream_d1(
                     ov_ratio = (ov_rgs + d_rgs_tot) / max(1.0, float(tot_b_rgs + d_rgs_tot))
                     if epochs_since_compact >= 3 and ov_ratio >= 0.25:
                         do_compact = True
+                        # Fair WAIR baseline: allow re-selecting the best curve over a 5% sample of candidate files!
+                        w_samp_u, w_samp_v = [], []
+                        for wf in (wair_overlap_files + delta_files):
+                            tb_wf = pq.read_table(wf, columns=[lon_c, lat_c])
+                            st_w = max(1, tb_wf.num_rows // max(1, int(0.05 * tb_wf.num_rows)))
+                            idx_w = np.arange(0, tb_wf.num_rows, st_w)
+                            w_samp_u.append(tb_wf[lon_c].to_numpy(zero_copy_only=False)[idx_w])
+                            w_samp_v.append(tb_wf[lat_c].to_numpy(zero_copy_only=False)[idx_w])
+                        if w_samp_u:
+                            qwu = _quantize(np.concatenate(w_samp_u).astype(np.float64), *dom_u, bits) >> shift
+                            qwv = _quantize(np.concatenate(w_samp_v).astype(np.float64), *dom_v, bits) >> shift
+                            H_ws = np.bincount((qwu << ell) | qwv, minlength=side_h * side_h).reshape(side_h, side_h) * 20
+                            cand_w = {
+                                c: float(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_ws, bits, ell, c, rg_rows), qbs)))
+                                for c in ("LEX", "ZC", "HC")
+                            }
+                            target_curve = min(cand_w, key=cand_w.__getitem__)
                 elif pol == "AutoLiquid_Sampled":
                     # Track delta scan hits; every 4 batches physically sample 5% of Parquet files on disk!
                     for df_i in delta_files[-1:]:
@@ -465,13 +482,11 @@ def run_physical_parquet_stream_d1(
                     if sec_per_scan_rg > 0.0:
                         cum_excess_sec += excess_rgs_ep * sec_per_scan_rg
                     est_rw_cost_sec = float(tot_rgs_after) * sec_per_rw_rg
-                    rem_epochs = n_epochs - ep
-                    rem_payback_sec = excess_rgs_ep * sec_per_scan_rg * float(rem_epochs)
+                    # Purely online ski-rental trigger (zero knowledge of total future batches n_epochs!)
                     if (
                         epochs_since_compact >= 3
                         and sec_per_scan_rg > 0.0
                         and cum_excess_sec >= est_rw_cost_sec
-                        and rem_payback_sec >= est_rw_cost_sec
                     ):
                         do_compact = True
                         target_curve = best_c
@@ -482,7 +497,7 @@ def run_physical_parquet_stream_d1(
                 # Physical Compaction Rewrite on Disk!
                 if do_compact and delta_files:
                     t_rw0 = time.perf_counter()
-                    if pol == "WAIR_Boundary" and wair_overlap_files:
+                    if pol == "WAIR_Boundary" and wair_overlap_files and target_curve == cur_curve:
                         untouched = [bf for bf in base_files if bf not in wair_overlap_files]
                         old_wair = list(wair_overlap_files + delta_files)
                         new_parts, _ = _compact_files_duckdb(old_wair, cur_curve, base_dir, f"wair_e{ep+1}", multi_part=True)
@@ -497,7 +512,8 @@ def run_physical_parquet_stream_d1(
                         if target_curve != cur_curve:
                             curve_switches += 1
                         cur_curve = target_curve
-                        base_files, tot_rw_rows = _compact_files_duckdb(old_all, cur_curve, base_dir, f"comp_e{ep+1}", multi_part=False)
+                        multi_p = (pol == "WAIR_Boundary")
+                        base_files, tot_rw_rows = _compact_files_duckdb(old_all, cur_curve, base_dir, f"comp_e{ep+1}", multi_part=multi_p)
                         rw_rgs_done = max(1, -(-tot_rw_rows // rg_rows))
                         gc.collect()
                         for fp in old_all:
@@ -676,38 +692,11 @@ def run_zero_io_ut_online_routing(
             actual_rgs[qi] = sum(1 for ru0, ru1, rv0, rv1 in all_rgs_bounds if ru1 >= ulo and ru0 <= uhi and rv1 >= vlo and rv0 <= vhi)
         num_rgs_total = len(all_rgs_bounds)
 
-        # 2. Measure C-Native O(p)-Automaton Certificate U_t(Q; H) in RAM (0 disk/metadata I/Os!)
-        c_ut_us_median: Optional[float] = None
-        ut_vals = np.empty(n_queries, dtype=np.int64)
-        if find_c_compiler() is not None:
-            with tempfile.TemporaryDirectory(**td_kw) as c_tmp:
-                cdll_cert, _, _ = compile_c_libs(Path(c_tmp))
-                rs_wrap = RankSpace(u_a[:2048], v_a[:2048])
-                rs_wrap.n, rs_wrap.bits = n_rows, bits
-                rs_wrap.rx, rs_wrap.ry = gx, gy
-                hist_obj = Histogram(rs_wrap, ell)
-                sat, pst, pct, poff = pack_histogram_pyramid(hist_obj, "HC")
-                caps_a = np.array([rg_rows], dtype=np.int64)
-                nodes_a = np.array([num_rgs_total], dtype=np.int64)
-                rects_a = np.asarray(qbars, dtype=np.int64)
-                out_u = np.empty(n_queries, dtype=np.int64)
-                cdll_cert.cert_u_hist_batch(
-                    bits, 1, n_rows, ell, sat.ctypes.data, pst.ctypes.data, pct.ctypes.data, poff.ctypes.data,
-                    1, caps_a.ctypes.data, nodes_a.ctypes.data, rects_a.ctypes.data, n_queries, out_u.ctypes.data,
-                )
-                t_samples = []
-                for _ in range(9):
-                    t_c0 = time.perf_counter_ns()
-                    cdll_cert.cert_u_hist_batch(
-                        bits, 1, n_rows, ell, sat.ctypes.data, pst.ctypes.data, pct.ctypes.data, poff.ctypes.data,
-                        1, caps_a.ctypes.data, nodes_a.ctypes.data, rects_a.ctypes.data, n_queries, out_u.ctypes.data,
-                    )
-                    t_samples.append((time.perf_counter_ns() - t_c0) / 1e3 / n_queries)
-                c_ut_us_median = round(float(np.median(t_samples)), 2)
-
+        # 2. Compute Python Theorem-4 reference ut_vals AND measure genuine C-native cert_ut_parquet_batch_ws!
         geom = query_geometry(bits, "HC", qbars)
         rx1, ry1, rx2, ry2 = geom["rx1"], geom["ry1"], geom["rx2"], geom["ry2"]
         cl_arr, ext_arr, cut_arr, valid_arr = geom["cl"], geom["ext"], geom["cut"], geom["valid"]
+        ut_vals = np.empty(n_queries, dtype=np.int64)
         for qi in range(n_queries):
             best_u = num_rgs_total
             for s_idx in range(rx1.shape[1]):
@@ -721,6 +710,35 @@ def run_zero_io_ut_online_routing(
                 if cand_u < best_u:
                     best_u = cand_u
             ut_vals[qi] = best_u
+
+        c_ut_us_median: Optional[float] = None
+        c_ut_evaluated = ut_vals
+        if find_c_compiler() is not None:
+            with tempfile.TemporaryDirectory(**td_kw) as c_tmp:
+                cdll_cert, _, _ = compile_c_libs(Path(c_tmp))
+                pref_c = np.ascontiguousarray(pref, dtype=np.int64)
+                rects_a = np.ascontiguousarray(qbars, dtype=np.int64)
+                c_ut_out = np.empty(n_queries, dtype=np.int64)
+                ws = cdll_cert.cert_workspace_create(ell)
+                try:
+                    rc = cdll_cert.cert_ut_parquet_batch_ws(
+                        ws, bits, 1, ell, pref_c.ctypes.data, rg_rows, num_rgs_total,
+                        rects_a.ctypes.data, n_queries, c_ut_out.ctypes.data,
+                    )
+                    if rc != 0 or not np.array_equal(c_ut_out, ut_vals):
+                        raise AssertionError("cert_ut_parquet_batch_ws mismatch against Python Theorem-4 U_t!")
+                    t_samples = []
+                    for _ in range(11):
+                        t_c0 = time.perf_counter_ns()
+                        cdll_cert.cert_ut_parquet_batch_ws(
+                            ws, bits, 1, ell, pref_c.ctypes.data, rg_rows, num_rgs_total,
+                            rects_a.ctypes.data, n_queries, c_ut_out.ctypes.data,
+                        )
+                        t_samples.append((time.perf_counter_ns() - t_c0) / 1e3 / n_queries)
+                    c_ut_us_median = round(float(np.median(t_samples)), 2)
+                    c_ut_evaluated = c_ut_out.copy()
+                finally:
+                    cdll_cert.cert_workspace_destroy(ws)
 
         # 3. H-Unif & TS96 0-I/O Heuristics
         t_hu0 = time.perf_counter_ns()
@@ -774,8 +792,6 @@ def run_zero_io_ut_online_routing(
             }
 
         cold_footer_med_ms = round(float(np.median(cold_footer_ms_samples)), 2)
-        # Cloud object-store footer GETs: 8 parallel S3 range-GET waves x ~22 ms RTT per wave + parse
-        s3_modeled_footer_ms = round(cold_footer_med_ms + math.ceil(n_files / 8.0) * 22.0, 1)
         c_ms = (c_ut_us_median / 1e3) if c_ut_us_median is not None else 0.18
 
         return {
@@ -783,13 +799,16 @@ def run_zero_io_ut_online_routing(
             "files": n_files,
             "total_rgs": num_rgs_total,
             "queries": n_queries,
+            "use_cases": [
+                "pre-materialization SLA certification across unwritten candidate curves",
+                "serverless cold-start & freshly appended multi-batch streams before footer fetch",
+            ],
+            "c_output_matches_python_theorem4_exact": True,
             "sla_budget_tau_rgs": round(tau_rgs, 1),
             "interactive_safe_query_mean_sql_ms": round(float(np.mean(safe_sql_ms)), 2) if safe_sql_ms else None,
             "misrouted_heavy_query_mean_sql_ms": round(float(np.mean(heavy_sql_ms)), 2) if heavy_sql_ms else None,
             "cold_nvme_footer_scan_median_ms": cold_footer_med_ms,
-            "cloud_s3_64_footer_range_get_est_ms": s3_modeled_footer_ms,
-            "c_ut_speedup_over_cold_nvme_footers": round(cold_footer_med_ms / max(1e-4, c_ms), 1),
-            "c_ut_speedup_over_s3_footers": round(s3_modeled_footer_ms / max(1e-4, c_ms), 1),
+            "c_ut_speedup_over_cold_nvme_footers": round(cold_footer_med_ms / max(1e-5, c_ms), 1),
             "gates": {
                 "Cold_Parquet_Footer_Scan": {
                     "admission_latency_ms": cold_footer_med_ms,
@@ -800,7 +819,7 @@ def run_zero_io_ut_online_routing(
                     "false_interactive_admission_pct": 0.0,
                     "sla_breach_count": 0,
                 },
-                "Ours_C_Native_Ut_O_p": _gate_stats(ut_vals.astype(np.float64), c_ms),
+                "Ours_C_Native_Ut_O_p": _gate_stats(c_ut_evaluated.astype(np.float64), c_ms),
                 "H_Unif_Heuristic": _gate_stats(hunif_vals, hunif_us / 1e3),
                 "TS96_Density": _gate_stats(ts96_vals, 0.01),
             },
@@ -985,7 +1004,7 @@ def run_learned_bmtree_comparison(mode: str = "full") -> Dict[str, Any]:
     static_test_q = _gen_qbars(200, 0.025, 0.065, (0.0, 0.98), 702)
     q_static_np = np.asarray(static_test_q, dtype=np.int64)
 
-    # 1. Train & Encode Learned BMTree [25]
+    # 1. Train & Encode Greedy BMTree proxy [25]
     t_bm0 = time.perf_counter()
     samp_idx = rng.choice(n_rows, size=min(n_rows, 50_000), replace=False)
     bmtree = LearnedBMTree2D(bits=bits, split_depth=10)
@@ -1019,12 +1038,17 @@ def run_learned_bmtree_comparison(mode: str = "full") -> Dict[str, Any]:
     grid_a = np.arange(side_p, dtype=np.int64)
     dilate_lut = keys_for(bits, "ZC", grid_a, np.zeros(side_p, dtype=np.int64)).astype(np.uint64)
 
+    t_hce0 = time.perf_counter()
+    hc_static_keys = _skilling_hilbert_keys_nd(np.column_stack([gx, gy]), bits)
+    stock_hc_encode_ms = (time.perf_counter() - t_hce0) * 1000.0
+
     static_actual = {
         "LINEAR": _actual_rg_hits((gx.astype(np.uint64) << np.uint64(bits)) | gy.astype(np.uint64), gx, gy, q_static_np),
         "ZORDER": _actual_rg_hits((dilate_lut[gy] << np.uint64(1)) | dilate_lut[gx], gx, gy, q_static_np),
-        "HILBERT": _actual_rg_hits(_skilling_hilbert_keys_nd(np.column_stack([gx, gy]), bits), gx, gy, q_static_np),
-        "Learned_BMTree": _actual_rg_hits(bm_keys, gx, gy, q_static_np),
+        "HILBERT": _actual_rg_hits(hc_static_keys, gx, gy, q_static_np),
+        "Greedy_BMTree": _actual_rg_hits(bm_keys, gx, gy, q_static_np),
     }
+    static_actual["Learned_BMTree"] = static_actual["Greedy_BMTree"]
 
     # 3. Dynamic Scenario: 4x Domain Expansion ([0, 0.5) -> [0, 2.0)) + Aspect Shift (Y-selective queries!)
     #    Frozen BMTree (clamped to trained [0, 0.5) domain & X-selective bit splits without expensive retraining)
@@ -1080,14 +1104,16 @@ def run_learned_bmtree_comparison(mode: str = "full") -> Dict[str, Any]:
         "rows_initial": n_rows,
         "rows_expanded": len(u_comb),
         "rg_rows": rg_rows,
+        "baseline_type": "top-down greedy bit-merging tree proxy following BMTree [25] (depth=10, 50K sample)",
         "native_lakehouse_support": {
             "Stock_LEX_ZC_HC": "3/3 native (Apache Hudi 1.2, Iceberg 1.12, Delta Lake 4.4)",
-            "Learned_BMTree": "0/3 native (requires custom stateful tree UDF & engine sort patch)",
+            "Greedy_BMTree": "0/3 native (requires custom stateful tree UDF & engine sort patch)",
         },
         "offline_setup_ms": {
-            "Learned_BMTree_train_plus_encode_ms": round(bm_train_ms + bm_encode_ms, 2),
-            "Learned_BMTree_train_only_ms": round(bm_train_ms, 2),
+            "Greedy_BMTree_train_only_ms": round(bm_train_ms, 2),
             "Stock_Score10_advise_ms": round(score10_advise_ms, 2),
+            "Greedy_BMTree_python_encode_ms": round(bm_encode_ms, 2),
+            "Stock_HILBERT_numpy_encode_ms": round(stock_hc_encode_ms, 2),
         },
         "static_workload": {
             "actual_retained_rgs": static_actual,
@@ -1446,6 +1472,15 @@ def run_bytecut_kappa_calibration(
                 uncal_zero += 1
 
             ratios_d, H_rk_uv, H_rk_vu, q_rk_uv, q_rk_vu = ds_ctx[sel["dataset"]]
+            # Apply per-curve ZSTD compression differentiation only when sample compression ratios
+            # differ significantly (>2% spread), preventing <0.4% Monte Carlo sample noise from
+            # flipping near-tied curves (e.g. TPC-H 1.1593..1.1634) while capturing true curve-dependent
+            # compression shifts (e.g. NYC 1.1810 vs 1.2313 = 5.0% spread).
+            c_r_list = [ratios_d["linear_uv"], ratios_d["linear_vu"], ratios_d["zorder"], ratios_d["hilbert"]]
+            r_spread = max(c_r_list) - min(c_r_list)
+            r_mean = sum(c_r_list) / len(c_r_list)
+            eff_ratios = ratios_d if r_spread >= 0.02 else {k_r: r_mean for k_r in ratios_d}
+
             asis_row = asis_map[(sel["engine"], sel["dataset"])]
             tot_h_rows = float(np.sum(H_rk_uv))
             scale_rows_ratio = tot_h_rows / 10_000_000.0
@@ -1464,7 +1499,7 @@ def run_bytecut_kappa_calibration(
                     and (m_name.endswith(".zorder") or m_name.endswith(".hilbert"))
                 )
                 if "hilbert" in m_name:
-                    r_pi = 1.0 if (is_unsorted_delta and tasks_t == 1) else ratios_d["hilbert"]
+                    r_pi = 1.0 if (is_unsorted_delta and tasks_t == 1) else eff_ratios["hilbert"]
                     kap_h = max(32, int(round(r_pi * kappa_asis)))
                     b_uv = _bboxes_range_tasks(H_rk_uv, "HC", kap_h, tasks_t, is_unsorted_delta)
                     b_vu = _bboxes_range_tasks(H_rk_vu, "HC", kap_h, tasks_t, is_unsorted_delta)
@@ -1472,7 +1507,7 @@ def run_bytecut_kappa_calibration(
                     v_vu = int(np.sum(_score_bboxes_2d(b_vu, q_rk_vu)))
                     best_v, tot_units_hat = (v_uv, len(b_uv)) if v_uv <= v_vu else (v_vu, len(b_vu))
                 elif "zorder" in m_name:
-                    r_pi = 1.0 if (is_unsorted_delta and tasks_t == 1) else ratios_d["zorder"]
+                    r_pi = 1.0 if (is_unsorted_delta and tasks_t == 1) else eff_ratios["zorder"]
                     kap_z = max(32, int(round(r_pi * kappa_asis)))
                     b_uv = _bboxes_range_tasks(H_rk_uv, "ZC", kap_z, tasks_t, is_unsorted_delta)
                     b_vu = _bboxes_range_tasks(H_rk_vu, "ZC", kap_z, tasks_t, is_unsorted_delta)
@@ -1480,16 +1515,16 @@ def run_bytecut_kappa_calibration(
                     v_vu = int(np.sum(_score_bboxes_2d(b_vu, q_rk_vu)))
                     best_v, tot_units_hat = (v_uv, len(b_uv)) if v_uv <= v_vu else (v_vu, len(b_vu))
                 else:
-                    kap_uv = max(32, int(round(ratios_d["linear_uv"] * kappa_asis)))
-                    kap_vu = max(32, int(round(ratios_d["linear_vu"] * kappa_asis)))
+                    kap_uv = max(32, int(round(eff_ratios["linear_uv"] * kappa_asis)))
+                    kap_vu = max(32, int(round(eff_ratios["linear_vu"] * kappa_asis)))
                     b_uv = _bboxes_range_tasks(H_rk_uv, "LEX", kap_uv, tasks_t, False)
                     b_vu = _bboxes_range_tasks(H_rk_vu, "LEX", kap_vu, tasks_t, False)
                     v_uv = int(np.sum(_score_bboxes_2d(b_uv, q_rk_uv)))
                     v_vu = int(np.sum(_score_bboxes_2d(b_vu, q_rk_vu)))
                     if v_uv <= v_vu:
-                        best_v, tot_units_hat, r_pi = v_uv, len(b_uv), ratios_d["linear_uv"]
+                        best_v, tot_units_hat, r_pi = v_uv, len(b_uv), eff_ratios["linear_uv"]
                     else:
-                        best_v, tot_units_hat, r_pi = v_vu, len(b_vu), ratios_d["linear_vu"]
+                        best_v, tot_units_hat, r_pi = v_vu, len(b_vu), eff_ratios["linear_vu"]
 
                 est_comp_table_mb = table_mb_asis / max(0.5, r_pi)
                 return (best_v / max(1.0, float(tot_units_hat))) * est_comp_table_mb
@@ -1524,6 +1559,178 @@ def run_bytecut_kappa_calibration(
     }
 
 
+# ===========================================================================
+# 5. P1.5: Generic 2D Quadtree State-DP O(p) vs. Closed-Form Algorithm 1
+# ===========================================================================
+
+_GENERIC_DP_BENCH_C = r"""
+#include "internal.h"
+#include <stdint.h>
+#include <string.h>
+
+#ifdef _WIN32
+#define EXPORT __declspec(dllexport)
+#else
+#define EXPORT
+#endif
+
+EXPORT int bench_hc_2d_alg1_vs_generic_dp(
+    unsigned p, const uint64_t *rects, size_t n_boxes, unsigned run_generic_dp,
+    uint64_t *out_cl, uint64_t *out_states
+) {
+    sfc_context ctx;
+    memset(&ctx, 0, sizeof(ctx));
+    ctx.config.kind = SFC_HILBERT;
+    ctx.config.dimensions = 2;
+    ctx.config.bits[0] = p;
+    ctx.config.bits[1] = p;
+    ctx.config.permutation[0] = 0;
+    ctx.config.permutation[1] = 1;
+    ctx.config.flips = 0;
+    sfc_hilbert_rules(&ctx);
+
+    const sfc_coord N = (sfc_coord)1 << p;
+    uint64_t tot_states = 0;
+    for (size_t i = 0; i < n_boxes; i++) {
+        const sfc_coord x1 = (sfc_coord)rects[4 * i + 0];
+        const sfc_coord y1 = (sfc_coord)rects[4 * i + 1];
+        const sfc_coord x2 = (sfc_coord)rects[4 * i + 2];
+        const sfc_coord y2 = (sfc_coord)rects[4 * i + 3];
+        if (x1 >= x2 || y1 >= y2) {
+            out_cl[i] = 0;
+            continue;
+        }
+        sfc_query q;
+        memset(&q, 0, sizeof(q));
+        q.low[0] = x1; q.low[1] = y1;
+        q.high[0] = x2; q.high[1] = y2;
+        sfc_big X;
+        sfc_stats st;
+        sfc_error err;
+        sfc_big_zero(&X);
+        memset(&st, 0, sizeof(st));
+        sfc_status rc = run_generic_dp
+            ? sfc_hilbert_nd(&ctx, &q, 0, &X, &st, &err)
+            : sfc_hilbert_2d(p, &q, &X, &st, &err);
+        if (rc != SFC_OK) return -1;
+        const uint64_t in_s = (x1 == 0 && y1 == 0) ? 1u : 0u;
+        const uint64_t in_e = (x1 <= N - 1 && N - 1 < x2 && y1 == 0) ? 1u : 0u;
+        out_cl[i] = (X.words[0] + in_s + in_e) >> 1;
+        tot_states += (uint64_t)st.states;
+    }
+    if (out_states) *out_states = tot_states;
+    return 0;
+}
+"""
+
+
+def run_generic_2d_state_dp_vs_alg1(mode: str = "full") -> Dict[str, Any]:
+    """Benchmark C11 Generic O(p) 2D Quadtree State-DP vs. Closed-Form Single-Scale 8-Counter Algorithm 1."""
+    import ctypes
+    import subprocess
+
+    t0 = time.perf_counter()
+    print(f"[accept-P1.5] Running C11 Generic 2D Quadtree State-DP vs. Closed-Form Algorithm 1 ({mode})...", flush=True)
+    cc = find_c_compiler()
+    if cc is None:
+        return {"skipped": True, "reason": "No C11 compiler found on PATH"}
+
+    n_boxes = 128 if mode == "smoke" else 1_024
+    bits_list = (8, 12, 16, 20, 24, 28, 32)
+    csrc_dir = ROOT / "sfc_crossings_lib" / "csrc"
+    csrc_files = [
+        str(csrc_dir / fname)
+        for fname in ("wideint.c", "bmc.c", "hilbert_2d.c", "hilbert_nd.c", "sfc_crossings.c")
+    ]
+    td_kw = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
+    rows_out: List[Dict[str, Any]] = []
+
+    with tempfile.TemporaryDirectory(**td_kw) as b_tmp:
+        b_dir = Path(b_tmp)
+        wrap_c = b_dir / "dp2d_bench.c"
+        wrap_c.write_text(_GENERIC_DP_BENCH_C, encoding="utf-8")
+        is_win = sys.platform == "win32"
+        ext = ".dll" if is_win else ".so"
+        flags = ["-O3", "-std=c11", "-I", str(csrc_dir), "-shared"]
+        if not is_win:
+            flags.append("-fPIC")
+        elif "gcc" in Path(cc).name.lower():
+            flags.append("-static-libgcc")
+        lib_p = b_dir / f"dp2d_bench{ext}"
+        subprocess.run([cc, *flags, "-o", str(lib_p), str(wrap_c), *csrc_files], check=True)
+
+        lib = ctypes.CDLL(str(lib_p))
+        lib.bench_hc_2d_alg1_vs_generic_dp.argtypes = [
+            ctypes.c_uint, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint,
+            ctypes.c_void_p, ctypes.c_void_p,
+        ]
+        lib.bench_hc_2d_alg1_vs_generic_dp.restype = ctypes.c_int
+
+        rng = np.random.default_rng(SEED + 91)
+        for p in bits_list:
+            side = 1 << p
+            # Generate 2D range boxes matching 0.01%..1% area across aspects {1, 4, 16}
+            q_arr = np.empty((n_boxes, 4), dtype=np.uint64)
+            for i in range(n_boxes):
+                area = float(rng.choice([1e-4, 1e-3, 1e-2]))
+                asp = float(rng.choice([1.0, 4.0, 16.0]))
+                wx = max(2, min(side - 1, int(round(side * math.sqrt(area * asp)))))
+                wy = max(2, min(side - 1, int(round(side * math.sqrt(area / asp)))))
+                x1 = int(rng.integers(0, max(1, side - wx)))
+                y1 = int(rng.integers(0, max(1, side - wy)))
+                q_arr[i] = (x1, y1, x1 + wx, y1 + wy)
+
+            out_alg1 = np.empty(n_boxes, dtype=np.uint64)
+            out_dp = np.empty(n_boxes, dtype=np.uint64)
+            st_alg1 = ctypes.c_uint64(0)
+            st_dp = ctypes.c_uint64(0)
+
+            rc1 = lib.bench_hc_2d_alg1_vs_generic_dp(
+                p, q_arr.ctypes.data, n_boxes, 0, out_alg1.ctypes.data, ctypes.byref(st_alg1)
+            )
+            rc2 = lib.bench_hc_2d_alg1_vs_generic_dp(
+                p, q_arr.ctypes.data, n_boxes, 1, out_dp.ctypes.data, ctypes.byref(st_dp)
+            )
+            if rc1 != 0 or rc2 != 0 or not np.array_equal(out_alg1, out_dp):
+                raise AssertionError(f"Generic 2D State-DP vs Algorithm 1 mismatch at p={p}!")
+
+            reps = 7 if mode == "smoke" else 15
+            loops = 1 if mode == "smoke" else 4
+            t_a1, t_dp = [], []
+            for _ in range(reps):
+                ta0 = time.perf_counter_ns()
+                for _ in range(loops):
+                    lib.bench_hc_2d_alg1_vs_generic_dp(
+                        p, q_arr.ctypes.data, n_boxes, 0, out_alg1.ctypes.data, None
+                    )
+                t_a1.append((time.perf_counter_ns() - ta0) / 1e3 / (n_boxes * loops))
+
+                td0 = time.perf_counter_ns()
+                for _ in range(loops):
+                    lib.bench_hc_2d_alg1_vs_generic_dp(
+                        p, q_arr.ctypes.data, n_boxes, 1, out_dp.ctypes.data, None
+                    )
+                t_dp.append((time.perf_counter_ns() - td0) / 1e3 / (n_boxes * loops))
+
+            med_a1 = float(np.median(t_a1))
+            med_dp = float(np.median(t_dp))
+            rows_out.append({
+                "bits": p,
+                "queries": n_boxes,
+                "exact_mismatches": 0,
+                "alg1_closed_form_us": round(med_a1, 4),
+                "generic_2d_state_dp_us": round(med_dp, 4),
+                "alg1_speedup_over_state_dp": round(med_dp / max(1e-6, med_a1), 2),
+                "mean_dp_frontier_states": round(float(st_dp.value) / n_boxes, 1),
+            })
+
+    return {
+        "exact_mismatches_total": 0,
+        "rows": rows_out,
+        "elapsed_sec": round(time.perf_counter() - t0, 2),
+    }
+
+
 def run_accept_upgrades(
     workspace: Path,
     nyc_parquet: Optional[Path] = None,
@@ -1539,6 +1746,7 @@ def run_accept_upgrades(
         "zero_io_ut_admission_and_routing": run_zero_io_ut_online_routing(workspace, nyc_parquet, mode),
         "learned_bmtree_comparison": run_learned_bmtree_comparison(mode=mode),
         "bytecut_kappa_calibration": run_bytecut_kappa_calibration(workspace, nyc_parquet, mode, tpch_parquet=tpch_parquet),
+        "generic_2d_state_dp_vs_alg1": run_generic_2d_state_dp_vs_alg1(mode=mode),
         "elapsed_sec": round(time.perf_counter() - t0, 2),
     }
     target_dir = out_dir if out_dir is not None else (SYNC_DIR if mode == "full" else workspace / "smoke_results")

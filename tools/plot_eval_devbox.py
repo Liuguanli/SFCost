@@ -101,6 +101,8 @@ def _make_aligned_2x2(
     wspace_frac: float = 0.135,
     bottom_span: bool = False,
     fig_h: float = PAIR_H,
+    row0_y: Tuple[float, float] = ROW0_Y,
+    row1_y: Tuple[float, float] = ROW1_Y,
 ) -> Tuple[Figure, Tuple[Axes, ...]]:
     """Construct a pixel-aligned 2x2 (or 2-top + 1-wide-bottom) figure on fixed (COL_W, fig_h) canvas."""
     _apply_style()
@@ -109,16 +111,16 @@ def _make_aligned_2x2(
     col_w = (total_w - wspace_frac) / 2.0
     x_left = left_x0
     x_right = left_x0 + col_w + wspace_frac
-    r0_h = ROW0_Y[1] - ROW0_Y[0]
-    r1_h = ROW1_Y[1] - ROW1_Y[0]
+    r0_h = row0_y[1] - row0_y[0]
+    r1_h = row1_y[1] - row1_y[0]
 
-    ax00 = fig.add_axes([x_left, ROW0_Y[0], col_w, r0_h])
-    ax01 = fig.add_axes([x_right, ROW0_Y[0], col_w, r0_h])
+    ax00 = fig.add_axes([x_left, row0_y[0], col_w, r0_h])
+    ax01 = fig.add_axes([x_right, row0_y[0], col_w, r0_h])
     if bottom_span:
-        ax1 = fig.add_axes([x_left, ROW1_Y[0], total_w, r1_h])
+        ax1 = fig.add_axes([x_left, row1_y[0], total_w, r1_h])
         return fig, (ax00, ax01, ax1)
-    ax10 = fig.add_axes([x_left, ROW1_Y[0], col_w, r1_h])
-    ax11 = fig.add_axes([x_right, ROW1_Y[0], col_w, r1_h])
+    ax10 = fig.add_axes([x_left, row1_y[0], col_w, r1_h])
+    ax11 = fig.add_axes([x_right, row1_y[0], col_w, r1_h])
     return fig, (ax00, ax01, ax10, ax11)
 
 
@@ -127,7 +129,7 @@ def _panel_header(ax: Axes, text: str, pad: float = 2.6) -> None:
 
 
 def _verify_zero_legend_overlap(fig: Figure, name: str) -> None:
-    """Assert that NO legend bounding box intersects ANY data axes box, and all ink stays on canvas."""
+    """Assert zero overlap across legends, x/y tick labels, subplot titles, and text annotations."""
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     w_px, h_px = fig.canvas.get_width_height()
@@ -157,16 +159,49 @@ def _verify_zero_legend_overlap(fig: Figure, name: str) -> None:
                     raise AssertionError(
                         f"{name}: Legend overlaps text '{artist.get_text()}' on subplot {idx}!"
                     )
-        # Also verify adjacent x-tick labels never touch horizontally on any subplot
-        for idx, ax in enumerate(fig.axes):
-            vis_xt = [t for t in ax.get_xticklabels() if t.get_visible() and t.get_text()]
-            boxes_xt = [t.get_window_extent(renderer) for t in vis_xt]
-            for j in range(len(boxes_xt) - 1):
-                if boxes_xt[j].x1 + 2.0 > boxes_xt[j + 1].x0:
+
+    for idx, ax in enumerate(fig.axes):
+        # 1. Adjacent x-tick labels must never touch horizontally
+        vis_xt = [t for t in ax.get_xticklabels() if t.get_visible() and t.get_text()]
+        boxes_xt = [t.get_window_extent(renderer) for t in vis_xt]
+        for j in range(len(boxes_xt) - 1):
+            if boxes_xt[j].x1 + 2.0 > boxes_xt[j + 1].x0:
+                raise AssertionError(
+                    f"{name}: Adjacent x-tick labels '{vis_xt[j].get_text()}' and "
+                    f"'{vis_xt[j+1].get_text()}' touch/overlap on subplot {idx}!"
+                )
+        # 2. Adjacent y-tick labels must never touch vertically
+        vis_yt = [t for t in ax.get_yticklabels() if t.get_visible() and t.get_text()]
+        yt_pairs = sorted([(t.get_window_extent(renderer), t.get_text()) for t in vis_yt], key=lambda p: p[0].y0)
+        for j in range(len(yt_pairs) - 1):
+            b0, lbl0 = yt_pairs[j]
+            b1, lbl1 = yt_pairs[j + 1]
+            if b0.y1 - 0.3 > b1.y0:
+                raise AssertionError(
+                    f"{name}: Adjacent y-tick labels '{lbl0}' and '{lbl1}' overlap vertically "
+                    f"on subplot {idx} (gap={b1.y0 - b0.y1:.2f} px)!"
+                )
+        # 3. Subplot text annotations must never collide with subplot title, y-tick labels, or canvas border
+        title_b = ax.title.get_window_extent(renderer) if (ax.title.get_visible() and ax.title.get_text()) else None
+        for txt in ax.texts:
+            if not txt.get_visible() or not txt.get_text():
+                continue
+            tb = txt.get_window_extent(renderer)
+            if tb.x0 < -1.0 or tb.x1 > w_px + 1.0 or tb.y0 < -1.0 or tb.y1 > h_px + 1.0:
+                raise AssertionError(f"{name}: Text '{txt.get_text()}' clipped outside canvas on subplot {idx}!")
+            if title_b is not None:
+                ix0, iy0 = max(tb.x0, title_b.x0), max(tb.y0, title_b.y0)
+                ix1, iy1 = min(tb.x1, title_b.x1), min(tb.y1, title_b.y1)
+                if (ix1 - ix0) > 0.5 and (iy1 - iy0) > 0.5:
                     raise AssertionError(
-                        f"{name}: Adjacent x-tick labels '{vis_xt[j].get_text()}' and "
-                        f"'{vis_xt[j+1].get_text()}' touch/overlap on subplot {idx} "
-                        f"(gap={boxes_xt[j+1].x0 - boxes_xt[j].x1:.1f} px)!"
+                        f"{name}: Text '{txt.get_text()}' collides with title '{ax.title.get_text()}' on subplot {idx}!"
+                    )
+            for yb, ylbl in yt_pairs:
+                ix0, iy0 = max(tb.x0, yb.x0), max(tb.y0, yb.y0)
+                ix1, iy1 = min(tb.x1, yb.x1), min(tb.y1, yb.y1)
+                if (ix1 - ix0) > 0.5 and (iy1 - iy0) > 0.5:
+                    raise AssertionError(
+                        f"{name}: Text '{txt.get_text()}' collides with y-tick '{ylbl}' on subplot {idx}!"
                     )
 
 
@@ -215,6 +250,19 @@ def build_cost_speed(out_dir: Path) -> Path:
         ha="right", va="bottom", fontsize=NOTE_PT - 0.6, color="#6a3d9a",
     )
 
+    acc_path = EXP_DIR / "accept_upgrades.json"
+    dp_rows = []
+    if acc_path.exists():
+        acc_doc = json.loads(acc_path.read_text(encoding="utf-8"))
+        dp_rows = acc_doc.get("generic_2d_state_dp_vs_alg1", {}).get("rows", [])
+    if dp_rows:
+        dp_xs = [int(r["bits"]) for r in dp_rows]
+        dp_ys = [float(r["generic_2d_state_dp_us"]) for r in dp_rows]
+        left.plot(
+            dp_xs, dp_ys, color="#7b3294", linestyle=":", linewidth=1.0,
+            marker="s", markersize=2.6, markerfacecolor="white", markeredgewidth=0.65, zorder=4,
+        )
+
     dims_sel = [r for r in nd_rows if abs(r["selectivity"] - 1e-4) < 1e-9]
     ds = [r["d"] for r in dims_sel]
     hc_ours = [r["ours_HC_us"] for r in dims_sel]
@@ -261,16 +309,22 @@ def build_cost_speed(out_dir: Path) -> Path:
         ax.tick_params(pad=1.2)
 
     handles = [
-        Line2D([], [], label="HC, ours", **style[("ours", "HC")]),
+        Line2D([], [], label="HC, Alg. 1", **style[("ours", "HC")]),
         Line2D([], [], label="HC, enum.", **style[("enumeration", "HC")]),
-        Line2D([], [], label="ZC, ours", **style[("ours", "ZC")]),
+        Line2D([], [], label="ZC, LBMC", **style[("ours", "ZC")]),
         Line2D([], [], label="ZC, enum.", **style[("enumeration", "ZC")]),
         Line2D([], [], marker="P", color="#6a3d9a", linestyle="none", markersize=3.8, label="Moore step"),
     ]
+    if dp_rows:
+        handles.insert(
+            2,
+            Line2D([], [], color="#7b3294", linestyle=":", linewidth=1.0, marker="s",
+                   markersize=2.6, markerfacecolor="white", markeredgewidth=0.65, label="HC, state-DP"),
+        )
     fig.legend(
         handles=handles, ncol=3, loc="upper center", bbox_to_anchor=(0.54, 0.995),
-        frameon=False, handlelength=1.8, columnspacing=0.85, handletextpad=0.35,
-        labelspacing=0.20, fontsize=BODY_PT - 1.2,
+        frameon=False, handlelength=1.65, columnspacing=0.72, handletextpad=0.30,
+        labelspacing=0.18, fontsize=BODY_PT - 1.35,
     )
     return _save(fig, out_dir / "eval_cost_speed")
 
@@ -394,7 +448,10 @@ def build_rs_mechanisms(out_dir: Path) -> Path:
 # ==============================================================================
 def build_parquet_multicol(out_dir: Path) -> Path:
     pq_doc = json.loads((EXP_DIR / "parquet_multicol.json").read_text(encoding="utf-8"))
-    fig, (ax_nyc, ax_tpc, ax_corr, ax_tm) = _make_aligned_2x2(left_x0=0.145, right_x1=0.985, wspace_frac=0.155)
+    # Match build_engines_bytecut height (2.38 in) so Figs 11 & 12 sit symmetrically side-by-side on Page 11
+    fig, (ax_nyc, ax_tpc, ax_corr, ax_tm) = _make_aligned_2x2(
+        left_x0=0.145, right_x1=0.985, wspace_frac=0.155, fig_h=2.38
+    )
 
     top_handles = [
         Patch(facecolor=CURVE_COLORS["LINEAR"], label="LINEAR"),
@@ -464,11 +521,11 @@ def build_parquet_multicol(out_dir: Path) -> Path:
     xs_c = np.arange(len(stages))
     ax_corr.plot(xs_c, rho_nyc, color=CURVE_COLORS["HILBERT"], marker="D", ms=3.0, lw=1.05)
     ax_corr.plot(xs_c, rho_tpc, color=CURVE_COLORS["LINEAR"], marker="s", ms=2.9, lw=1.05, ls="--")
-    ax_corr.text(3.0, 1.015, "1.00", ha="right", va="bottom", fontsize=NOTE_PT - 0.5, fontweight="bold")
+    ax_corr.text(2.96, 1.03, "1.00", ha="right", va="bottom", fontsize=NOTE_PT - 0.65, fontweight="bold")
     ax_corr.set_xlim(-0.32, 3.32)
     ax_corr.set_xticks(xs_c)
     ax_corr.set_xticklabels(stages, fontsize=BODY_PT - 1.4)
-    ax_corr.set_ylim(0.15, 1.16)
+    ax_corr.set_ylim(0.12, 1.26)
     ax_corr.set_yticks([0.2, 0.6, 1.0])
     ax_corr.set_ylabel("Spearman $\\rho$", labelpad=1.2)
     _panel_header(ax_corr, "(c) Cost vs. scan MB", pad=2.0)
@@ -540,7 +597,13 @@ def build_engines_bytecut(out_dir: Path) -> Path:
     eng_doc = json.loads((EXP_DIR / "engines_bytecut.json").read_text(encoding="utf-8"))
     hudi_doc = json.loads((EXP_DIR / "hudi_sfc_correlation.json").read_text(encoding="utf-8"))
 
-    fig, (ax_nyc, ax_tpc, ax_hc, ax_sp) = _make_aligned_2x2(left_x0=0.192, right_x1=0.985, wspace_frac=0.120)
+    eng_r0_y = (0.505, 0.875)  # Dedicated taller band (63.4 pt) for 10 non-overlapping engine rows
+    eng_r1_y = (0.105, 0.295)
+    eng_mid_leg_y = 0.392
+    fig, (ax_nyc, ax_tpc, ax_hc, ax_sp) = _make_aligned_2x2(
+        left_x0=0.215, right_x1=0.985, wspace_frac=0.115,
+        fig_h=2.38, row0_y=eng_r0_y, row1_y=eng_r1_y,
+    )
 
     top_handles = [
         Line2D([], [], marker="o", color="0.25", linestyle="none", markersize=3.2, label="measured GB"),
@@ -639,21 +702,21 @@ def build_engines_bytecut(out_dir: Path) -> Path:
                 star_x = max(x_lo + 0.05 * (x_hi - x_lo), min(act_gb, pred_gb) - 0.09 * (x_hi - x_lo))
                 ax.plot([star_x], [yy], marker="*", markersize=4.2, color="black", zorder=5)
 
-        ax.set_ylim(ys[-1] + 0.65, ys[0] - 0.75)
+        ax.set_ylim(ys[-1] + 0.60, ys[0] - 0.65)
         ax.set_yticks(ys)
         if col_i == 0:
-            ax.set_yticklabels([r[2] for r in rows_spec], fontsize=NOTE_PT - 0.5)
+            ax.set_yticklabels([r[2] for r in rows_spec], fontsize=4.9)
             for e_name, e_disp in (("hudi", "Hudi"), ("iceberg", "Iceb."), ("delta", "Delta")):
                 e_ys = [yy for (ek, _, _, _), yy in zip(rows_spec, ys) if ek == e_name]
                 ax.annotate(
-                    e_disp, xy=(-0.51, 0.5 * (e_ys[0] + e_ys[-1])),
+                    e_disp, xy=(-0.60, 0.5 * (e_ys[0] + e_ys[-1])),
                     xycoords=("axes fraction", "data"), rotation=90,
-                    ha="center", va="center", fontsize=NOTE_PT - 0.85, fontweight="bold",
+                    ha="center", va="center", fontsize=5.2, fontweight="bold",
                     annotation_clip=False,
                 )
         else:
             ax.set_yticklabels([])
-        ax.tick_params(axis="y", length=0)
+        ax.tick_params(axis="y", length=0, pad=1.8)
         ax.tick_params(axis="x", pad=0.8)
         ax.xaxis.set_major_locator(MaxNLocator(3))
         _panel_header(ax, ds_lbl)
@@ -685,7 +748,7 @@ def build_engines_bytecut(out_dir: Path) -> Path:
         Patch(facecolor=CURVE_COLORS["LINEAR"], label="Spark ms"),
     ]
     fig.legend(
-        handles=hc_handles, ncol=2, loc="center", bbox_to_anchor=(0.345, MID_LEG_Y),
+        handles=hc_handles, ncol=2, loc="center", bbox_to_anchor=(0.355, eng_mid_leg_y),
         frameon=False, borderpad=0.1, columnspacing=0.55, handlelength=0.95, handletextpad=0.25, fontsize=NOTE_PT - 0.2,
     )
 
@@ -703,12 +766,15 @@ def build_engines_bytecut(out_dir: Path) -> Path:
     we = 0.35
     b1 = ax_sp.bar(xs_e - we / 2, duck_gmean, width=we, color=CURVE_COLORS["ZORDER"], zorder=3)
     b2 = ax_sp.bar(xs_e + we / 2, spk_gmean, width=we, color="#4e79a7", zorder=3)
-    for bp in (*b1, *b2):
+    for bp in b1:
         v = bp.get_height()
-        ax_sp.text(bp.get_x() + bp.get_width() / 2, v + 0.35, f"{v:.1f}×", ha="center", va="bottom", fontsize=NOTE_PT - 0.7)
+        ax_sp.text(bp.get_x() + bp.get_width() / 2 - 0.03, v + 0.35, f"{v:.1f}×", ha="center", va="bottom", fontsize=NOTE_PT - 0.85)
+    for bp in b2:
+        v = bp.get_height()
+        ax_sp.text(bp.get_x() + bp.get_width() / 2 + 0.04, v + 0.35, f"{v:.1f}×", ha="center", va="bottom", fontsize=NOTE_PT - 0.85)
     ax_sp.set_xticks(xs_e)
     ax_sp.set_xticklabels(eng_names, fontsize=BODY_PT - 1.3)
-    ax_sp.set_ylim(0, 12.8)
+    ax_sp.set_ylim(0, 14.2)
     ax_sp.set_yticks([0, 5, 10])
     ax_sp.set_ylabel("speedup (×)", labelpad=1.0)
     _panel_header(ax_sp, "(d) Cold & Spark SQL", pad=2.0)
@@ -720,7 +786,7 @@ def build_engines_bytecut(out_dir: Path) -> Path:
         Patch(facecolor="#4e79a7", label="Spark SQL"),
     ]
     fig.legend(
-        handles=sp_handles, ncol=2, loc="center", bbox_to_anchor=(0.805, MID_LEG_Y),
+        handles=sp_handles, ncol=2, loc="center", bbox_to_anchor=(0.815, eng_mid_leg_y),
         frameon=False, borderpad=0.1, columnspacing=0.55, handlelength=0.95, handletextpad=0.25, fontsize=NOTE_PT - 0.2,
     )
 
@@ -795,7 +861,7 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     ax_sf.set_xticks(xs_sf)
     ax_sf.set_xticklabels(sf_lbls, fontsize=BODY_PT - 1.5)
     ax_sf.set_ylim(0.16, 2.76)
-    ax_sf.set_yticks([0.5, 1.0, 1.5, 2.0, 2.5])
+    ax_sf.set_yticks([0.5, 1.5, 2.5])
     _panel_header(ax_sf, "(b) TPC-H SF1–100 (2D)")
     ax_sf.grid(True, axis="y", lw=0.3, alpha=0.38, zorder=0)
     ax_sf.tick_params(pad=1.1)
@@ -855,8 +921,8 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     ax_d2.set_xticks([1, 2, 3, 4])
     ax_d2.set_xticklabels(["1×", "2×", "3×", "4×"])
     ax_d2.set_ylim(-0.4, 8500)
-    ax_d2.set_yticks([0, 10, 100, 1000])
-    ax_d2.set_yticklabels(["0%", "10%", "$10^2$", "$10^3$"])
+    ax_d2.set_yticks([0, 10, 1000])
+    ax_d2.set_yticklabels(["0%", "10%", "$10^3$"])
     ax_d2.set_xlabel("domain expansion factor", labelpad=0.8, fontsize=BODY_PT - 1.5)
     ax_d2.set_ylabel("error (%)", labelpad=0.8)
     _panel_header(ax_d2, "(d) D2: Domain doubling", pad=2.0)
@@ -981,7 +1047,7 @@ def build_hudi_multidim(out_dir: Path) -> Path:
     ax_md.set_xticks(xm)
     ax_md.set_xticklabels([lbl for _, lbl in cand_keys], fontsize=BODY_PT - 1.5)
     ax_md.set_ylim(0, 3.05)
-    ax_md.set_yticks([0.0, 1.0, 2.0, 3.0])
+    ax_md.set_yticks([0.0, 1.5, 3.0])
     ax_md.set_ylabel("RGs / 2D HC", labelpad=1.2)
     _panel_header(ax_md, "(c) $d{=}1..4$ RG dilution", pad=2.0)
     ax_md.grid(True, axis="y", lw=0.3, alpha=0.38, zorder=0)
@@ -1004,7 +1070,7 @@ def build_hudi_multidim(out_dir: Path) -> Path:
     ax_st.set_xlim(2.65, 6.35)
     ax_st.set_xticks([3, 4, 5, 6])
     ax_st.set_ylim(2e2, 6e8)
-    ax_st.yaxis.set_major_locator(LogLocator(base=100.0, numticks=5))
+    ax_st.yaxis.set_major_locator(LogLocator(base=1000.0, numticks=4))
     ax_st.yaxis.set_minor_formatter(NullFormatter())
     ax_st.set_xlabel("dimension $d$", labelpad=0.8, fontsize=BODY_PT - 1.5)
     ax_st.set_ylabel("HC states", labelpad=0.8)

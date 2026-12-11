@@ -585,42 +585,6 @@ def run_lakehouse_ut_online_admission(rows: int = 4_000_000, rg_rows: int = 4_09
     actual_single = _eval_boxes(actual_rgs_boxes, qbars)
     actual_multibatch = sum(_eval_boxes(bb, qbars) for bb in batch_boxes_list)
 
-    # Time C-native U_t(Q; H) if C compiler is available!
-    c_ut_median_us = None
-    if find_c_compiler() is not None:
-        td_kw = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
-        with tempfile.TemporaryDirectory(**td_kw) as tmp:
-            cdll_cert, _, _ = compile_c_libs(Path(tmp))
-            # Build RankSpace-style Histogram wrapper for pyramid packing
-            class _GridHistWrap:
-                pass
-            # Direct C timing via cert_u_hist_batch on 1-level RG array (cap=rg_rows, nodes=num_rgs)
-            rs_dummy = RankSpace(u[:2048], v[:2048])
-            rs_dummy.n, rs_dummy.bits = rows, p
-            rs_dummy.rx, rs_dummy.ry = gx, gy
-            hist_obj = Histogram(rs_dummy, ell)
-            sat, pst, pct, poff = pack_histogram_pyramid(hist_obj, "HC")
-            caps_a = np.array([rg_rows], dtype=np.int64)
-            nodes_a = np.array([num_rgs], dtype=np.int64)
-            rects_a = np.asarray(qbars, dtype=np.int64)
-            out_u = np.empty(len(qbars), dtype=np.int64)
-            # Warmup
-            cdll_cert.cert_u_hist_batch(
-                p, 1, rows, ell, sat.ctypes.data, pst.ctypes.data, pct.ctypes.data, poff.ctypes.data,
-                1, caps_a.ctypes.data, nodes_a.ctypes.data, rects_a.ctypes.data, len(qbars), out_u.ctypes.data,
-            )
-            samples_us = []
-            for _ in range(7):
-                t_c0 = time.perf_counter_ns()
-                cdll_cert.cert_u_hist_batch(
-                    p, 1, rows, ell, sat.ctypes.data, pst.ctypes.data, pct.ctypes.data, poff.ctypes.data,
-                    1, caps_a.ctypes.data, nodes_a.ctypes.data, rects_a.ctypes.data, len(qbars), out_u.ctypes.data,
-                )
-                samples_us.append((time.perf_counter_ns() - t_c0) / 1e3 / len(qbars))
-            c_ut_median_us = round(float(np.median(samples_us)), 2)
-            # out_u includes +1 root; subtract 1 for level-1 RG count U_t!
-            ut_single_c = out_u - 1
-
     geom = query_geometry(p, "HC", qbars)
     ut_single = np.full(len(qbars), num_rgs, dtype=np.int64)
     ut_multibatch = np.zeros(len(qbars), dtype=np.int64)
@@ -646,6 +610,36 @@ def run_lakehouse_ut_online_admission(rows: int = 4_000_000, rg_rows: int = 4_09
                 best_4 = u4
         ut_single[qi] = best_1
         ut_multibatch[qi] = best_4
+
+    # Time genuine C-native Theorem-4 U_t(Q; H) via cert_ut_parquet_batch_ws and assert exact equality!
+    c_ut_median_us = None
+    if find_c_compiler() is not None:
+        td_kw = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
+        with tempfile.TemporaryDirectory(**td_kw) as tmp:
+            cdll_cert, _, _ = compile_c_libs(Path(tmp))
+            pref_c = np.ascontiguousarray(pref, dtype=np.int64)
+            rects_a = np.ascontiguousarray(qbars, dtype=np.int64)
+            c_ut_out = np.empty(len(qbars), dtype=np.int64)
+            ws = cdll_cert.cert_workspace_create(ell)
+            try:
+                rc = cdll_cert.cert_ut_parquet_batch_ws(
+                    ws, p, 1, ell, pref_c.ctypes.data, rg_rows, num_rgs,
+                    rects_a.ctypes.data, len(qbars), c_ut_out.ctypes.data,
+                )
+                if rc != 0 or not np.array_equal(c_ut_out, ut_single):
+                    raise AssertionError("cert_ut_parquet_batch_ws mismatch against Python Theorem-4 U_t!")
+                samples_us = []
+                for _ in range(9):
+                    t_c0 = time.perf_counter_ns()
+                    cdll_cert.cert_ut_parquet_batch_ws(
+                        ws, p, 1, ell, pref_c.ctypes.data, rg_rows, num_rgs,
+                        rects_a.ctypes.data, len(qbars), c_ut_out.ctypes.data,
+                    )
+                    samples_us.append((time.perf_counter_ns() - t_c0) / 1e3 / len(qbars))
+                c_ut_median_us = round(float(np.median(samples_us)), 2)
+                ut_single = c_ut_out.copy()
+            finally:
+                cdll_cert.cert_workspace_destroy(ws)
 
     # Note: Do NOT apply rank-space |R_x|,|R_y| cap to non-rank-space Parquet tables (use exact Theorem 4 ut_single!)
     tau_1 = float(np.percentile(actual_single, 70))

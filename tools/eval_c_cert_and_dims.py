@@ -104,6 +104,23 @@ def compile_c_libs(build_dir: Path) -> Tuple[ctypes.CDLL, ctypes.CDLL, Dict[str,
     ]
     cdll_cert.cert_u_hist_batch.restype = ctypes.c_int
 
+    cdll_cert.cert_ut_parquet_batch_ws.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_uint, ctypes.c_uint,
+        ctypes.c_uint, ctypes.c_void_p,
+        ctypes.c_int64, ctypes.c_int64,
+        ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p,
+    ]
+    cdll_cert.cert_ut_parquet_batch_ws.restype = ctypes.c_int
+
+    cdll_cert.cert_ut_parquet_batch.argtypes = [
+        ctypes.c_uint, ctypes.c_uint,
+        ctypes.c_uint, ctypes.c_void_p,
+        ctypes.c_int64, ctypes.c_int64,
+        ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p,
+    ]
+    cdll_cert.cert_ut_parquet_batch.restype = ctypes.c_int
+
     cdll_cert.moore_box_extremes_batch.argtypes = [
         ctypes.c_uint, ctypes.c_uint, ctypes.c_uint,
         ctypes.c_void_p, ctypes.c_void_p,

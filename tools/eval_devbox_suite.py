@@ -2283,12 +2283,17 @@ def generate_verdict() -> str:
             if "calibrated_exact_zero_regret_count" in k_cal
             else "micro-sample measured"
         )
+        dp2d = acc.get("generic_2d_state_dp_vs_alg1", {})
+        dp_txt = ""
+        if dp2d and dp2d.get("rows"):
+            spds = [r["alg1_speedup_over_state_dp"] for r in dp2d["rows"]]
+            dp_txt = f"; Alg1 vs 2D-StateDP: {min(spds)}x-{max(spds)}x (0 mismatches)"
         det_acc = (
             f"Physical stream wall-clock: Ours={p_st['policies']['Ours_DeltaH_SkiRental']['total_wall_sec']}s "
             f"({p_st['ours_speedup_vs_no_rewrite']}x vs NoRewrite, {p_st['ours_speedup_vs_wair']}x vs WAIR, {p_st['ours_speedup_vs_autoliquid']}x vs AutoLiquid); "
             f"0-I/O C U_t routing: {ut_g['admission_latency_ms']} ms ({ut_rt['c_ut_speedup_over_cold_nvme_footers']}x faster than cold footers, 0% breaches, {ut_g['safe_interactive_recall_pct']}% recall); "
             f"BMTree shift excess=+{bmt['dynamic_4x_expansion_and_shift']['frozen_bmtree_excess_over_ours_pct']}%; "
-            f"0.25% ZSTD calibration: {cal_txt}"
+            f"0.25% ZSTD calibration: {cal_txt}{dp_txt}"
         )
         checks.append(("Physical Stream, Zero-I/O U_t, BMTree & ZSTD Calibration", ok_acc, det_acc))
         lines.append(f"- **{'PASS' if ok_acc else 'CHECK'}** -- {det_acc}")
