@@ -1465,5 +1465,26 @@
         "elapsed_sec": 235.42
       }
     }
+  },
+  "certificate_ablation_10m_us": {
+    "source": "tools/eval_rankspace_overhead.py::ablate on 10M US (OSM) 3,904 queries, B=102, ell=10",
+    "stages": [
+      "query_K_only",
+      "histogram_full_cuts",
+      "histogram_counts",
+      "histogram_counts_and_positions"
+    ],
+    "HC_mean_slack": [
+      11.15,
+      19.41,
+      3.35,
+      3.07
+    ],
+    "ZC_mean_slack": [
+      11.38,
+      26.95,
+      3.38,
+      3.08
+    ]
   }
 }

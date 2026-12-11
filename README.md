@@ -34,7 +34,7 @@
     </td>
     <td width="34%" valign="top">
       <b>🚀 49%–93% Lakehouse Pruning</b><br>
-      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, 0.25% ZSTD <i>κ̂</i><sub>π</sub>, Δ𝓗, <i>N</i>→2<i>N</i> doubling) achieve <b>0% regret</b> across <b>1M–600M-row (SF1–SF100) Parquet</b> & <b>all 12/12 16 MB (0% maintenance regret on 31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake</b> runs (<b>1.7–27.2×</b> cold DuckDB, <b>1.2–5.8×</b> Spark SQL, <b>1.1–4.9×</b> lower stream RG I/O & <b>−37.6%</b> disk stream SQL).</sub>
+      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, incremental Δ𝓗, zero-rescan <i>N</i>→2<i>N</i> doubling) achieve <b>0% regret</b> across <b>1M–600M-row (SF1–SF100) Parquet</b> & <b>all 12/12 16 MB (0% maintenance regret on 31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake</b> runs (<b>1.7–27.2×</b> cold DuckDB, <b>1.2–5.8×</b> Spark SQL, <b>1.1–4.9×</b> lower streaming RG I/O).</sub>
     </td>
   </tr>
 </table>
@@ -95,13 +95,13 @@
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/eval_engines_bytecut.png" width="98%" alt="10M Hudi, Iceberg, and Delta Byte-Cut Layouts"><br>
-      <sub><b>Hudi · Iceberg · Delta (16–128 MB RGs):</b> 0% maintenance regret on 12/12 16 MB (31/36 across 16–128 MB; 0.25% ZSTD <i>κ̂</i><sub>π</sub>); Cold DuckDB & Spark SQL</sub>
+      <sub><b>Hudi · Iceberg · Delta (16–128 MB RGs):</b> 0% maintenance regret on 12/12 16 MB (31/36 across 16–128 MB); Cold DuckDB & Spark SQL</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img src="docs/assets/eval_scale_dynamic.png" width="98%" alt="SF1-100 Scale Crossover and D1-D2 Dynamic Maintenance"><br>
-      <sub><b>Scale Crossover & Dynamic Maintenance:</b> Full-width 168.4M NYC (1.68× SQL) & SF100 600M (2.23× SQL, 0% regret); −37.6% stream cold SQL</sub>
+      <sub><b>Scale Crossover & Dynamic Maintenance:</b> Full-width 168.4M NYC (1.68× SQL) & SF100 600M (2.23× SQL, 0% regret); 27%–79% lower stream I/O</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/eval_hudi_multidim.png" width="98%" alt="Hudi Q1-Q6 Archetypes, 4-Phase Shift, and d=1..6 Dilution"><br>

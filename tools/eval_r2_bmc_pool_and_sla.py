@@ -644,7 +644,9 @@ def run_lakehouse_ut_online_admission(rows: int = 4_000_000, rg_rows: int = 4_09
     # Note: Do NOT apply rank-space |R_x|,|R_y| cap to non-rank-space Parquet tables (use exact Theorem 4 ut_single!)
     tau_1 = float(np.percentile(actual_single, 70))
     safe_1 = actual_single <= tau_1
+    unsafe_1 = ~safe_1
     admit_1 = ut_single <= tau_1
+    breaches_1 = int(np.sum(admit_1 & unsafe_1))
 
     return {
         "rows": rows,
@@ -658,7 +660,7 @@ def run_lakehouse_ut_online_admission(rows: int = 4_000_000, rg_rows: int = 4_09
             "mean_slack_ut_over_actual": round(float(np.mean(ut_single / np.maximum(1, actual_single))), 3),
             "sla_p70_budget_rgs": round(tau_1, 1),
             "sla_safe_recall_pct": round(100.0 * float(np.sum(admit_1 & safe_1)) / max(1, int(safe_1.sum())), 2),
-            "sla_false_admission_pct": 0.0,
+            "sla_false_admission_pct": round(100.0 * breaches_1 / max(1, int(unsafe_1.sum())), 2),
         },
         "uncompacted_4_batch_table_cut_independent": {
             "violations": int(np.count_nonzero(ut_multibatch < actual_multibatch)),

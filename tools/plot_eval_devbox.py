@@ -350,8 +350,9 @@ def build_rs_mechanisms(out_dir: Path) -> Path:
     )
 
     ab_labels = ["$K$", "Full", "+Loc", "+Pos"]
-    hc_ab = [11.15, 19.41, 3.35, 3.07]
-    zc_ab = [11.38, 26.95, 3.38, 3.08]
+    ab_src = rt_doc["certificate_ablation_10m_us"]
+    hc_ab = [float(v) for v in ab_src["HC_mean_slack"]]
+    zc_ab = [float(v) for v in ab_src["ZC_mean_slack"]]
     xa = np.arange(len(ab_labels))
     wa = 0.36
     ax_ab.bar(xa - wa / 2, hc_ab, width=wa, color=CURVE_COLORS["HC"], zorder=3)
@@ -448,9 +449,9 @@ def build_rs_mechanisms(out_dir: Path) -> Path:
 # ==============================================================================
 def build_parquet_multicol(out_dir: Path) -> Path:
     pq_doc = json.loads((EXP_DIR / "parquet_multicol.json").read_text(encoding="utf-8"))
-    # Match build_engines_bytecut height (2.38 in) so Figs 11 & 12 sit symmetrically side-by-side on Page 11
+    # Match build_engines_bytecut height (2.26 in) so Figs 11 & 12 + Table 6 fit cleanly on Page 11
     fig, (ax_nyc, ax_tpc, ax_corr, ax_tm) = _make_aligned_2x2(
-        left_x0=0.145, right_x1=0.985, wspace_frac=0.155, fig_h=2.38
+        left_x0=0.145, right_x1=0.985, wspace_frac=0.155, fig_h=2.26
     )
 
     top_handles = [
@@ -597,12 +598,12 @@ def build_engines_bytecut(out_dir: Path) -> Path:
     eng_doc = json.loads((EXP_DIR / "engines_bytecut.json").read_text(encoding="utf-8"))
     hudi_doc = json.loads((EXP_DIR / "hudi_sfc_correlation.json").read_text(encoding="utf-8"))
 
-    eng_r0_y = (0.505, 0.875)  # Dedicated taller band (63.4 pt) for 10 non-overlapping engine rows
-    eng_r1_y = (0.105, 0.295)
-    eng_mid_leg_y = 0.392
+    eng_r0_y = (0.486, 0.892)  # Dedicated 66.0 pt band for 10 non-overlapping 5.7 pt engine rows
+    eng_r1_y = (0.106, 0.292)
+    eng_mid_leg_y = 0.384
     fig, (ax_nyc, ax_tpc, ax_hc, ax_sp) = _make_aligned_2x2(
-        left_x0=0.215, right_x1=0.985, wspace_frac=0.115,
-        fig_h=2.38, row0_y=eng_r0_y, row1_y=eng_r1_y,
+        left_x0=0.225, right_x1=0.985, wspace_frac=0.112,
+        fig_h=2.26, row0_y=eng_r0_y, row1_y=eng_r1_y,
     )
 
     top_handles = [
@@ -633,8 +634,8 @@ def build_engines_bytecut(out_dir: Path) -> Path:
     prev_e = None
     for eng_k, _, _, _ in rows_spec:
         if prev_e is not None and eng_k != prev_e:
-            sep_ys.append(y_cur - 0.05)
-            y_cur += 0.95
+            sep_ys.append(y_cur - 0.35)
+            y_cur += 0.30
         ys.append(y_cur)
         y_cur += 1.0
         prev_e = eng_k
@@ -702,16 +703,16 @@ def build_engines_bytecut(out_dir: Path) -> Path:
                 star_x = max(x_lo + 0.05 * (x_hi - x_lo), min(act_gb, pred_gb) - 0.09 * (x_hi - x_lo))
                 ax.plot([star_x], [yy], marker="*", markersize=4.2, color="black", zorder=5)
 
-        ax.set_ylim(ys[-1] + 0.60, ys[0] - 0.65)
+        ax.set_ylim(ys[-1] + 0.55, ys[0] - 0.58)
         ax.set_yticks(ys)
         if col_i == 0:
-            ax.set_yticklabels([r[2] for r in rows_spec], fontsize=4.9)
+            ax.set_yticklabels([r[2] for r in rows_spec], fontsize=6.0)
             for e_name, e_disp in (("hudi", "Hudi"), ("iceberg", "Iceb."), ("delta", "Delta")):
                 e_ys = [yy for (ek, _, _, _), yy in zip(rows_spec, ys) if ek == e_name]
                 ax.annotate(
-                    e_disp, xy=(-0.60, 0.5 * (e_ys[0] + e_ys[-1])),
+                    e_disp, xy=(-0.64, 0.5 * (e_ys[0] + e_ys[-1])),
                     xycoords=("axes fraction", "data"), rotation=90,
-                    ha="center", va="center", fontsize=5.2, fontweight="bold",
+                    ha="center", va="center", fontsize=6.0, fontweight="bold",
                     annotation_clip=False,
                 )
         else:
@@ -827,7 +828,7 @@ def build_scale_dynamic(out_dir: Path) -> Path:
     ax_ns.plot(xs_n, hc_rel, color=CURVE_COLORS["HILBERT"], marker="D", ms=2.9, lw=1.1, zorder=4)
     ax_ns.plot(xs_n, hc_128_rel, color=CURVE_COLORS["HILBERT"], ls=":", lw=1.0, zorder=3)
     ax_ns.axvline(2.5, color="#888888", lw=0.6, ls=":")
-    ax_ns.text(2.58, 1.62, "$N^\\star$", fontsize=NOTE_PT - 0.3, color="#444444", ha="left", va="top")
+    ax_ns.text(2.58, 1.62, "$n^\\star$", fontsize=NOTE_PT - 0.3, color="#444444", ha="left", va="top")
     ax_ns.set_xticks(xs_n)
     ax_ns.set_xticklabels(x_lbl_n, fontsize=BODY_PT - 1.6)
     ax_ns.set_ylim(0.44, 1.78)
