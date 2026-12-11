@@ -50,7 +50,7 @@ class ReviewerUpgradesTest(unittest.TestCase):
     def test_c_certificate_and_moore_exact(self):
         if find_c_compiler() is None:
             self.skipTest("No C compiler available")
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             cdll_cert, cdll_enum, _ = compile_c_libs(Path(tmp))
             checked = verify_c_rect_costs_exact(cdll_cert)
             self.assertGreater(checked, 100)

@@ -96,6 +96,17 @@ def _bboxes_from_hist2d(hist_counts: np.ndarray, bits: int, ell: int, c_code: st
         return boxes_from_counts(rects, col_cnts[nz_cols].astype(np.int64), spans)
 
 
+def _win_safe_unlink(p: Path) -> None:
+    for attempt in range(8):
+        try:
+            p.unlink(missing_ok=True)
+            return
+        except PermissionError:
+            if attempt == 2:
+                gc.collect()
+            time.sleep(0.05 * (attempt + 1))
+
+
 def _float32_to_order_uint32(arr: np.ndarray) -> np.ndarray:
     """Bijective IEEE-754 float32 -> uint32 order-preserving key for fast single-array radix argsort."""
     out = np.array(arr.view(np.uint32), dtype=np.uint32, copy=True)
@@ -159,8 +170,9 @@ def _write_parquet_and_eval_footer_float32_indexed(
                             row_group_size=rg_rows,
                         )
                 tot_bytes += part_fp.stat().st_size
-                md = pq.ParquetFile(part_fp).metadata
-                part_fp.unlink(missing_ok=True)
+                with pq.ParquetFile(part_fp) as _pf_tmp1:
+                    md = _pf_tmp1.metadata
+                _win_safe_unlink(part_fp)
             tot_rows_verified += md.num_rows
             for g in range(md.num_row_groups):
                 rg_meta = md.row_group(g)
@@ -246,8 +258,9 @@ def _write_parquet_and_eval_footer_cells(
                         v_rg = np.repeat(ys_ord[b_lo:b_hi], seg_c)
                         writer.write_batch(pa.record_batch([pa.array(u_rg), pa.array(v_rg)], schema=schema), row_group_size=rg_rows)
                 tot_bytes += part_fp.stat().st_size
-                md = pq.ParquetFile(part_fp).metadata
-                part_fp.unlink(missing_ok=True)
+                with pq.ParquetFile(part_fp) as _pf_tmp2:
+                    md = _pf_tmp2.metadata
+                _win_safe_unlink(part_fp)
             tot_rows_verified += md.num_rows
             for g in range(md.num_row_groups):
                 rg_meta = md.row_group(g)
@@ -465,9 +478,10 @@ def _external_bucket_sort_and_eval(
         bp = b_paths.get(bi)
         if bp is None or not bp.exists():
             continue
-        btbl = pq.read_table(bp)
-        bp.unlink(missing_ok=True)
+        btbl = pq.read_table(bp, memory_map=False)
         if btbl.num_rows == 0:
+            del btbl
+            _win_safe_unlink(bp)
             continue
         bkeys = key_fn(btbl)
         ord_b = np.argsort(bkeys, kind="stable")
@@ -477,6 +491,7 @@ def _external_bucket_sort_and_eval(
         pq.write_table(stbl, out_fp, compression="zstd", compression_level=1, row_group_size=rg_rows, write_statistics=True)
         del stbl
         gc.collect()
+        _win_safe_unlink(bp)
         out_files.append(out_fp)
     shutil.rmtree(raw_b_dir, ignore_errors=True)
 
@@ -652,10 +667,21 @@ def _run_top_scale_fullwidth_cold_sql(
     duck_fw_tmp = tempfile.TemporaryDirectory(prefix="sfc_fw_duck_", **td_kw)
     duck_fw_sql = str(Path(duck_fw_tmp.name).resolve()).replace("\\", "/")
 
+    def _duck_arrow(con_obj: Any, sql_q: str) -> pa.Table:
+        if hasattr(con_obj, "sql"):
+            rel = con_obj.sql(sql_q)
+            if hasattr(rel, "to_arrow_table"):
+                return rel.to_arrow_table()
+            if hasattr(rel, "fetch_arrow_table"):
+                return rel.fetch_arrow_table()
+        cur_obj = con_obj.execute(sql_q)
+        fn = getattr(cur_obj, "to_arrow_table", None) or getattr(cur_obj, "fetch_arrow_table")
+        return fn()
+
     con_fw = duckdb.connect()
     con_fw.execute(f"SET memory_limit='6GB'; SET temp_directory='{duck_fw_sql}'; INSTALL tpch; LOAD tpch;")
     con_fw.execute(f"CALL dbgen(sf={tpch_fw_sf}, children={tpch_fw_steps}, step=0);")
-    sample_arrow = con_fw.execute("SELECT * FROM lineitem LIMIT 8").fetch_arrow_table()
+    sample_arrow = _duck_arrow(con_fw, "SELECT * FROM lineitem LIMIT 8")
     tpch_16_fields = []
     for fld in sample_arrow.schema:
         ft = pa.float64() if pa.types.is_decimal(fld.type) else (pa.string() if pa.types.is_large_string(fld.type) else fld.type)
@@ -678,6 +704,8 @@ def _run_top_scale_fullwidth_cold_sql(
             con_fw.execute(f"COPY (SELECT {select_cast_exprs} FROM lineitem) TO '{out_p}' (FORMAT PARQUET, COMPRESSION ZSTD, COMPRESSION_LEVEL 1);")
         for tbl_drop in ("lineitem", "orders", "partsupp", "part", "customer", "supplier", "nation", "region"):
             con_fw.execute(f"DROP TABLE IF EXISTS {tbl_drop};")
+        con_fw.close()
+        con_fw = None  # type: ignore[assignment]
 
     def _iter_tpch_16col_batches():
         if stage_raw_once:
@@ -693,7 +721,7 @@ def _run_top_scale_fullwidth_cold_sql(
                 for tbl_drop in ("lineitem", "orders", "partsupp", "part", "customer", "supplier", "nation", "region"):
                     con_fw.execute(f"DROP TABLE IF EXISTS {tbl_drop};")
                 con_fw.execute(f"CALL dbgen(sf={tpch_fw_sf}, children={tpch_fw_steps}, step={st_i});")
-                tb_step = con_fw.execute(f"SELECT {select_cast_exprs} FROM lineitem").fetch_arrow_table()
+                tb_step = _duck_arrow(con_fw, f"SELECT {select_cast_exprs} FROM lineitem")
                 if tb_step.schema != tpch_16_schema:
                     tb_step = tb_step.cast(tpch_16_schema, safe=False)
                 for s_off in range(0, tb_step.num_rows, 500_000):
@@ -743,7 +771,8 @@ def _run_top_scale_fullwidth_cold_sql(
             f"comp_GB={tpch_fw_layouts[cname]['retained_compressed_wide_gb']} cold_sql={tpch_fw_layouts[cname]['cold_duckdb_total_sec']}s",
             flush=True,
         )
-    con_fw.close()
+    if con_fw is not None:
+        con_fw.close()
     duck_fw_tmp.cleanup()
     shutil.rmtree(fw_tmp_root, ignore_errors=True)
     _ = epoch_d

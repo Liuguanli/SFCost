@@ -50,11 +50,14 @@
 - **PASS** -- Q5 OR-Disjunction V_union regret=0.0%; 4-phase shift total RGs: Ours=63,305 (rescore 6.81 ms) vs Static=224,187 & LayoutPilot=63,605
 
 ## 8. SF=1->100 Crossover, Dynamic Maintenance (D1-D3) & d=1..4 Multi-Dimensional Clustering
-- **PASS** -- D1 50-batch total I/O: Ours=29,985 vs NoRewrite=145,977 & WAIR=40,866; D2 4x domain expansion error: ZeroRescan=1.96% vs Clamp=966.0%; d=1..4 sparse V max regret=0.0%
+- **PASS** -- D1 50-batch total I/O: Ours=29,985 vs NoRewrite=145,977 & WAIR=40,866; D2 4x domain expansion error: ZeroRescan=1.96% vs Clamp=966.0%; d=1..4 sparse V max regret=0.0%; Full-width Cold SQL: NYC 18-col HC/LEX=1.68x (-49.29% comp GB), TPC-H 16-col SF=100.0 HC/LEX=2.23x (-65.5% comp GB)
 
 ## 9. Formal Lemma 7/8 Verification, STR [24] Packed R-Tree & T=1..16 Parallelism
 - **PASS** -- Lemma 7 5-class bound verified (max straddle configs/depth=16), Lemma 8 ZC cut formula verified across p=[8, 10, 12, 14, 16]; Clustered 16:1 R-tree reads HC=59.26 vs STR=70.83; T=1->16 file skip 0.0%->87.38%
 
 ## 10. 60-Candidate Uneven-LBMC Pool, Safety-Multiplier SLA & C-Native Lakehouse U_t
 - **PASS** -- 60-candidate LBMC pool: 0 violations, max Score_10 regret=0.0% (Spearman rho>=0.9963); 10M HC SLA: U_pi recall=98.54% (0% breaches) vs zero-breach c*H-Unif recall=79.88% (c_min=5.04x); C-native lakehouse U_t: 0.1802 ms/query, recall=88.32% (0 violations)
+
+## 11. Physical Streaming Wall-Clock, Zero-I/O U_t Routing, BMTree [25] & ZSTD Calibration
+- **PASS** -- Physical stream wall-clock: Ours=73.308s (1.2x vs NoRewrite, 1.05x vs WAIR, 1.04x vs AutoLiquid); 0-I/O C U_t routing: 0.3486 ms (305.4x faster than cold footers, 0% breaches, 94.29% recall); BMTree shift excess=+4.92%; 0.25% ZSTD calibration: 31->31/36 0% regret
 

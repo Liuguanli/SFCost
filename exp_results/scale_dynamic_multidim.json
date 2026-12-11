@@ -1,57 +1,61 @@
 {
   "mode": "full",
-  "elapsed_sec": 2981.36,
+  "elapsed_sec": 13265.61,
   "module1_sf_scaling_crossover": {
+    "nyc_source": "tlc_2009_raw_12_months",
+    "tpch_global_max_suppkey": 1000000,
     "nyc_scale_crossover": [
       {
-        "dataset": "nyc_continuous",
+        "dataset": "nyc_2009_raw",
+        "nyc_source": "tlc_2009_raw_12_months",
         "rows": 1000000,
         "rg_target_mb": 64,
         "rg_rows": 582400,
         "num_rgs_M": 2,
         "parquet_footer_verified": true,
-        "parquet_2col_file_mb": {
-          "LINEAR": 2.09,
-          "ZORDER": 3.54,
-          "HILBERT": 3.53
+        "parquet_key_cols_file_mb": {
+          "LINEAR": 2.06,
+          "ZORDER": 3.51,
+          "HILBERT": 3.49
         },
         "pred_Score_ell_rgs": {
-          "LINEAR": 413,
-          "ZORDER": 594,
-          "HILBERT": 540
+          "LINEAR": 414,
+          "ZORDER": 588,
+          "HILBERT": 534
         },
         "actual_rgs": {
-          "LINEAR": 409,
-          "ZORDER": 594,
-          "HILBERT": 540
+          "LINEAR": 413,
+          "ZORDER": 588,
+          "HILBERT": 534
         },
-        "actual_Scanned_Wide_GB_est": {
-          "LINEAR": 25.56,
-          "ZORDER": 37.12,
-          "HILBERT": 33.75
-        },
-        "pred_Scanned_GB": {
+        "nominal_rg_budget_gb": {
           "LINEAR": 25.81,
-          "ZORDER": 37.12,
-          "HILBERT": 33.75
+          "ZORDER": 36.75,
+          "HILBERT": 33.38
+        },
+        "pred_nominal_gb": {
+          "LINEAR": 25.88,
+          "ZORDER": 36.75,
+          "HILBERT": 33.38
         },
         "pred_optimal": "LINEAR",
         "true_optimal": "LINEAR",
         "regret_pct": 0.0,
-        "incremental_delta_accum_ms": 868.15,
-        "incremental_rescore_ms": 25.15
+        "incremental_delta_accum_ms": 445.46,
+        "incremental_rescore_ms": 14.65
       },
       {
-        "dataset": "nyc_continuous",
+        "dataset": "nyc_2009_raw",
+        "nyc_source": "tlc_2009_raw_12_months",
         "rows": 1000000,
         "rg_target_mb": 128,
         "rg_rows": 1164800,
         "num_rgs_M": 1,
         "parquet_footer_verified": true,
-        "parquet_2col_file_mb": {
-          "LINEAR": 2.06,
-          "ZORDER": 3.54,
-          "HILBERT": 3.51
+        "parquet_key_cols_file_mb": {
+          "LINEAR": 2.02,
+          "ZORDER": 3.5,
+          "HILBERT": 3.52
         },
         "pred_Score_ell_rgs": {
           "LINEAR": 300,
@@ -63,12 +67,12 @@
           "ZORDER": 300,
           "HILBERT": 300
         },
-        "actual_Scanned_Wide_GB_est": {
+        "nominal_rg_budget_gb": {
           "LINEAR": 37.5,
           "ZORDER": 37.5,
           "HILBERT": 37.5
         },
-        "pred_Scanned_GB": {
+        "pred_nominal_gb": {
           "LINEAR": 37.5,
           "ZORDER": 37.5,
           "HILBERT": 37.5
@@ -76,312 +80,320 @@
         "pred_optimal": "LINEAR",
         "true_optimal": "LINEAR",
         "regret_pct": 0.0,
-        "incremental_delta_accum_ms": 868.15,
-        "incremental_rescore_ms": 26.17
+        "incremental_delta_accum_ms": 445.46,
+        "incremental_rescore_ms": 14.32
       },
       {
-        "dataset": "nyc_continuous",
+        "dataset": "nyc_2009_raw",
+        "nyc_source": "tlc_2009_raw_12_months",
         "rows": 5000000,
         "rg_target_mb": 64,
         "rg_rows": 582400,
         "num_rgs_M": 9,
         "parquet_footer_verified": true,
-        "parquet_2col_file_mb": {
-          "LINEAR": 9.67,
-          "ZORDER": 15.14,
-          "HILBERT": 14.67
+        "parquet_key_cols_file_mb": {
+          "LINEAR": 9.45,
+          "ZORDER": 14.82,
+          "HILBERT": 14.41
         },
         "pred_Score_ell_rgs": {
-          "LINEAR": 1026,
-          "ZORDER": 1668,
-          "HILBERT": 1372
+          "LINEAR": 1012,
+          "ZORDER": 1620,
+          "HILBERT": 1322
         },
         "actual_rgs": {
-          "LINEAR": 1000,
-          "ZORDER": 1666,
-          "HILBERT": 1371
+          "LINEAR": 991,
+          "ZORDER": 1620,
+          "HILBERT": 1318
         },
-        "actual_Scanned_Wide_GB_est": {
-          "LINEAR": 62.5,
-          "ZORDER": 104.12,
-          "HILBERT": 85.69
+        "nominal_rg_budget_gb": {
+          "LINEAR": 61.94,
+          "ZORDER": 101.25,
+          "HILBERT": 82.38
         },
-        "pred_Scanned_GB": {
-          "LINEAR": 64.12,
-          "ZORDER": 104.25,
-          "HILBERT": 85.75
+        "pred_nominal_gb": {
+          "LINEAR": 63.25,
+          "ZORDER": 101.25,
+          "HILBERT": 82.62
         },
         "pred_optimal": "LINEAR",
         "true_optimal": "LINEAR",
         "regret_pct": 0.0,
-        "incremental_delta_accum_ms": 1559.42,
-        "incremental_rescore_ms": 48.22
+        "incremental_delta_accum_ms": 660.47,
+        "incremental_rescore_ms": 35.17
       },
       {
-        "dataset": "nyc_continuous",
+        "dataset": "nyc_2009_raw",
+        "nyc_source": "tlc_2009_raw_12_months",
         "rows": 5000000,
         "rg_target_mb": 128,
         "rg_rows": 1164800,
         "num_rgs_M": 5,
         "parquet_footer_verified": true,
-        "parquet_2col_file_mb": {
-          "LINEAR": 9.55,
-          "ZORDER": 15.82,
-          "HILBERT": 14.96
+        "parquet_key_cols_file_mb": {
+          "LINEAR": 9.37,
+          "ZORDER": 15.54,
+          "HILBERT": 14.92
         },
         "pred_Score_ell_rgs": {
-          "LINEAR": 661,
-          "ZORDER": 1095,
-          "HILBERT": 936
+          "LINEAR": 645,
+          "ZORDER": 1086,
+          "HILBERT": 926
         },
         "actual_rgs": {
-          "LINEAR": 646,
-          "ZORDER": 1095,
-          "HILBERT": 936
+          "LINEAR": 638,
+          "ZORDER": 1086,
+          "HILBERT": 925
         },
-        "actual_Scanned_Wide_GB_est": {
-          "LINEAR": 80.75,
-          "ZORDER": 136.88,
-          "HILBERT": 117.0
+        "nominal_rg_budget_gb": {
+          "LINEAR": 79.75,
+          "ZORDER": 135.75,
+          "HILBERT": 115.62
         },
-        "pred_Scanned_GB": {
-          "LINEAR": 82.62,
-          "ZORDER": 136.88,
-          "HILBERT": 117.0
+        "pred_nominal_gb": {
+          "LINEAR": 80.62,
+          "ZORDER": 135.75,
+          "HILBERT": 115.75
         },
         "pred_optimal": "LINEAR",
         "true_optimal": "LINEAR",
         "regret_pct": 0.0,
-        "incremental_delta_accum_ms": 1559.42,
-        "incremental_rescore_ms": 45.26
+        "incremental_delta_accum_ms": 660.47,
+        "incremental_rescore_ms": 40.65
       },
       {
-        "dataset": "nyc_continuous",
+        "dataset": "nyc_2009_raw",
+        "nyc_source": "tlc_2009_raw_12_months",
         "rows": 14000000,
         "rg_target_mb": 64,
         "rg_rows": 582400,
         "num_rgs_M": 25,
         "parquet_footer_verified": true,
-        "parquet_2col_file_mb": {
-          "LINEAR": 26.36,
-          "ZORDER": 38.59,
-          "HILBERT": 37.56
+        "parquet_key_cols_file_mb": {
+          "LINEAR": 25.02,
+          "ZORDER": 37.15,
+          "HILBERT": 36.41
         },
         "pred_Score_ell_rgs": {
-          "LINEAR": 2375,
-          "ZORDER": 3035,
-          "HILBERT": 2503
+          "LINEAR": 2285,
+          "ZORDER": 3003,
+          "HILBERT": 2332
         },
         "actual_rgs": {
-          "LINEAR": 2317,
-          "ZORDER": 3031,
-          "HILBERT": 2499
+          "LINEAR": 2208,
+          "ZORDER": 2998,
+          "HILBERT": 2326
         },
-        "actual_Scanned_Wide_GB_est": {
-          "LINEAR": 144.81,
-          "ZORDER": 189.44,
-          "HILBERT": 156.19
+        "nominal_rg_budget_gb": {
+          "LINEAR": 138.0,
+          "ZORDER": 187.38,
+          "HILBERT": 145.38
         },
-        "pred_Scanned_GB": {
-          "LINEAR": 148.44,
-          "ZORDER": 189.69,
-          "HILBERT": 156.44
+        "pred_nominal_gb": {
+          "LINEAR": 142.81,
+          "ZORDER": 187.69,
+          "HILBERT": 145.75
         },
         "pred_optimal": "LINEAR",
         "true_optimal": "LINEAR",
         "regret_pct": 0.0,
-        "incremental_delta_accum_ms": 1823.63,
-        "incremental_rescore_ms": 58.34
+        "incremental_delta_accum_ms": 1233.45,
+        "incremental_rescore_ms": 62.29
       },
       {
-        "dataset": "nyc_continuous",
+        "dataset": "nyc_2009_raw",
+        "nyc_source": "tlc_2009_raw_12_months",
         "rows": 14000000,
         "rg_target_mb": 128,
         "rg_rows": 1164800,
         "num_rgs_M": 13,
         "parquet_footer_verified": true,
-        "parquet_2col_file_mb": {
-          "LINEAR": 25.99,
-          "ZORDER": 39.69,
-          "HILBERT": 38.83
+        "parquet_key_cols_file_mb": {
+          "LINEAR": 25.07,
+          "ZORDER": 38.07,
+          "HILBERT": 37.7
         },
         "pred_Score_ell_rgs": {
-          "LINEAR": 1338,
-          "ZORDER": 1997,
-          "HILBERT": 1733
+          "LINEAR": 1291,
+          "ZORDER": 1974,
+          "HILBERT": 1669
         },
         "actual_rgs": {
-          "LINEAR": 1315,
-          "ZORDER": 1996,
-          "HILBERT": 1730
+          "LINEAR": 1251,
+          "ZORDER": 1971,
+          "HILBERT": 1667
         },
-        "actual_Scanned_Wide_GB_est": {
-          "LINEAR": 164.38,
-          "ZORDER": 249.5,
-          "HILBERT": 216.25
+        "nominal_rg_budget_gb": {
+          "LINEAR": 156.38,
+          "ZORDER": 246.38,
+          "HILBERT": 208.38
         },
-        "pred_Scanned_GB": {
-          "LINEAR": 167.25,
-          "ZORDER": 249.62,
-          "HILBERT": 216.62
+        "pred_nominal_gb": {
+          "LINEAR": 161.38,
+          "ZORDER": 246.75,
+          "HILBERT": 208.62
         },
         "pred_optimal": "LINEAR",
         "true_optimal": "LINEAR",
         "regret_pct": 0.0,
-        "incremental_delta_accum_ms": 1823.63,
-        "incremental_rescore_ms": 60.57
+        "incremental_delta_accum_ms": 1233.45,
+        "incremental_rescore_ms": 67.32
       },
       {
-        "dataset": "nyc_continuous",
+        "dataset": "nyc_2009_raw",
+        "nyc_source": "tlc_2009_raw_12_months",
         "rows": 50000000,
         "rg_target_mb": 64,
         "rg_rows": 582400,
         "num_rgs_M": 86,
         "parquet_footer_verified": true,
-        "parquet_2col_file_mb": {
-          "LINEAR": 91.3,
-          "ZORDER": 122.61,
-          "HILBERT": 119.27
+        "parquet_key_cols_file_mb": {
+          "LINEAR": 79.99,
+          "ZORDER": 117.6,
+          "HILBERT": 115.64
         },
         "pred_Score_ell_rgs": {
-          "LINEAR": 7793,
-          "ZORDER": 6742,
-          "HILBERT": 5568
+          "LINEAR": 7441,
+          "ZORDER": 6341,
+          "HILBERT": 5160
         },
         "actual_rgs": {
-          "LINEAR": 7546,
-          "ZORDER": 6732,
-          "HILBERT": 5560
+          "LINEAR": 7211,
+          "ZORDER": 6317,
+          "HILBERT": 5136
         },
-        "actual_Scanned_Wide_GB_est": {
-          "LINEAR": 471.62,
-          "ZORDER": 420.75,
-          "HILBERT": 347.5
+        "nominal_rg_budget_gb": {
+          "LINEAR": 450.69,
+          "ZORDER": 394.81,
+          "HILBERT": 321.0
         },
-        "pred_Scanned_GB": {
-          "LINEAR": 487.06,
-          "ZORDER": 421.38,
-          "HILBERT": 348.0
+        "pred_nominal_gb": {
+          "LINEAR": 465.06,
+          "ZORDER": 396.31,
+          "HILBERT": 322.5
         },
         "pred_optimal": "HILBERT",
         "true_optimal": "HILBERT",
         "regret_pct": 0.0,
-        "incremental_delta_accum_ms": 7233.87,
-        "incremental_rescore_ms": 127.58
+        "incremental_delta_accum_ms": 3958.29,
+        "incremental_rescore_ms": 131.81
       },
       {
-        "dataset": "nyc_continuous",
+        "dataset": "nyc_2009_raw",
+        "nyc_source": "tlc_2009_raw_12_months",
         "rows": 50000000,
         "rg_target_mb": 128,
         "rg_rows": 1164800,
         "num_rgs_M": 43,
         "parquet_footer_verified": true,
-        "parquet_2col_file_mb": {
-          "LINEAR": 90.54,
-          "ZORDER": 125.12,
-          "HILBERT": 122.4
+        "parquet_key_cols_file_mb": {
+          "LINEAR": 81.2,
+          "ZORDER": 120.49,
+          "HILBERT": 118.18
         },
         "pred_Score_ell_rgs": {
-          "LINEAR": 4030,
-          "ZORDER": 4324,
-          "HILBERT": 3524
+          "LINEAR": 3874,
+          "ZORDER": 4123,
+          "HILBERT": 3273
         },
         "actual_rgs": {
-          "LINEAR": 3916,
-          "ZORDER": 4319,
-          "HILBERT": 3522
+          "LINEAR": 3759,
+          "ZORDER": 4108,
+          "HILBERT": 3258
         },
-        "actual_Scanned_Wide_GB_est": {
-          "LINEAR": 489.5,
-          "ZORDER": 539.88,
-          "HILBERT": 440.25
+        "nominal_rg_budget_gb": {
+          "LINEAR": 469.88,
+          "ZORDER": 513.5,
+          "HILBERT": 407.25
         },
-        "pred_Scanned_GB": {
-          "LINEAR": 503.75,
-          "ZORDER": 540.5,
-          "HILBERT": 440.5
+        "pred_nominal_gb": {
+          "LINEAR": 484.25,
+          "ZORDER": 515.38,
+          "HILBERT": 409.12
         },
         "pred_optimal": "HILBERT",
         "true_optimal": "HILBERT",
         "regret_pct": 0.0,
-        "incremental_delta_accum_ms": 7233.87,
-        "incremental_rescore_ms": 129.66
+        "incremental_delta_accum_ms": 3958.29,
+        "incremental_rescore_ms": 134.25
       },
       {
-        "dataset": "nyc_continuous",
-        "rows": 168400000,
+        "dataset": "nyc_2009_raw",
+        "nyc_source": "tlc_2009_raw_12_months",
+        "rows": 168394920,
         "rg_target_mb": 64,
         "rg_rows": 582400,
         "num_rgs_M": 290,
         "parquet_footer_verified": true,
-        "parquet_2col_file_mb": {
-          "LINEAR": 281.74,
-          "ZORDER": 362.51,
-          "HILBERT": 350.59
+        "parquet_key_cols_file_mb": {
+          "LINEAR": 200.68,
+          "ZORDER": 346.75,
+          "HILBERT": 336.25
         },
         "pred_Score_ell_rgs": {
-          "LINEAR": 25575,
-          "ZORDER": 16120,
-          "HILBERT": 13983
+          "LINEAR": 24235,
+          "ZORDER": 14728,
+          "HILBERT": 12640
         },
         "actual_rgs": {
-          "LINEAR": 24751,
-          "ZORDER": 16088,
-          "HILBERT": 13940
+          "LINEAR": 23436,
+          "ZORDER": 14667,
+          "HILBERT": 12579
         },
-        "actual_Scanned_Wide_GB_est": {
-          "LINEAR": 1546.94,
-          "ZORDER": 1005.5,
-          "HILBERT": 871.25
+        "nominal_rg_budget_gb": {
+          "LINEAR": 1464.75,
+          "ZORDER": 916.69,
+          "HILBERT": 786.19
         },
-        "pred_Scanned_GB": {
-          "LINEAR": 1598.44,
-          "ZORDER": 1007.5,
-          "HILBERT": 873.94
+        "pred_nominal_gb": {
+          "LINEAR": 1514.69,
+          "ZORDER": 920.5,
+          "HILBERT": 790.0
         },
         "pred_optimal": "HILBERT",
         "true_optimal": "HILBERT",
         "regret_pct": 0.0,
-        "incremental_delta_accum_ms": 19610.49,
-        "incremental_rescore_ms": 181.71
+        "incremental_delta_accum_ms": 12854.86,
+        "incremental_rescore_ms": 262.52
       },
       {
-        "dataset": "nyc_continuous",
-        "rows": 168400000,
+        "dataset": "nyc_2009_raw",
+        "nyc_source": "tlc_2009_raw_12_months",
+        "rows": 168394920,
         "rg_target_mb": 128,
         "rg_rows": 1164800,
         "num_rgs_M": 145,
         "parquet_footer_verified": true,
-        "parquet_2col_file_mb": {
-          "LINEAR": 282.54,
-          "ZORDER": 372.79,
-          "HILBERT": 362.77
+        "parquet_key_cols_file_mb": {
+          "LINEAR": 206.14,
+          "ZORDER": 354.24,
+          "HILBERT": 347.2
         },
         "pred_Score_ell_rgs": {
-          "LINEAR": 12944,
-          "ZORDER": 9725,
-          "HILBERT": 8150
+          "LINEAR": 12265,
+          "ZORDER": 9044,
+          "HILBERT": 7452
         },
         "actual_rgs": {
-          "LINEAR": 12522,
-          "ZORDER": 9707,
-          "HILBERT": 8136
+          "LINEAR": 11873,
+          "ZORDER": 9013,
+          "HILBERT": 7417
         },
-        "actual_Scanned_Wide_GB_est": {
-          "LINEAR": 1565.25,
-          "ZORDER": 1213.38,
-          "HILBERT": 1017.0
+        "nominal_rg_budget_gb": {
+          "LINEAR": 1484.12,
+          "ZORDER": 1126.62,
+          "HILBERT": 927.12
         },
-        "pred_Scanned_GB": {
-          "LINEAR": 1618.0,
-          "ZORDER": 1215.62,
-          "HILBERT": 1018.75
+        "pred_nominal_gb": {
+          "LINEAR": 1533.12,
+          "ZORDER": 1130.5,
+          "HILBERT": 931.5
         },
         "pred_optimal": "HILBERT",
         "true_optimal": "HILBERT",
         "regret_pct": 0.0,
-        "incremental_delta_accum_ms": 19610.49,
-        "incremental_rescore_ms": 180.87
+        "incremental_delta_accum_ms": 12854.86,
+        "incremental_rescore_ms": 247.21
       }
     ],
     "tpch_sf_crossover": [
@@ -393,38 +405,38 @@
         "num_rgs_M": 14,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 10.62,
-          "ZORDER": 14.29,
-          "HILBERT": 13.07
+          "LINEAR": 10.96,
+          "ZORDER": 14.82,
+          "HILBERT": 13.52
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 454,
-          "ZORDER": 1127,
-          "HILBERT": 679
+          "LINEAR": 467,
+          "ZORDER": 1117,
+          "HILBERT": 656
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 454,
-          "ZORDER": 1125,
-          "HILBERT": 678
+          "LINEAR": 466,
+          "ZORDER": 1117,
+          "HILBERT": 656
         },
         "ship_supp_optimal": "LINEAR",
         "ship_supp_true_optimal": "LINEAR",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 454,
-          "ZORDER": 480,
-          "HILBERT": 667
+          "LINEAR": 467,
+          "ZORDER": 492,
+          "HILBERT": 678
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 454,
-          "ZORDER": 477,
-          "HILBERT": 665
+          "LINEAR": 466,
+          "ZORDER": 489,
+          "HILBERT": 676
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 660.96,
-        "batch_stream_and_delta_H_ms": 1823.2
+        "incremental_rescore_ms": 642.05,
+        "batch_stream_and_delta_H_ms": 7364.5
       },
       {
         "sf": 1,
@@ -434,594 +446,701 @@
         "num_rgs_M": 7,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 10.35,
-          "ZORDER": 14.83,
-          "HILBERT": 13.5
+          "LINEAR": 10.52,
+          "ZORDER": 15.37,
+          "HILBERT": 14.02
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 367,
-          "ZORDER": 855,
-          "HILBERT": 602
+          "LINEAR": 375,
+          "ZORDER": 848,
+          "HILBERT": 594
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 367,
-          "ZORDER": 854,
-          "HILBERT": 601
+          "LINEAR": 375,
+          "ZORDER": 848,
+          "HILBERT": 594
         },
         "ship_supp_optimal": "LINEAR",
         "ship_supp_true_optimal": "LINEAR",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 367,
-          "ZORDER": 373,
-          "HILBERT": 529
+          "LINEAR": 375,
+          "ZORDER": 387,
+          "HILBERT": 536
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 367,
-          "ZORDER": 372,
-          "HILBERT": 527
+          "LINEAR": 375,
+          "ZORDER": 386,
+          "HILBERT": 534
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 623.73,
-        "batch_stream_and_delta_H_ms": 1823.2
+        "incremental_rescore_ms": 646.22,
+        "batch_stream_and_delta_H_ms": 7364.5
       },
       {
         "sf": 2,
-        "rows": 12002430,
+        "rows": 11997996,
         "rg_target_mb": 64,
         "rg_rows": 435200,
         "num_rgs_M": 28,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 21.15,
-          "ZORDER": 20.15,
-          "HILBERT": 19.53
+          "LINEAR": 21.9,
+          "ZORDER": 25.77,
+          "HILBERT": 24.08
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 616,
-          "ZORDER": 1372,
-          "HILBERT": 931
+          "LINEAR": 628,
+          "ZORDER": 1369,
+          "HILBERT": 901
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 612,
-          "ZORDER": 1370,
-          "HILBERT": 930
+          "LINEAR": 618,
+          "ZORDER": 1368,
+          "HILBERT": 901
         },
         "ship_supp_optimal": "LINEAR",
         "ship_supp_true_optimal": "LINEAR",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 616,
-          "ZORDER": 664,
-          "HILBERT": 924
+          "LINEAR": 628,
+          "ZORDER": 668,
+          "HILBERT": 919
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 612,
-          "ZORDER": 661,
-          "HILBERT": 922
+          "LINEAR": 618,
+          "ZORDER": 662,
+          "HILBERT": 915
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 613.75,
-        "batch_stream_and_delta_H_ms": 1903.9
+        "incremental_rescore_ms": 731.13,
+        "batch_stream_and_delta_H_ms": 7515.6
       },
       {
         "sf": 2,
-        "rows": 12002430,
+        "rows": 11997996,
         "rg_target_mb": 128,
         "rg_rows": 870400,
         "num_rgs_M": 14,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 20.64,
-          "ZORDER": 19.36,
-          "HILBERT": 18.41
+          "LINEAR": 21.02,
+          "ZORDER": 26.6,
+          "HILBERT": 24.59
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 454,
-          "ZORDER": 1127,
-          "HILBERT": 679
+          "LINEAR": 467,
+          "ZORDER": 1114,
+          "HILBERT": 657
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 454,
-          "ZORDER": 1125,
-          "HILBERT": 678
+          "LINEAR": 465,
+          "ZORDER": 1114,
+          "HILBERT": 657
         },
         "ship_supp_optimal": "LINEAR",
         "ship_supp_true_optimal": "LINEAR",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 454,
-          "ZORDER": 480,
-          "HILBERT": 667
+          "LINEAR": 467,
+          "ZORDER": 490,
+          "HILBERT": 677
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 454,
-          "ZORDER": 477,
-          "HILBERT": 665
+          "LINEAR": 465,
+          "ZORDER": 485,
+          "HILBERT": 676
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 630.23,
-        "batch_stream_and_delta_H_ms": 1903.9
+        "incremental_rescore_ms": 726.63,
+        "batch_stream_and_delta_H_ms": 7515.6
       },
       {
         "sf": 5,
-        "rows": 29999039,
+        "rows": 29999795,
         "rg_target_mb": 64,
         "rg_rows": 435200,
         "num_rgs_M": 69,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 54.63,
-          "ZORDER": 52.71,
-          "HILBERT": 47.6
+          "LINEAR": 54.66,
+          "ZORDER": 54.54,
+          "HILBERT": 49.26
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 1100,
-          "ZORDER": 2039,
-          "HILBERT": 1258
+          "LINEAR": 1111,
+          "ZORDER": 2038,
+          "HILBERT": 1234
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 1080,
-          "ZORDER": 2036,
-          "HILBERT": 1256
+          "LINEAR": 1091,
+          "ZORDER": 2037,
+          "HILBERT": 1233
         },
         "ship_supp_optimal": "LINEAR",
         "ship_supp_true_optimal": "LINEAR",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 1100,
-          "ZORDER": 1213,
-          "HILBERT": 1614
+          "LINEAR": 1111,
+          "ZORDER": 1228,
+          "HILBERT": 1573
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 1080,
-          "ZORDER": 1197,
-          "HILBERT": 1604
+          "LINEAR": 1091,
+          "ZORDER": 1215,
+          "HILBERT": 1569
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 644.37,
-        "batch_stream_and_delta_H_ms": 21769.0
+        "incremental_rescore_ms": 691.63,
+        "batch_stream_and_delta_H_ms": 23388.5
       },
       {
         "sf": 5,
-        "rows": 29999039,
+        "rows": 29999795,
         "rg_target_mb": 128,
         "rg_rows": 870400,
         "num_rgs_M": 35,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 52.5,
-          "ZORDER": 51.68,
-          "HILBERT": 47.38
+          "LINEAR": 52.53,
+          "ZORDER": 53.41,
+          "HILBERT": 49.52
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 705,
-          "ZORDER": 1525,
-          "HILBERT": 956
+          "LINEAR": 703,
+          "ZORDER": 1511,
+          "HILBERT": 945
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 696,
-          "ZORDER": 1523,
-          "HILBERT": 955
+          "LINEAR": 693,
+          "ZORDER": 1511,
+          "HILBERT": 945
         },
         "ship_supp_optimal": "LINEAR",
         "ship_supp_true_optimal": "LINEAR",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 705,
-          "ZORDER": 759,
-          "HILBERT": 1097
+          "LINEAR": 703,
+          "ZORDER": 762,
+          "HILBERT": 1061
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 696,
-          "ZORDER": 751,
-          "HILBERT": 1094
+          "LINEAR": 693,
+          "ZORDER": 755,
+          "HILBERT": 1056
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 620.96,
-        "batch_stream_and_delta_H_ms": 21769.0
+        "incremental_rescore_ms": 660.81,
+        "batch_stream_and_delta_H_ms": 23388.5
       },
       {
         "sf": 10,
-        "rows": 59998834,
+        "rows": 59986052,
         "rg_target_mb": 64,
         "rg_rows": 435200,
         "num_rgs_M": 138,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 108.95,
-          "ZORDER": 79.75,
-          "HILBERT": 72.65
+          "LINEAR": 109.27,
+          "ZORDER": 80.71,
+          "HILBERT": 75.96
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 1921,
-          "ZORDER": 2722,
-          "HILBERT": 1713
+          "LINEAR": 1927,
+          "ZORDER": 2673,
+          "HILBERT": 1688
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 1889,
-          "ZORDER": 2719,
-          "HILBERT": 1711
+          "LINEAR": 1885,
+          "ZORDER": 2673,
+          "HILBERT": 1687
         },
         "ship_supp_optimal": "HILBERT",
         "ship_supp_true_optimal": "HILBERT",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 1921,
-          "ZORDER": 2151,
-          "HILBERT": 2575
+          "LINEAR": 1927,
+          "ZORDER": 2162,
+          "HILBERT": 2553
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 1889,
-          "ZORDER": 2128,
-          "HILBERT": 2558
+          "LINEAR": 1885,
+          "ZORDER": 2135,
+          "HILBERT": 2536
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 639.79,
-        "batch_stream_and_delta_H_ms": 38772.3
+        "incremental_rescore_ms": 649.09,
+        "batch_stream_and_delta_H_ms": 38260.7
       },
       {
         "sf": 10,
-        "rows": 59998834,
+        "rows": 59986052,
         "rg_target_mb": 128,
         "rg_rows": 870400,
         "num_rgs_M": 69,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 104.64,
-          "ZORDER": 82.22,
-          "HILBERT": 74.64
+          "LINEAR": 104.95,
+          "ZORDER": 83.32,
+          "HILBERT": 77.77
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 1101,
-          "ZORDER": 2040,
-          "HILBERT": 1260
+          "LINEAR": 1108,
+          "ZORDER": 2036,
+          "HILBERT": 1234
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 1083,
-          "ZORDER": 2037,
-          "HILBERT": 1258
+          "LINEAR": 1091,
+          "ZORDER": 2036,
+          "HILBERT": 1233
         },
         "ship_supp_optimal": "LINEAR",
         "ship_supp_true_optimal": "LINEAR",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 1101,
-          "ZORDER": 1213,
-          "HILBERT": 1572
+          "LINEAR": 1108,
+          "ZORDER": 1228,
+          "HILBERT": 1573
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 1083,
-          "ZORDER": 1200,
-          "HILBERT": 1561
+          "LINEAR": 1091,
+          "ZORDER": 1215,
+          "HILBERT": 1569
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 694.78,
-        "batch_stream_and_delta_H_ms": 38772.3
+        "incremental_rescore_ms": 685.05,
+        "batch_stream_and_delta_H_ms": 38260.7
       },
       {
         "sf": 20,
-        "rows": 119984886,
+        "rows": 119994608,
         "rg_target_mb": 64,
         "rg_rows": 435200,
         "num_rgs_M": 276,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 209.06,
-          "ZORDER": 103.07,
-          "HILBERT": 103.78
+          "LINEAR": 213.43,
+          "ZORDER": 101.93,
+          "HILBERT": 105.06
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 3543,
-          "ZORDER": 3723,
-          "HILBERT": 2405
+          "LINEAR": 3550,
+          "ZORDER": 3659,
+          "HILBERT": 2360
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 3466,
-          "ZORDER": 3717,
-          "HILBERT": 2401
+          "LINEAR": 3474,
+          "ZORDER": 3655,
+          "HILBERT": 2359
         },
         "ship_supp_optimal": "HILBERT",
         "ship_supp_true_optimal": "HILBERT",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 3543,
-          "ZORDER": 3996,
+          "LINEAR": 3550,
+          "ZORDER": 4020,
           "HILBERT": 4424
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 3466,
-          "ZORDER": 3950,
-          "HILBERT": 4394
+          "LINEAR": 3474,
+          "ZORDER": 3965,
+          "HILBERT": 4382
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 799.66,
-        "batch_stream_and_delta_H_ms": 78270.2
+        "incremental_rescore_ms": 723.79,
+        "batch_stream_and_delta_H_ms": 74776.2
       },
       {
         "sf": 20,
-        "rows": 119984886,
+        "rows": 119994608,
         "rg_target_mb": 128,
         "rg_rows": 870400,
         "num_rgs_M": 138,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 201.24,
-          "ZORDER": 109.41,
-          "HILBERT": 108.11
+          "LINEAR": 205.58,
+          "ZORDER": 108.24,
+          "HILBERT": 109.64
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 1918,
-          "ZORDER": 2727,
-          "HILBERT": 1718
+          "LINEAR": 1927,
+          "ZORDER": 2671,
+          "HILBERT": 1680
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 1885,
-          "ZORDER": 2723,
-          "HILBERT": 1716
+          "LINEAR": 1888,
+          "ZORDER": 2669,
+          "HILBERT": 1678
         },
         "ship_supp_optimal": "HILBERT",
         "ship_supp_true_optimal": "HILBERT",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 1918,
-          "ZORDER": 2153,
-          "HILBERT": 2571
+          "LINEAR": 1927,
+          "ZORDER": 2164,
+          "HILBERT": 2558
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 1885,
-          "ZORDER": 2127,
-          "HILBERT": 2553
+          "LINEAR": 1888,
+          "ZORDER": 2136,
+          "HILBERT": 2539
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 714.73,
-        "batch_stream_and_delta_H_ms": 78270.2
+        "incremental_rescore_ms": 761.74,
+        "batch_stream_and_delta_H_ms": 74776.2
       },
       {
         "sf": 50,
-        "rows": 299983258,
+        "rows": 300005811,
         "rg_target_mb": 64,
         "rg_rows": 435200,
         "num_rgs_M": 690,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 334.84,
-          "ZORDER": 157.62,
-          "HILBERT": 158.27
+          "LINEAR": 336.72,
+          "ZORDER": 158.11,
+          "HILBERT": 159.16
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 8406,
-          "ZORDER": 5773,
-          "HILBERT": 3734
+          "LINEAR": 8452,
+          "ZORDER": 5749,
+          "HILBERT": 3737
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 8224,
-          "ZORDER": 5767,
-          "HILBERT": 3728
+          "LINEAR": 8258,
+          "ZORDER": 5746,
+          "HILBERT": 3730
         },
         "ship_supp_optimal": "HILBERT",
         "ship_supp_true_optimal": "HILBERT",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 8406,
-          "ZORDER": 9401,
-          "HILBERT": 9545
+          "LINEAR": 8452,
+          "ZORDER": 9422,
+          "HILBERT": 9585
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 8224,
-          "ZORDER": 9283,
-          "HILBERT": 9459
+          "LINEAR": 8258,
+          "ZORDER": 9309,
+          "HILBERT": 9499
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 778.0,
-        "batch_stream_and_delta_H_ms": 241962.6
+        "incremental_rescore_ms": 765.91,
+        "batch_stream_and_delta_H_ms": 210039.6
       },
       {
         "sf": 50,
-        "rows": 299983258,
+        "rows": 300005811,
         "rg_target_mb": 128,
         "rg_rows": 870400,
         "num_rgs_M": 345,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 313.27,
-          "ZORDER": 158.92,
-          "HILBERT": 160.91
+          "LINEAR": 314.5,
+          "ZORDER": 159.38,
+          "HILBERT": 161.93
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 4356,
-          "ZORDER": 4077,
-          "HILBERT": 2687
+          "LINEAR": 4368,
+          "ZORDER": 4046,
+          "HILBERT": 2666
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 4261,
-          "ZORDER": 4072,
-          "HILBERT": 2684
+          "LINEAR": 4277,
+          "ZORDER": 4044,
+          "HILBERT": 2663
         },
         "ship_supp_optimal": "HILBERT",
         "ship_supp_true_optimal": "HILBERT",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 4356,
-          "ZORDER": 4928,
-          "HILBERT": 5295
+          "LINEAR": 4368,
+          "ZORDER": 4930,
+          "HILBERT": 5299
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 4261,
-          "ZORDER": 4869,
-          "HILBERT": 5256
+          "LINEAR": 4277,
+          "ZORDER": 4860,
+          "HILBERT": 5257
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 760.48,
-        "batch_stream_and_delta_H_ms": 241962.6
+        "incremental_rescore_ms": 725.98,
+        "batch_stream_and_delta_H_ms": 210039.6
       },
       {
         "sf": 100,
-        "rows": 599989069,
+        "rows": 600037902,
         "rg_target_mb": 64,
         "rg_rows": 435200,
         "num_rgs_M": 1379,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 240.61,
-          "ZORDER": 138.09,
-          "HILBERT": 131.59
+          "LINEAR": 223.82,
+          "ZORDER": 126.35,
+          "HILBERT": 121.04
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 16511,
-          "ZORDER": 8168,
-          "HILBERT": 5583
+          "LINEAR": 16597,
+          "ZORDER": 8145,
+          "HILBERT": 5600
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 16139,
-          "ZORDER": 8157,
-          "HILBERT": 5573
+          "LINEAR": 16202,
+          "ZORDER": 8138,
+          "HILBERT": 5592
         },
         "ship_supp_optimal": "HILBERT",
         "ship_supp_true_optimal": "HILBERT",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 16511,
-          "ZORDER": 18020,
-          "HILBERT": 17945
+          "LINEAR": 16597,
+          "ZORDER": 18102,
+          "HILBERT": 18020
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 16139,
-          "ZORDER": 17814,
-          "HILBERT": 17763
+          "LINEAR": 16202,
+          "ZORDER": 17910,
+          "HILBERT": 17846
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 861.08,
-        "batch_stream_and_delta_H_ms": 405170.0
+        "incremental_rescore_ms": 790.01,
+        "batch_stream_and_delta_H_ms": 366037.8
       },
       {
         "sf": 100,
-        "rows": 599989069,
+        "rows": 600037902,
         "rg_target_mb": 128,
         "rg_rows": 870400,
         "num_rgs_M": 690,
         "parquet_footer_verified": true,
         "parquet_2col_file_mb": {
-          "LINEAR": 197.93,
-          "ZORDER": 143.05,
-          "HILBERT": 137.82
+          "LINEAR": 180.83,
+          "ZORDER": 130.14,
+          "HILBERT": 126.59
         },
         "ship_supp_2D_pred_rgs": {
-          "LINEAR": 8405,
-          "ZORDER": 5784,
-          "HILBERT": 3738
+          "LINEAR": 8454,
+          "ZORDER": 5747,
+          "HILBERT": 3724
         },
         "ship_supp_2D_actual_rgs": {
-          "LINEAR": 8228,
-          "ZORDER": 5777,
-          "HILBERT": 3731
+          "LINEAR": 8257,
+          "ZORDER": 5742,
+          "HILBERT": 3717
         },
         "ship_supp_optimal": "HILBERT",
         "ship_supp_true_optimal": "HILBERT",
         "ship_supp_regret_pct": 0.0,
         "ship_recv_diag_pred_rgs": {
-          "LINEAR": 8405,
-          "ZORDER": 9401,
-          "HILBERT": 9547
+          "LINEAR": 8454,
+          "ZORDER": 9420,
+          "HILBERT": 9594
         },
         "ship_recv_diag_actual_rgs": {
-          "LINEAR": 8228,
-          "ZORDER": 9290,
-          "HILBERT": 9463
+          "LINEAR": 8257,
+          "ZORDER": 9315,
+          "HILBERT": 9501
         },
         "ship_recv_optimal": "LINEAR",
         "ship_recv_true_optimal": "LINEAR",
         "ship_recv_regret_pct": 0.0,
-        "incremental_rescore_ms": 865.04,
-        "batch_stream_and_delta_H_ms": 405170.0
+        "incremental_rescore_ms": 751.34,
+        "batch_stream_and_delta_H_ms": 366037.8
       }
     ],
     "rg_size_phase_diagram": [
       {
-        "rows": 168400000,
+        "rows": 168394920,
         "rg_mb": 4,
         "rg_rows_kappa": 36400,
         "num_rgs_M": 4627,
         "scores_rgs": {
-          "LINEAR": 404599,
-          "ZORDER": 174975,
-          "HILBERT": 167726
+          "LINEAR": 383173,
+          "ZORDER": 154525,
+          "HILBERT": 147295
         },
         "optimal_curve": "HILBERT"
       },
       {
-        "rows": 168400000,
+        "rows": 168394920,
         "rg_mb": 16,
         "rg_rows_kappa": 145600,
         "num_rgs_M": 1157,
         "scores_rgs": {
-          "LINEAR": 101383,
-          "ZORDER": 50087,
-          "HILBERT": 46061
+          "LINEAR": 96023,
+          "ZORDER": 44942,
+          "HILBERT": 40745
         },
         "optimal_curve": "HILBERT"
       },
       {
-        "rows": 168400000,
+        "rows": 168394920,
         "rg_mb": 64,
         "rg_rows_kappa": 582400,
         "num_rgs_M": 290,
         "scores_rgs": {
-          "LINEAR": 25575,
-          "ZORDER": 16120,
-          "HILBERT": 13983
+          "LINEAR": 24235,
+          "ZORDER": 14728,
+          "HILBERT": 12640
         },
         "optimal_curve": "HILBERT"
       },
       {
-        "rows": 168400000,
+        "rows": 168394920,
         "rg_mb": 128,
         "rg_rows_kappa": 1164800,
         "num_rgs_M": 145,
         "scores_rgs": {
-          "LINEAR": 12944,
-          "ZORDER": 9725,
-          "HILBERT": 8150
+          "LINEAR": 12265,
+          "ZORDER": 9044,
+          "HILBERT": 7452
         },
         "optimal_curve": "HILBERT"
       },
       {
-        "rows": 168400000,
+        "rows": 168394920,
         "rg_mb": 256,
         "rg_rows_kappa": 2329600,
         "num_rgs_M": 73,
         "scores_rgs": {
-          "LINEAR": 6625,
-          "ZORDER": 6060,
-          "HILBERT": 4970
+          "LINEAR": 6274,
+          "ZORDER": 5766,
+          "HILBERT": 4590
         },
         "optimal_curve": "HILBERT"
       }
-    ]
+    ],
+    "full_width_top_scale_cold_sql": {
+      "elapsed_sec": 11232.2,
+      "nyc_18col_fullwidth": {
+        "months_streamed": 12,
+        "layouts": {
+          "LINEAR": {
+            "rows": 168394919,
+            "columns": 18,
+            "files": 64,
+            "num_rgs": 341,
+            "table_compressed_gb": 4.13,
+            "table_uncompressed_gb": 10.068,
+            "retained_rgs_total": 23669,
+            "retained_compressed_wide_gb": 331.984,
+            "retained_uncompressed_wide_gb": 813.572,
+            "queries_timed_cold": 64,
+            "cold_duckdb_total_sec": 16.425,
+            "cold_duckdb_mean_ms": 256.64,
+            "cold_duckdb_p95_ms": 548.78
+          },
+          "ZORDER": {
+            "rows": 168394919,
+            "columns": 18,
+            "files": 64,
+            "num_rgs": 348,
+            "table_compressed_gb": 4.088,
+            "table_uncompressed_gb": 9.989,
+            "retained_rgs_total": 14167,
+            "retained_compressed_wide_gb": 194.121,
+            "retained_uncompressed_wide_gb": 475.888,
+            "queries_timed_cold": 64,
+            "cold_duckdb_total_sec": 11.603,
+            "cold_duckdb_mean_ms": 181.3,
+            "cold_duckdb_p95_ms": 428.27
+          },
+          "HILBERT": {
+            "rows": 168394919,
+            "columns": 18,
+            "files": 64,
+            "num_rgs": 348,
+            "table_compressed_gb": 4.072,
+            "table_uncompressed_gb": 9.973,
+            "retained_rgs_total": 12370,
+            "retained_compressed_wide_gb": 168.339,
+            "retained_uncompressed_wide_gb": 413.894,
+            "queries_timed_cold": 64,
+            "cold_duckdb_total_sec": 9.751,
+            "cold_duckdb_mean_ms": 152.36,
+            "cold_duckdb_p95_ms": 373.36
+          }
+        },
+        "hilbert_vs_linear_cold_sql_speedup": 1.68,
+        "hilbert_vs_linear_compressed_gb_savings_pct": 49.29
+      },
+      "tpch_16col_fullwidth": {
+        "sf": 100.0,
+        "layouts": {
+          "LINEAR": {
+            "rows": 600037902,
+            "columns": 16,
+            "files": 64,
+            "num_rgs": 1388,
+            "table_compressed_gb": 16.613,
+            "table_uncompressed_gb": 38.762,
+            "retained_rgs_total": 16260,
+            "retained_compressed_wide_gb": 195.089,
+            "retained_uncompressed_wide_gb": 455.192,
+            "queries_timed_cold": 64,
+            "cold_duckdb_total_sec": 58.492,
+            "cold_duckdb_mean_ms": 913.93,
+            "cold_duckdb_p95_ms": 1726.08
+          },
+          "ZORDER": {
+            "rows": 600037902,
+            "columns": 16,
+            "files": 64,
+            "num_rgs": 1392,
+            "table_compressed_gb": 16.655,
+            "table_uncompressed_gb": 35.582,
+            "retained_rgs_total": 7454,
+            "retained_compressed_wide_gb": 89.645,
+            "retained_uncompressed_wide_gb": 191.619,
+            "queries_timed_cold": 64,
+            "cold_duckdb_total_sec": 26.016,
+            "cold_duckdb_mean_ms": 406.5,
+            "cold_duckdb_p95_ms": 1130.17
+          },
+          "HILBERT": {
+            "rows": 600037902,
+            "columns": 16,
+            "files": 64,
+            "num_rgs": 1392,
+            "table_compressed_gb": 16.624,
+            "table_uncompressed_gb": 35.54,
+            "retained_rgs_total": 5614,
+            "retained_compressed_wide_gb": 67.308,
+            "retained_uncompressed_wide_gb": 143.895,
+            "queries_timed_cold": 64,
+            "cold_duckdb_total_sec": 26.265,
+            "cold_duckdb_mean_ms": 410.39,
+            "cold_duckdb_p95_ms": 1085.35
+          }
+        },
+        "hilbert_vs_linear_cold_sql_speedup": 2.23,
+        "hilbert_vs_linear_compressed_gb_savings_pct": 65.5
+      }
+    }
   },
   "module2_dynamic_maintenance": {
     "D1_streaming_microbatch_policies": {
@@ -1056,7 +1175,7 @@
         "advise_io_rgs": 0,
         "total_io_rgs": 40866,
         "write_amplification_factor": 16.43,
-        "total_advise_cpu_ms": 5.25
+        "total_advise_cpu_ms": 3.88
       },
       "AutoLiquid_Sampled_KD": {
         "final_curve": "HC",
@@ -1067,7 +1186,7 @@
         "advise_io_rgs": 75,
         "total_io_rgs": 32988,
         "write_amplification_factor": 14.88,
-        "total_advise_cpu_ms": 1194.59
+        "total_advise_cpu_ms": 1520.26
       },
       "Ours_DeltaH_Benefit_Gate": {
         "final_curve": "HC",
@@ -1078,7 +1197,7 @@
         "advise_io_rgs": 0,
         "total_io_rgs": 29985,
         "write_amplification_factor": 18.48,
-        "total_advise_cpu_ms": 5914.59
+        "total_advise_cpu_ms": 6658.45
       }
     },
     "D2_domain_expansion_dyadic_doubling": [
@@ -1094,8 +1213,8 @@
         "ZeroRescan_Dyadic_rel_error_pct": 1.75,
         "Full_Rescan_pred_rgs": 116,
         "Full_Rescan_rel_error_pct": 1.75,
-        "cumulative_doubling_ram_ms": 0.165,
-        "full_table_rescan_ms": 14.84
+        "cumulative_doubling_ram_ms": 0.166,
+        "full_table_rescan_ms": 12.05
       },
       {
         "year": 3,
@@ -1109,8 +1228,8 @@
         "ZeroRescan_Dyadic_rel_error_pct": 0.91,
         "Full_Rescan_pred_rgs": 111,
         "Full_Rescan_rel_error_pct": 0.91,
-        "cumulative_doubling_ram_ms": 1.388,
-        "full_table_rescan_ms": 20.94
+        "cumulative_doubling_ram_ms": 1.044,
+        "full_table_rescan_ms": 18.44
       },
       {
         "year": 4,
@@ -1124,8 +1243,8 @@
         "ZeroRescan_Dyadic_rel_error_pct": 0.65,
         "Full_Rescan_pred_rgs": 155,
         "Full_Rescan_rel_error_pct": 0.65,
-        "cumulative_doubling_ram_ms": 1.512,
-        "full_table_rescan_ms": 31.0
+        "cumulative_doubling_ram_ms": 1.13,
+        "full_table_rescan_ms": 27.0
       },
       {
         "year": 6,
@@ -1139,8 +1258,8 @@
         "ZeroRescan_Dyadic_rel_error_pct": 1.36,
         "Full_Rescan_pred_rgs": 149,
         "Full_Rescan_rel_error_pct": 1.36,
-        "cumulative_doubling_ram_ms": 2.753,
-        "full_table_rescan_ms": 42.55
+        "cumulative_doubling_ram_ms": 2.088,
+        "full_table_rescan_ms": 39.16
       },
       {
         "year": 8,
@@ -1154,8 +1273,8 @@
         "ZeroRescan_Dyadic_rel_error_pct": 1.96,
         "Full_Rescan_pred_rgs": 156,
         "Full_Rescan_rel_error_pct": 1.96,
-        "cumulative_doubling_ram_ms": 2.907,
-        "full_table_rescan_ms": 56.21
+        "cumulative_doubling_ram_ms": 2.335,
+        "full_table_rescan_ms": 61.33
       }
     ],
     "D3_logical_deletes_H_live": [
@@ -1207,47 +1326,47 @@
       "3D": 4.97,
       "4D": 3.33
     },
-    "total_advise_sec": 18.247,
+    "total_advise_sec": 18.02,
     "sparse_block_models": {
       "1D_LEX_c0": {
         "dims": 1,
         "nonempty_blocks_mu": 16033,
-        "build_ms": 325.28
+        "build_ms": 286.92
       },
       "2D_ZORDER_c01": {
         "dims": 2,
         "nonempty_blocks_mu": 425776,
-        "build_ms": 1087.79
+        "build_ms": 1226.92
       },
       "2D_HILBERT_c01": {
         "dims": 2,
         "nonempty_blocks_mu": 425776,
-        "build_ms": 1782.63
+        "build_ms": 1829.73
       },
       "3D_ZORDER_c012": {
         "dims": 3,
         "nonempty_blocks_mu": 1222820,
-        "build_ms": 2015.87
+        "build_ms": 2102.31
       },
       "3D_HILBERT_c012": {
         "dims": 3,
         "nonempty_blocks_mu": 1222820,
-        "build_ms": 2843.72
+        "build_ms": 3064.95
       },
       "3D_LBMC_Uneven_8_5_3": {
         "dims": 3,
         "nonempty_blocks_mu": 28661,
-        "build_ms": 623.79
+        "build_ms": 606.55
       },
       "4D_ZORDER_c0123": {
         "dims": 4,
         "nonempty_blocks_mu": 1773771,
-        "build_ms": 2518.74
+        "build_ms": 2556.48
       },
       "4D_HILBERT_c0123": {
         "dims": 4,
         "nonempty_blocks_mu": 1773771,
-        "build_ms": 3695.04
+        "build_ms": 3260.3
       }
     },
     "workloads": {

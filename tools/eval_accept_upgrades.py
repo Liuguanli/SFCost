@@ -61,6 +61,17 @@ SYNC_DIR = ROOT / "exp_results"
 SEED = 20261210
 
 
+def _win_safe_unlink(p: Path) -> None:
+    for attempt in range(8):
+        try:
+            p.unlink(missing_ok=True)
+            return
+        except PermissionError:
+            if attempt == 2:
+                gc.collect()
+            time.sleep(0.05 * (attempt + 1))
+
+
 def _make_synthetic_18col_nyc(n_rows: int, seed: int) -> pa.Table:
     rng = np.random.default_rng(seed)
     centers = np.array([[-73.985, 40.758], [-73.978, 40.752], [-74.006, 40.713], [-73.778, 40.641]])
@@ -151,11 +162,20 @@ def run_physical_parquet_stream_d1(
     batch_n = 6_000 if mode == "smoke" else 200_000
     n_epochs = 8 if mode == "smoke" else 16
     rg_rows = 2_048 if mode == "smoke" else 32_768
-    rgs_per_part = 4
-    q_per_epoch = 8 if mode == "smoke" else 20
+    rgs_per_part = 10
+    q_per_epoch = 12 if mode == "smoke" else 40
     needed = base_n + n_epochs * batch_n
 
     full_tb, lon_c, lat_c, amt_c, dst_c = _load_chronological_nyc_table(nyc_parquet, needed)
+    agg_terms = ["COUNT(*)"]
+    for fld in full_tb.schema:
+        if fld.name in (lon_c, lat_c):
+            continue
+        if pa.types.is_floating(fld.type) or pa.types.is_integer(fld.type):
+            agg_terms.append(f"SUM({fld.name})")
+        else:
+            agg_terms.append(f"MAX({fld.name})")
+    agg_select_sql = ", ".join(agg_terms)
     dom_u, dom_v = (-74.30, -73.65 + 1e-9), (40.48, 40.95 + 1e-9)
     side_p = 1 << bits
     grid_a = np.arange(side_p, dtype=np.int64)
@@ -170,23 +190,92 @@ def run_physical_parquet_stream_d1(
             return (dilate_lut[qv] << np.uint64(1)) | dilate_lut[qu]
         return _skilling_hilbert_keys_nd(np.column_stack([qu, qv]), bits)
 
+    gx_h, gy_h = np.meshgrid(np.arange(side_h, dtype=np.int64), np.arange(side_h, dtype=np.int64), indexing="ij")
+    static_c_ord: Dict[str, np.ndarray] = {}
+    static_rects: Dict[str, np.ndarray] = {}
+    for c_pre in ("ZC", "HC"):
+        co_p = np.argsort(keys_for(ell, c_pre, gx_h.ravel(), gy_h.ravel()), kind="stable")
+        static_c_ord[c_pre] = co_p
+        rx_p = (co_p >> ell).astype(np.int64) << shift
+        ry_p = (co_p & (side_h - 1)).astype(np.int64) << shift
+        static_rects[c_pre] = np.column_stack([rx_p, ry_p, rx_p + (1 << shift), ry_p + (1 << shift)])
+
+    def _bboxes_fast(hist_c: np.ndarray, ccode: str) -> np.ndarray:
+        tot_r = int(np.sum(hist_c))
+        if tot_r <= 0:
+            return np.zeros((0, 4), dtype=np.int64)
+        spans_c = [(s, min(tot_r, s + rg_rows)) for s in range(0, tot_r, rg_rows)]
+        if ccode in ("ZC", "HC"):
+            flat_cnts = hist_c.ravel()[static_c_ord[ccode]]
+            nz_m = np.flatnonzero(flat_cnts > 0)
+            return boxes_from_counts(static_rects[ccode][nz_m], flat_cnts[nz_m].astype(np.int64), spans_c)
+        return _bboxes_from_hist2d(hist_c, bits, ell, ccode, rg_rows)
+
+    file_sz_target_b = max(524_288, rg_rows * rgs_per_part * 36)
+
     def _write_sorted_parts(tb: pa.Table, ccode: str, out_dir: Path, prefix: str) -> List[Path]:
-        out_dir.mkdir(parents=True, exist_ok=True)
+        sub_d = out_dir / prefix
+        sub_d.mkdir(parents=True, exist_ok=True)
         u_a = tb[lon_c].to_numpy(zero_copy_only=False).astype(np.float64)
         v_a = tb[lat_c].to_numpy(zero_copy_only=False).astype(np.float64)
         ks = _compute_curve_keys(u_a, v_a, ccode)
-        ord_i = np.argsort(ks, kind="stable")
-        stb = tb.take(pa.array(ord_i))
-        part_sz = rg_rows * rgs_per_part
-        written: List[Path] = []
-        for pi, s0 in enumerate(range(0, stb.num_rows, part_sz)):
-            fp = out_dir / f"{prefix}_p{pi:04d}.parquet"
-            pq.write_table(
-                stb.slice(s0, min(part_sz, stb.num_rows - s0)),
-                fp, compression="zstd", compression_level=1, row_group_size=rg_rows, write_statistics=True,
+        kt = pa.table({"__sfc_k": pa.array(ks, type=pa.uint64())})
+        con_rw = duckdb.connect()
+        con_rw.execute("SET memory_limit='4GB'; SET threads=4;")
+        con_rw.register("_rw_tb", tb)
+        con_rw.register("_rw_kt", kt)
+        sub_sql = str(sub_d.resolve()).replace("\\", "/")
+        con_rw.execute(
+            f"COPY (SELECT t.* FROM _rw_tb t POSITIONAL JOIN _rw_kt k ORDER BY k.__sfc_k) "
+            f"TO '{sub_sql}' (FORMAT PARQUET, COMPRESSION ZSTD, COMPRESSION_LEVEL 1, "
+            f"ROW_GROUP_SIZE {rg_rows}, FILE_SIZE_BYTES {file_sz_target_b})"
+        )
+        con_rw.unregister("_rw_tb")
+        con_rw.unregister("_rw_kt")
+        con_rw.close()
+        return sorted(sub_d.glob("*.parquet"))
+
+    def _compact_files_duckdb(
+        in_files: List[Path], ccode: str, out_dir: Path, prefix: str, multi_part: bool = False
+    ) -> Tuple[List[Path], int]:
+        u_parts, v_parts = [], []
+        tot_rows_in = 0
+        for fp_i in in_files:
+            kv_tb = pq.read_table(fp_i, columns=[lon_c, lat_c], memory_map=False)
+            tot_rows_in += kv_tb.num_rows
+            u_parts.append(kv_tb[lon_c].to_numpy(zero_copy_only=False))
+            v_parts.append(kv_tb[lat_c].to_numpy(zero_copy_only=False))
+            del kv_tb
+        ks = _compute_curve_keys(np.concatenate(u_parts).astype(np.float64), np.concatenate(v_parts).astype(np.float64), ccode)
+        del u_parts, v_parts
+        kt = pa.table({"__sfc_k": pa.array(ks, type=pa.uint64())})
+        in_fl_sql = "[" + ", ".join("'" + str(f.resolve()).replace("\\", "/") + "'" for f in in_files) + "]"
+        con_rw = duckdb.connect()
+        con_rw.execute("SET memory_limit='4GB'; SET threads=4;")
+        con_rw.register("_rw_kt", kt)
+        if multi_part:
+            sub_d = out_dir / prefix
+            sub_d.mkdir(parents=True, exist_ok=True)
+            sub_sql = str(sub_d.resolve()).replace("\\", "/")
+            con_rw.execute(
+                f"COPY (SELECT t.* FROM read_parquet({in_fl_sql}) t POSITIONAL JOIN _rw_kt k ORDER BY k.__sfc_k) "
+                f"TO '{sub_sql}' (FORMAT PARQUET, COMPRESSION ZSTD, COMPRESSION_LEVEL 1, "
+                f"ROW_GROUP_SIZE {rg_rows}, FILE_SIZE_BYTES {file_sz_target_b})"
             )
-            written.append(fp)
-        return written
+            written_out = sorted(sub_d.glob("*.parquet"))
+        else:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            out_fp = out_dir / f"{prefix}.parquet"
+            out_sql = str(out_fp.resolve()).replace("\\", "/")
+            con_rw.execute(
+                f"COPY (SELECT t.* FROM read_parquet({in_fl_sql}) t POSITIONAL JOIN _rw_kt k ORDER BY k.__sfc_k) "
+                f"TO '{out_sql}' (FORMAT PARQUET, COMPRESSION ZSTD, COMPRESSION_LEVEL 1, ROW_GROUP_SIZE {rg_rows})"
+            )
+            written_out = [out_fp]
+        con_rw.unregister("_rw_kt")
+        con_rw.close()
+        del kt, ks
+        return written_out, tot_rows_in
 
     base_tb = full_tb.slice(0, base_n)
     epoch_tbs = [full_tb.slice(base_n + ep * batch_n, batch_n) for ep in range(n_epochs)]
@@ -230,11 +319,23 @@ def run_physical_parquet_stream_d1(
             delta_dir.mkdir(parents=True, exist_ok=True)
 
             cur_curve = "LEX"
+            t_init_rw0 = time.perf_counter()
             base_files = _write_sorted_parts(base_tb, cur_curve, base_dir, "base_e0")
+            sec_per_rw_rg = (time.perf_counter() - t_init_rw0) / max(1.0, float(-(-base_tb.num_rows // rg_rows)))
+            init_fl_sql = "[" + ", ".join("'" + str(f.resolve()).replace("\\", "/") + "'" for f in base_files) + "]"
+            con_cal = duckdb.connect()
+            con_cal.execute("SET memory_limit='2GB'; SET threads=4; SET enable_object_cache=false;")
+            con_cal.execute(f"SELECT COUNT(*) FROM read_parquet({init_fl_sql}) WHERE 1=0").fetchone()
+            t_a0 = time.perf_counter()
+            for _ in range(4):
+                con_cal.execute(f"SELECT COUNT(*) FROM read_parquet({init_fl_sql}) WHERE 1=0").fetchone()
+            alpha_plan_sec = (time.perf_counter() - t_a0) / 4.0
+            con_cal.close()
+            sec_per_scan_rg = 0.0
             delta_files: List[Path] = []
 
             H_sorted = H_base_init.copy()
-            cur_bboxes = _bboxes_from_hist2d(H_sorted, bits, ell, cur_curve, rg_rows)
+            cur_bboxes = _bboxes_fast(H_sorted, cur_curve)
             pending_meta: List[Tuple[np.ndarray, Tuple[float, float, float, float], int]] = []
 
             query_sql_sec = 0.0
@@ -245,7 +346,7 @@ def run_physical_parquet_stream_d1(
             bytes_rewritten = 0
             bytes_ingested = sum(f.stat().st_size for f in base_files)
             epochs_since_compact = 999
-            cum_excess_rgs = 0.0
+            cum_excess_sec = 0.0
             cum_al_delta_rgs = 0.0
 
             for ep in range(n_epochs):
@@ -355,16 +456,26 @@ def run_physical_parquet_stream_d1(
                     for d_h, _, _ in pending_meta:
                         H_tot += d_h
                     cand_ep = {
-                        c: float(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_tot, bits, ell, c, rg_rows), qbs)))
+                        c: float(np.sum(_score_bboxes_2d(_bboxes_fast(H_tot, c), qbs)))
                         for c in ("LEX", "ZC", "HC")
                     }
                     best_c = min(cand_ep, key=cand_ep.__getitem__)
                     tot_rgs_after = -(-int(np.sum(H_tot)) // rg_rows)
-                    cum_excess_rgs += max(0.0, (base_ep + delta_ep) - cand_ep[best_c])
-                    if epochs_since_compact >= 3 and cum_excess_rgs >= 2.5 * tot_rgs_after:
+                    excess_rgs_ep = max(0.0, (base_ep + delta_ep) - cand_ep[best_c])
+                    if sec_per_scan_rg > 0.0:
+                        cum_excess_sec += excess_rgs_ep * sec_per_scan_rg
+                    est_rw_cost_sec = float(tot_rgs_after) * sec_per_rw_rg
+                    rem_epochs = n_epochs - ep
+                    rem_payback_sec = excess_rgs_ep * sec_per_scan_rg * float(rem_epochs)
+                    if (
+                        epochs_since_compact >= 3
+                        and sec_per_scan_rg > 0.0
+                        and cum_excess_sec >= est_rw_cost_sec
+                        and rem_payback_sec >= est_rw_cost_sec
+                    ):
                         do_compact = True
                         target_curve = best_c
-                        cum_excess_rgs = 0.0
+                        cum_excess_sec = 0.0
 
                 advise_sec += time.perf_counter() - t_adv0
 
@@ -373,34 +484,32 @@ def run_physical_parquet_stream_d1(
                     t_rw0 = time.perf_counter()
                     if pol == "WAIR_Boundary" and wair_overlap_files:
                         untouched = [bf for bf in base_files if bf not in wair_overlap_files]
-                        merge_tbs = [pq.read_table(fp) for fp in (wair_overlap_files + delta_files)]
-                        merged_tb = pa.concat_tables(merge_tbs)
-                        del merge_tbs
-                        for fp in wair_overlap_files + delta_files:
-                            fp.unlink(missing_ok=True)
-                        new_parts = _write_sorted_parts(merged_tb, cur_curve, base_dir, f"wair_e{ep+1}")
-                        del merged_tb
+                        old_wair = list(wair_overlap_files + delta_files)
+                        new_parts, _ = _compact_files_duckdb(old_wair, cur_curve, base_dir, f"wair_e{ep+1}", multi_part=True)
+                        gc.collect()
+                        for fp in old_wair:
+                            _win_safe_unlink(fp)
                         bytes_rewritten += sum(f.stat().st_size for f in new_parts)
                         base_files = untouched + new_parts
                         delta_files.clear()
                     else:
-                        merge_tbs = [pq.read_table(fp) for fp in (base_files + delta_files)]
-                        merged_tb = pa.concat_tables(merge_tbs)
-                        del merge_tbs
-                        for fp in base_files + delta_files:
-                            fp.unlink(missing_ok=True)
+                        old_all = list(base_files + delta_files)
                         if target_curve != cur_curve:
                             curve_switches += 1
                         cur_curve = target_curve
-                        base_files = _write_sorted_parts(merged_tb, cur_curve, base_dir, f"comp_e{ep+1}")
-                        del merged_tb
+                        base_files, tot_rw_rows = _compact_files_duckdb(old_all, cur_curve, base_dir, f"comp_e{ep+1}", multi_part=False)
+                        rw_rgs_done = max(1, -(-tot_rw_rows // rg_rows))
+                        gc.collect()
+                        for fp in old_all:
+                            _win_safe_unlink(fp)
                         bytes_rewritten += sum(f.stat().st_size for f in base_files)
                         delta_files.clear()
                         if pol == "Ours_DeltaH_SkiRental":
                             for d_h, _, _ in pending_meta:
                                 H_sorted += d_h
                             pending_meta.clear()
-                            cur_bboxes = _bboxes_from_hist2d(H_sorted, bits, ell, cur_curve, rg_rows)
+                            cur_bboxes = _bboxes_fast(H_sorted, cur_curve)
+                            sec_per_rw_rg = 0.5 * sec_per_rw_rg + 0.5 * ((time.perf_counter() - t_rw0) / float(rw_rgs_done))
                     rewrite_sec += time.perf_counter() - t_rw0
                     compactions += 1
                     epochs_since_compact = 0
@@ -409,17 +518,29 @@ def run_physical_parquet_stream_d1(
                 # Execute real Cold OS-evicted DuckDB SQL queries over live [base + delta] Parquet files!
                 live_files = base_files + delta_files
                 file_list_sql = "[" + ", ".join("'" + str(f.resolve()).replace("\\", "/") + "'" for f in live_files) + "]"
-                evict_os_page_cache(live_files, try_global=(ep == 0))
                 con_q = duckdb.connect()
                 con_q.execute("SET memory_limit='2GB'; SET threads=4; SET enable_object_cache=false;")
-                t_q0 = time.perf_counter()
-                for ulo, uhi, vlo, vhi in qs:
+                ep_sql_sec = 0.0
+                q_secs_ep = np.empty(len(qs), dtype=np.float64)
+                for qi, (ulo, uhi, vlo, vhi) in enumerate(qs):
+                    evict_os_page_cache(live_files, try_global=(ep == 0 and qi == 0))
+                    t_q0 = time.perf_counter()
                     con_q.execute(
-                        f"SELECT COUNT(*), SUM({amt_c}), AVG({dst_c}) FROM read_parquet({file_list_sql}) "
+                        f"SELECT {agg_select_sql} FROM read_parquet({file_list_sql}) "
                         f"WHERE {lon_c} >= {ulo} AND {lon_c} <= {uhi} AND {lat_c} >= {vlo} AND {lat_c} <= {vhi}"
                     ).fetchone()
-                query_sql_sec += time.perf_counter() - t_q0
+                    dt_q = time.perf_counter() - t_q0
+                    q_secs_ep[qi] = dt_q
+                    ep_sql_sec += dt_q
                 con_q.close()
+                query_sql_sec += ep_sql_sec
+                if pol == "Ours_DeltaH_SkiRental":
+                    obs_rgs_ep = float(np.sum(_score_bboxes_2d(cur_bboxes, qbs)))
+                    for _, (fu0, fu1, fv0, fv1), d_rgs in pending_meta:
+                        obs_rgs_ep += d_rgs * sum(1 for ulo, uhi, vlo, vhi in qs if fu1 >= ulo and fu0 <= uhi and fv1 >= vlo and fv0 <= vhi)
+                    net_io_sec = max(0.0, ep_sql_sec - float(len(qs)) * alpha_plan_sec)
+                    obs_rate = net_io_sec / max(1.0, obs_rgs_ep)
+                    sec_per_scan_rg = obs_rate if sec_per_scan_rg <= 0.0 else (0.5 * sec_per_scan_rg + 0.5 * obs_rate)
 
             tot_wall = query_sql_sec + rewrite_sec + advise_sec
             waf_bytes = 1.0 + bytes_rewritten / max(1.0, float(bytes_ingested))
@@ -1004,41 +1125,213 @@ def run_bytecut_kappa_calibration(
 
     bits = 14
     ell = 10
+    side_p = 1 << bits
     side_h = 1 << ell
     shift = bits - ell
-    grid_a = np.arange(1 << bits, dtype=np.int64)
-    dilate_lut = keys_for(bits, "ZC", grid_a, np.zeros(1 << bits, dtype=np.int64)).astype(np.uint64)
+    grid_a = np.arange(side_p, dtype=np.int64)
+    dilate_lut = keys_for(bits, "ZC", grid_a, np.zeros(side_p, dtype=np.int64)).astype(np.uint64)
+
+    def _bboxes_range_tasks(
+        hist_counts: np.ndarray, c_code: str, rg_rows_k: int, tasks_t: int, unsorted_within_task: bool = False
+    ) -> np.ndarray:
+        total_rows = int(np.sum(hist_counts))
+        if total_rows <= 0:
+            return np.zeros((0, 4), dtype=np.int64)
+        spans: List[Tuple[int, int]] = []
+        for t_i in range(tasks_t):
+            t_s = (total_rows * t_i) // tasks_t
+            t_e = (total_rows * (t_i + 1)) // tasks_t
+            if t_e <= t_s:
+                continue
+            if unsorted_within_task:
+                n_u = max(1, -(-(t_e - t_s) // rg_rows_k))
+                spans.extend([(t_s, t_e)] * n_u)
+            else:
+                for u_s in range(t_s, t_e, rg_rows_k):
+                    spans.append((u_s, min(t_e, u_s + rg_rows_k)))
+        if c_code in ("ZC", "HC"):
+            nz_x, nz_y = np.nonzero(hist_counts)
+            cnts_nz = hist_counts[nz_x, nz_y]
+            bk = keys_for(ell, c_code, nz_x.astype(np.int64), nz_y.astype(np.int64))
+            bo = np.argsort(bk, kind="stable")
+            rx0 = nz_x[bo].astype(np.int64) << shift
+            ry0 = nz_y[bo].astype(np.int64) << shift
+            rects = np.column_stack([rx0, ry0, rx0 + (1 << shift), ry0 + (1 << shift)])
+            return boxes_from_counts(rects, cnts_nz[bo].astype(np.int64), spans)
+        col_cnts = hist_counts.sum(axis=1)
+        nz_cols = np.flatnonzero(col_cnts > 0)
+        has_y = hist_counts[nz_cols, :] > 0
+        ymin_c = np.argmax(has_y, axis=1).astype(np.int64)
+        ymax_c = (hist_counts.shape[1] - 1 - np.argmax(has_y[:, ::-1], axis=1)).astype(np.int64)
+        rx0 = nz_cols.astype(np.int64) << shift
+        rects = np.column_stack([rx0, ymin_c << shift, rx0 + (1 << shift), (ymax_c + 1) << shift])
+        return boxes_from_counts(rects, col_cnts[nz_cols].astype(np.int64), spans)
+
+    def _load_engine_aligned_table(
+        ds_name: str, pq_src: Optional[Path], col_u: str, col_v: str, is_date: bool, rows_cap: int
+    ) -> pa.Table:
+        staged_parts = sorted((workspace / "engines_bytecut" / "data" / ds_name).glob("part-*.parquet"))
+        if staged_parts:
+            acc_tbs: List[pa.Table] = []
+            acc_n = 0
+            for pf_p in staged_parts:
+                t_p = pq.read_table(pf_p, memory_map=False)
+                acc_tbs.append(t_p)
+                acc_n += t_p.num_rows
+                if acc_n >= rows_cap:
+                    break
+            if acc_n == rows_cap or mode == "smoke":
+                return pa.concat_tables(acc_tbs).slice(0, rows_cap)
+        if pq_src is not None and pq_src.exists():
+            with pq.ParquetFile(pq_src) as pf_s:
+                src_tot = pf_s.metadata.num_rows
+            in_sql = str(pq_src.resolve()).replace("\\", "/")
+            con_s = duckdb.connect()
+            if src_tot > rows_cap:
+                sql_s = (
+                    f"SELECT * EXCLUDE (_rn) FROM ("
+                    f"SELECT *, row_number() OVER () - 1 AS _rn FROM read_parquet('{in_sql}')"
+                    f") WHERE (_rn * {rows_cap}) // {src_tot} < ((_rn + 1) * {rows_cap}) // {src_tot} "
+                    f"LIMIT {rows_cap}"
+                )
+            else:
+                sql_s = f"SELECT * FROM read_parquet('{in_sql}') LIMIT {rows_cap}"
+            if hasattr(con_s, "sql") and hasattr(con_s.sql("SELECT 1"), "to_arrow_table"):
+                tbl = con_s.sql(sql_s).to_arrow_table()
+            else:
+                cur_s = con_s.execute(sql_s)
+                tbl = (getattr(cur_s, "to_arrow_table", None) or getattr(cur_s, "fetch_arrow_table"))()
+            con_s.close()
+        elif ds_name == "nyc":
+            tbl = _make_synthetic_18col_nyc(rows_cap, SEED + 1)
+        else:
+            con_t = duckdb.connect()
+            con_t.execute("INSTALL tpch; LOAD tpch;")
+            sf_t = 0.02 if mode == "smoke" else 1.7
+            con_t.execute(f"CALL dbgen(sf={sf_t});")
+            if hasattr(con_t, "sql") and hasattr(con_t.sql("SELECT 1"), "to_arrow_table"):
+                tbl = con_t.sql(f"SELECT * FROM lineitem LIMIT {rows_cap}").to_arrow_table()
+            else:
+                cur_t = con_t.execute(f"SELECT * FROM lineitem LIMIT {rows_cap}")
+                tbl = (getattr(cur_t, "to_arrow_table", None) or getattr(cur_t, "fetch_arrow_table"))()
+            con_t.close()
+        n_t = tbl.num_rows
+        if is_date:
+            u_pa = tbl[col_u].cast(pa.date32()).cast(pa.int32())
+            v_pa = tbl[col_v].cast(pa.date32()).cast(pa.int32())
+        else:
+            u_pa = tbl[col_u].cast(pa.float64())
+            v_pa = tbl[col_v].cast(pa.float64())
+        cols_d: Dict[str, pa.Array] = {"id": pa.array(np.arange(n_t, dtype=np.int64)), "u": u_pa, "v": v_pa}
+        for cname in tbl.column_names:
+            if cname not in ("id", "u", "v"):
+                col_c = tbl[cname]
+                if pa.types.is_decimal(col_c.type):
+                    col_c = col_c.cast(pa.float64())
+                elif pa.types.is_date(col_c.type) or pa.types.is_timestamp(col_c.type):
+                    col_c = col_c.cast(pa.string())
+                cols_d[cname] = col_c
+        return pa.table(cols_d)
 
     def _measure_zstd_ratios_and_hist(
-        tb_full: pa.Table, col_u: str, col_v: str, is_date: bool, seed_q: int, samp_n: int
+        tb_full: pa.Table, is_date: bool, seed_q: int, samp_n: int
     ) -> Tuple[Dict[str, float], np.ndarray, np.ndarray, np.ndarray, np.ndarray, float]:
-        u_np = tb_full[col_u].cast(pa.int32()).to_numpy(zero_copy_only=False).astype(np.float64) if is_date else tb_full[col_u].to_numpy(zero_copy_only=False).astype(np.float64)
-        v_np = tb_full[col_v].cast(pa.int32()).to_numpy(zero_copy_only=False).astype(np.float64) if is_date else tb_full[col_v].to_numpy(zero_copy_only=False).astype(np.float64)
+        u_np = tb_full["u"].to_numpy(zero_copy_only=False).astype(np.float64)
+        v_np = tb_full["v"].to_numpy(zero_copy_only=False).astype(np.float64)
         n = len(u_np)
         u_min, u_max = float(np.min(u_np)), float(np.max(u_np))
         v_min, v_max = float(np.min(v_np)), float(np.max(v_np))
-        dom_u = (u_min, u_max + 1e-9)
-        dom_v = (v_min, v_max + 1e-9)
 
-        # 0.25% micro-sample ZSTD compression calibration (timed in-memory!)
+        # Empirical quantile rank-space coordinates (tie-balanced midpoint matching SketchPlan.java!)
+        u_sorted = np.sort(u_np)
+        v_sorted = np.sort(v_np)
+        edge_idx = np.linspace(0, n - 1, side_p + 1, dtype=np.int64)
+        u_edges = u_sorted[edge_idx]
+        v_edges = v_sorted[edge_idx]
+        qu_rk = np.clip(
+            (np.searchsorted(u_edges[1:-1], u_np, side="left") + np.searchsorted(u_edges[1:-1], u_np, side="right")) // 2,
+            0, side_p - 1,
+        ).astype(np.int64)
+        qv_rk = np.clip(
+            (np.searchsorted(v_edges[1:-1], v_np, side="left") + np.searchsorted(v_edges[1:-1], v_np, side="right")) // 2,
+            0, side_p - 1,
+        ).astype(np.int64)
+        del u_sorted, v_sorted
+
+        cx_all = qu_rk >> shift
+        cy_all = qv_rk >> shift
+        cell_flat = (cx_all << ell) | cy_all
+        H_rk_uv = np.bincount(cell_flat, minlength=side_h * side_h).reshape(side_h, side_h)
+        H_rk_vu = H_rk_uv.T.copy()
+
+        # Fast O(N) coarse-bucket 0.25% micro-sample ZSTD calibration across 4 quantile windows!
         t_ms0 = time.perf_counter()
-        step_s = max(1, n // max(1, samp_n))
-        s_idx = np.arange(0, n, step_s)[:samp_n]
-        tb_samp = tb_full.take(pa.array(s_idx))
-        qu_s = _quantize(u_np[s_idx], *dom_u, bits)
-        qv_s = _quantize(v_np[s_idx], *dom_v, bits)
+        eff_samp = min(n, samp_n)
+        n_win = 4
+        win_sz = max(128, eff_samp // n_win)
+        anchors = [int(n * qf) for qf in (0.2, 0.4, 0.6, 0.8)]
+        dict_lim = max(4096, int(round(1048576.0 * (eff_samp / 1_500_000.0))))
 
-        def _zstd_sz(ord_a: Optional[np.ndarray]) -> int:
-            sub = tb_samp if ord_a is None else tb_samp.take(pa.array(ord_a))
+        def _zstd_bytes(tb_s: pa.Table) -> int:
             sink = pa.BufferOutputStream()
-            pq.write_table(sub, sink, compression="zstd", compression_level=1, row_group_size=len(s_idx))
+            pq.write_table(
+                tb_s, sink, compression="zstd", compression_level=1,
+                dictionary_pagesize_limit=dict_lim, row_group_size=tb_s.num_rows,
+            )
             return sink.getvalue().size
 
-        b_asis = _zstd_sz(None)
-        b_lex_uv = _zstd_sz(np.argsort((qu_s.astype(np.uint64) << np.uint64(bits)) | qv_s.astype(np.uint64), kind="stable"))
-        b_lex_vu = _zstd_sz(np.argsort((qv_s.astype(np.uint64) << np.uint64(bits)) | qu_s.astype(np.uint64), kind="stable"))
-        b_zc = _zstd_sz(np.argsort((dilate_lut[qv_s] << np.uint64(1)) | dilate_lut[qu_s], kind="stable"))
-        b_hc = _zstd_sz(np.argsort(_skilling_hilbert_keys_nd(np.column_stack([qu_s, qv_s]), bits), kind="stable"))
+        asis_parts = [tb_full.slice(min(max(0, a0), max(0, n - win_sz)), min(win_sz, n)) for a0 in anchors]
+        b_asis = _zstd_bytes(pa.concat_tables(asis_parts))
+
+        def _sample_curve_windows(ccode: str, swap_axes: bool = False) -> int:
+            H_use = H_rk_vu if swap_axes else H_rk_uv
+            ca = cy_all if swap_axes else cx_all
+            cb = cx_all if swap_axes else cy_all
+            qa = qv_rk if swap_axes else qu_rk
+            qb = qu_rk if swap_axes else qv_rk
+            va_raw = v_np if swap_axes else u_np
+            vb_raw = u_np if swap_axes else v_np
+            if ccode == "LEX":
+                col_cnts = H_use.sum(axis=1)
+                pref = np.concatenate(([0], np.cumsum(col_cnts)))
+                idxs = []
+                for a0 in anchors:
+                    c0 = int(np.searchsorted(pref[1:], a0, side="right"))
+                    c1 = int(np.searchsorted(pref[1:], min(n - 1, a0 + win_sz), side="right")) + 1
+                    cand_i = np.flatnonzero((ca >= c0) & (ca < c1))
+                    if len(cand_i) > 0:
+                        ord_s = np.lexsort((vb_raw[cand_i], va_raw[cand_i]))
+                        off = max(0, min(len(ord_s) - win_sz, a0 - int(pref[c0])))
+                        idxs.append(cand_i[ord_s[off:off + win_sz]])
+                all_i = np.concatenate(idxs)[:eff_samp]
+                return _zstd_bytes(tb_full.take(pa.array(all_i)))
+            gx, gy = np.meshgrid(np.arange(side_h, dtype=np.int64), np.arange(side_h, dtype=np.int64), indexing="ij")
+            ck_grid = keys_for(ell, ccode, gx.ravel(), gy.ravel())
+            c_ord = np.argsort(ck_grid, kind="stable")
+            c_rank_lut = np.empty_like(c_ord)
+            c_rank_lut[c_ord] = np.arange(len(c_ord), dtype=np.int64)
+            row_crank = c_rank_lut[(ca << ell) | cb]
+            pref = np.concatenate(([0], np.cumsum(H_use.ravel()[c_ord])))
+            idxs = []
+            for a0 in anchors:
+                r0 = int(np.searchsorted(pref[1:], a0, side="right"))
+                r1 = int(np.searchsorted(pref[1:], min(n - 1, a0 + win_sz), side="right")) + 1
+                cand_i = np.flatnonzero((row_crank >= r0) & (row_crank < r1))
+                if len(cand_i) > 0:
+                    if ccode == "ZC":
+                        k_sub = (dilate_lut[qb[cand_i]] << np.uint64(1)) | dilate_lut[qa[cand_i]]
+                    else:
+                        k_sub = _skilling_hilbert_keys_nd(np.column_stack([qa[cand_i], qb[cand_i]]), bits)
+                    ord_s = np.argsort(k_sub, kind="stable")
+                    off = max(0, min(len(ord_s) - win_sz, a0 - int(pref[r0])))
+                    idxs.append(cand_i[ord_s[off:off + win_sz]])
+            all_i = np.concatenate(idxs)[:eff_samp]
+            return _zstd_bytes(tb_full.take(pa.array(all_i)))
+
+        b_lex_uv = _sample_curve_windows("LEX", swap_axes=False)
+        b_lex_vu = _sample_curve_windows("LEX", swap_axes=True)
+        b_zc = _sample_curve_windows("ZC", swap_axes=False)
+        b_hc = _sample_curve_windows("HC", swap_axes=False)
         sample_cal_ms = (time.perf_counter() - t_ms0) * 1000.0
         ratios = {
             "linear_uv": round(b_asis / max(1.0, float(b_lex_uv)), 4),
@@ -1048,14 +1341,8 @@ def run_bytecut_kappa_calibration(
             "hilbert": round(b_asis / max(1.0, float(b_hc)), 4),
         }
 
-        qu_all = _quantize(u_np, *dom_u, bits) >> shift
-        qv_all = _quantize(v_np, *dom_v, bits) >> shift
-        H_uv = np.bincount((qu_all << ell) | qv_all, minlength=side_h * side_h).reshape(side_h, side_h)
-        H_vu = H_uv.T.copy()
-
         rng_q = np.random.default_rng(20261128 + seed_q)
-        cal_qbars_uv = []
-        cal_qbars_vu = []
+        q_rk_uv, q_rk_vu = [], []
         for qid in range(400):
             area = float(rng_q.choice([0.0001, 0.001, 0.01]))
             side = math.sqrt(area)
@@ -1064,51 +1351,47 @@ def run_bytecut_kappa_calibration(
             hv = max(1.0 if is_date else 1e-4, 0.5 * side * (v_max - v_min))
             cu, cv = float(u_np[r_i]), float(v_np[r_i])
             if is_date:
-                ulo, uhi = int(max(u_min, round(cu - hu))), int(min(u_max + 1, round(cu + hu) + 1))
-                vlo, vhi = int(max(v_min, round(cv - hv))), int(min(v_max + 1, round(cv + hv) + 1))
-                xa0, xa1 = _qbar_1d(float(ulo), float(uhi - 1), *dom_u, bits)
-                xb0, xb1 = _qbar_1d(float(vlo), float(vhi - 1), *dom_v, bits)
+                ulo_f = float(int(max(u_min, round(cu - hu))))
+                uhi_f = float(int(min(u_max + 1, round(cu + hu) + 1)) - 1)
+                vlo_f = float(int(max(v_min, round(cv - hv))))
+                vhi_f = float(int(min(v_max + 1, round(cv + hv) + 1)) - 1)
             else:
-                ulo, uhi = round(max(u_min, cu - hu), 6), round(min(u_max, cu + hu), 6)
-                vlo, vhi = round(max(v_min, cv - hv), 6), round(min(v_max, cv + hv), 6)
-                xa0, xa1 = _qbar_1d(float(ulo), float(uhi), *dom_u, bits)
-                xb0, xb1 = _qbar_1d(float(vlo), float(vhi), *dom_v, bits)
+                ulo_f = round(max(u_min, cu - hu), 6)
+                uhi_f = round(min(u_max, cu + hu), 6)
+                vlo_f = round(max(v_min, cv - hv), 6)
+                vhi_f = round(min(v_max, cv + hv), 6)
             if qid % 2 == 0:
-                cal_qbars_uv.append((xa0, xb0, xa1, xb1))
-                cal_qbars_vu.append((xb0, xa0, xb1, xa1))
-        return ratios, H_uv, H_vu, np.asarray(cal_qbars_uv, dtype=np.int64), np.asarray(cal_qbars_vu, dtype=np.int64), sample_cal_ms
+                ra0 = int(np.clip(np.searchsorted(u_edges[1:-1], ulo_f, side="left"), 0, side_p - 1))
+                ra1 = int(np.clip(np.searchsorted(u_edges[1:-1], uhi_f, side="right"), ra0 + 1, side_p))
+                rb0 = int(np.clip(np.searchsorted(v_edges[1:-1], vlo_f, side="left"), 0, side_p - 1))
+                rb1 = int(np.clip(np.searchsorted(v_edges[1:-1], vhi_f, side="right"), rb0 + 1, side_p))
+                q_rk_uv.append((ra0, rb0, ra1, rb1))
+                q_rk_vu.append((rb0, ra0, rb1, ra1))
+        return (
+            ratios,
+            H_rk_uv, H_rk_vu,
+            np.asarray(q_rk_uv, dtype=np.int64), np.asarray(q_rk_vu, dtype=np.int64),
+            sample_cal_ms,
+        )
 
     n_ds_rows = 100_000 if mode == "smoke" else 10_000_000
     samp_n = 2_000 if mode == "smoke" else 25_000
 
-    tb_nyc, lon_c, lat_c, _, _ = _load_chronological_nyc_table(nyc_parquet, n_ds_rows)
-    nyc_ratios, H_nyc_uv, H_nyc_vu, q_nyc_uv, q_nyc_vu, nyc_cal_ms = _measure_zstd_ratios_and_hist(
-        tb_nyc, lon_c, lat_c, is_date=False, seed_q=10, samp_n=samp_n
-    )
+    nyc_col_u = "Start_Lon"
+    nyc_col_v = "Start_Lat"
+    if nyc_parquet is not None and nyc_parquet.exists():
+        with pq.ParquetFile(nyc_parquet) as pf_n:
+            nyc_col_u = _resolve_col(pf_n.schema_arrow.names, ("Start_Lon", "pickup_longitude"))
+            nyc_col_v = _resolve_col(pf_n.schema_arrow.names, ("Start_Lat", "pickup_latitude"))
+    tb_nyc = _load_engine_aligned_table("nyc", nyc_parquet, nyc_col_u, nyc_col_v, False, n_ds_rows)
+    nyc_ctx = _measure_zstd_ratios_and_hist(tb_nyc, is_date=False, seed_q=10, samp_n=samp_n)
+    nyc_ratios, nyc_cal_ms = nyc_ctx[0], nyc_ctx[-1]
     del tb_nyc
     gc.collect()
 
-    if tpch_parquet is not None and tpch_parquet.exists():
-        batches_t = []
-        acc_t = 0
-        with pq.ParquetFile(tpch_parquet) as pf_t:
-            for rb in pf_t.iter_batches(batch_size=500_000):
-                batches_t.append(rb)
-                acc_t += rb.num_rows
-                if acc_t >= n_ds_rows:
-                    break
-        tb_tpch = pa.Table.from_batches(batches_t).slice(0, n_ds_rows)
-        del batches_t
-    else:
-        con_t = duckdb.connect()
-        con_t.execute("INSTALL tpch; LOAD tpch;")
-        sf_t = 0.02 if mode == "smoke" else 1.7
-        con_t.execute(f"CALL dbgen(sf={sf_t});")
-        tb_tpch = con_t.execute(f"SELECT * FROM lineitem LIMIT {n_ds_rows}").fetch_arrow_table()
-        con_t.close()
-    tpch_ratios, H_tpc_uv, H_tpc_vu, q_tpc_uv, q_tpc_vu, tpch_cal_ms = _measure_zstd_ratios_and_hist(
-        tb_tpch, "l_shipdate", "l_receiptdate", is_date=True, seed_q=20, samp_n=samp_n
-    )
+    tb_tpch = _load_engine_aligned_table("tpch", tpch_parquet, "l_shipdate", "l_receiptdate", True, n_ds_rows)
+    tpch_ctx = _measure_zstd_ratios_and_hist(tb_tpch, is_date=True, seed_q=20, samp_n=samp_n)
+    tpch_ratios, tpch_cal_ms = tpch_ctx[0], tpch_ctx[-1]
     del tb_tpch
     gc.collect()
 
@@ -1128,8 +1411,8 @@ def run_bytecut_kappa_calibration(
     all_docs = [("16MB", bc_doc)] + [(k_mb, v_doc) for k_mb, v_doc in sw_doc.get("rg_targets", {}).items()]
 
     ds_ctx = {
-        "nyc": (nyc_ratios, H_nyc_uv, H_nyc_vu, q_nyc_uv, q_nyc_vu),
-        "tpch": (tpch_ratios, H_tpc_uv, H_tpc_vu, q_tpc_uv, q_tpc_vu),
+        "nyc": nyc_ctx[:-1],
+        "tpch": tpch_ctx[:-1],
     }
 
     uncal_zero = 0
@@ -1162,15 +1445,17 @@ def run_bytecut_kappa_calibration(
             if reg_u == 0.0:
                 uncal_zero += 1
 
-            ratios_d, H_uv, H_vu, q_uv, q_vu = ds_ctx[sel["dataset"]]
+            ratios_d, H_rk_uv, H_rk_vu, q_rk_uv, q_rk_vu = ds_ctx[sel["dataset"]]
             asis_row = asis_map[(sel["engine"], sel["dataset"])]
-            # Scale kappa_asis to match n_ds_rows when running in smoke mode
-            scale_rows_ratio = float(np.sum(H_uv)) / 10_000_000.0
-            kappa_asis = max(64, int(round(float(asis_row["rgRowsMedian"]) * scale_rows_ratio)))
-            tasks_t = max(1, int(sel["tasks"]))
-            H_uv_part = np.maximum(0, np.rint(H_uv / float(tasks_t)).astype(np.int64))
-            H_vu_part = np.maximum(0, np.rint(H_vu / float(tasks_t)).astype(np.int64))
+            tot_h_rows = float(np.sum(H_rk_uv))
+            scale_rows_ratio = tot_h_rows / 10_000_000.0
             table_mb_asis = float(asis_row["tableMB"])
+            rg_target_mb = float(asis_row["rgBytesTarget"]) / (1024.0 * 1024.0)
+            if int(asis_row.get("actualUnits", 0)) > int(asis_row.get("files", 0)):
+                kappa_asis = max(64, int(round(float(asis_row["rgRowsMedian"]) * scale_rows_ratio)))
+            else:
+                kappa_asis = max(64, int(round(10_000_000.0 * (rg_target_mb / max(1.0, table_mb_asis)) * scale_rows_ratio)))
+            tasks_t = max(1, int(sel["tasks"]))
 
             def _score_candidate_re_cut(c_row: Dict[str, Any]) -> float:
                 m_name = c_row["method"].lower()
@@ -1178,41 +1463,36 @@ def run_bytecut_kappa_calibration(
                     sel["engine"] == "delta"
                     and (m_name.endswith(".zorder") or m_name.endswith(".hilbert"))
                 )
-                if is_unsorted_delta:
-                    return float(c_row["heldOutPredictedV"]) * (table_mb_asis / max(1.0, float(c_row["predictedUnits"])))
-
                 if "hilbert" in m_name:
-                    ccode, r_pi = "HC", ratios_d["hilbert"]
+                    r_pi = 1.0 if (is_unsorted_delta and tasks_t == 1) else ratios_d["hilbert"]
                     kap_h = max(32, int(round(r_pi * kappa_asis)))
-                    best_v = min(
-                        int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_uv_part, bits, ell, ccode, kap_h), q_uv))),
-                        int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_vu_part, bits, ell, ccode, kap_h), q_vu))),
-                    )
+                    b_uv = _bboxes_range_tasks(H_rk_uv, "HC", kap_h, tasks_t, is_unsorted_delta)
+                    b_vu = _bboxes_range_tasks(H_rk_vu, "HC", kap_h, tasks_t, is_unsorted_delta)
+                    v_uv = int(np.sum(_score_bboxes_2d(b_uv, q_rk_uv)))
+                    v_vu = int(np.sum(_score_bboxes_2d(b_vu, q_rk_vu)))
+                    best_v, tot_units_hat = (v_uv, len(b_uv)) if v_uv <= v_vu else (v_vu, len(b_vu))
                 elif "zorder" in m_name:
-                    ccode, r_pi = "ZC", ratios_d["zorder"]
+                    r_pi = 1.0 if (is_unsorted_delta and tasks_t == 1) else ratios_d["zorder"]
                     kap_z = max(32, int(round(r_pi * kappa_asis)))
-                    best_v = min(
-                        int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_uv_part, bits, ell, ccode, kap_z), q_uv))),
-                        int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_vu_part, bits, ell, ccode, kap_z), q_vu))),
-                    )
+                    b_uv = _bboxes_range_tasks(H_rk_uv, "ZC", kap_z, tasks_t, is_unsorted_delta)
+                    b_vu = _bboxes_range_tasks(H_rk_vu, "ZC", kap_z, tasks_t, is_unsorted_delta)
+                    v_uv = int(np.sum(_score_bboxes_2d(b_uv, q_rk_uv)))
+                    v_vu = int(np.sum(_score_bboxes_2d(b_vu, q_rk_vu)))
+                    best_v, tot_units_hat = (v_uv, len(b_uv)) if v_uv <= v_vu else (v_vu, len(b_vu))
                 else:
-                    ccode = "LEX"
                     kap_uv = max(32, int(round(ratios_d["linear_uv"] * kappa_asis)))
                     kap_vu = max(32, int(round(ratios_d["linear_vu"] * kappa_asis)))
-                    v_uv = int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_uv_part, bits, ell, ccode, kap_uv), q_uv)))
-                    v_vu = int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_vu_part, bits, ell, ccode, kap_vu), q_vu)))
+                    b_uv = _bboxes_range_tasks(H_rk_uv, "LEX", kap_uv, tasks_t, False)
+                    b_vu = _bboxes_range_tasks(H_rk_vu, "LEX", kap_vu, tasks_t, False)
+                    v_uv = int(np.sum(_score_bboxes_2d(b_uv, q_rk_uv)))
+                    v_vu = int(np.sum(_score_bboxes_2d(b_vu, q_rk_vu)))
                     if v_uv <= v_vu:
-                        best_v, r_pi = v_uv, ratios_d["linear_uv"]
+                        best_v, tot_units_hat, r_pi = v_uv, len(b_uv), ratios_d["linear_uv"]
                     else:
-                        best_v, r_pi = v_vu, ratios_d["linear_vu"]
+                        best_v, tot_units_hat, r_pi = v_vu, len(b_vu), ratios_d["linear_vu"]
 
-                kap_hat = max(32, int(round(r_pi * kappa_asis)))
-                tot_part_rows = max(1, int(np.sum(H_uv_part)))
-                m_units_per_task = max(1, -(-tot_part_rows // kap_hat))
-                tot_units_hat = tasks_t * m_units_per_task
-                tot_v_hat = tasks_t * best_v
                 est_comp_table_mb = table_mb_asis / max(0.5, r_pi)
-                return (tot_v_hat / float(tot_units_hat)) * est_comp_table_mb
+                return (best_v / max(1.0, float(tot_units_hat))) * est_comp_table_mb
 
             ch_cal = min(cands, key=_score_candidate_re_cut)
             reg_c = round(100.0 * (ch_cal["heldOutWideMB"] / best_wide - 1.0), 2)
