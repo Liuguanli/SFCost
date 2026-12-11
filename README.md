@@ -29,12 +29,12 @@
       <sub>Computes exact 2D Hilbert local cost in <b>1.2–3.2 µs</b> (up to <b>1,240,000× faster</b> than Lawder–King run enumeration at <i>p</i>=32, <b>843×</b> faster than Moore stepping, and practical up to <b>6D</b> via <b>&lt;0.009%</b> active-state sparsity) in checked 416-bit C11 arithmetic.</sub>
     </td>
     <td width="33%" valign="top">
-      <b>🛡️ Certified R-Tree I/O Bounds</b><br>
-      <sub>C-native <i>U</i><sub>π</sub>(<i>Q</i>; 𝓗) runs in <b>0.22–0.63 ms</b> with <b>0 violations across 351,360 searches</b> up to 62.2M records (<b>1.6–3.1×</b> mean slack vs. <b>96–691×</b> for RSR, <b>98.9%</b> 10M SLA recall, and exact virtual empty-cell scaling verified to <i>p</i>=36 / 68.7B records).</sub>
+      <b>🛡️ Zero-I/O Certified Bounds</b><br>
+      <sub>C-native <i>U</i><sub>π</sub>(<i>Q</i>; 𝓗) runs in <b>0.22–0.63 ms</b> with <b>0 violations across 351,360 R-tree searches</b> up to 62.2M records (<b>1.6–3.1×</b> mean slack vs. <b>96–691×</b> for RSR, <b>98.9%</b> SLA recall), while C <i>U</i><sub><i>t</i></sub>(<i>Q</i>; 𝓗) gates 64-file Parquet scans in <b>0.35 ms</b> with <b>0 metadata I/Os</b> (<b>305× faster</b> than cold footers, <b>0%</b> SLA breaches).</sub>
     </td>
     <td width="34%" valign="top">
       <b>🚀 49%–93% Lakehouse Pruning</b><br>
-      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, incremental Δ𝓗, zero-rescan <i>N</i>→2<i>N</i> doubling) achieve <b>0% regret</b> across <b>1M–600M-row (SF1–SF100) Parquet</b> & <b>all 12/12 16 MB (31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake maintenance</b> settings (<b>1.7–27.2×</b> cold DuckDB & <b>1.2–5.8×</b> native Spark SQL).</sub>
+      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, 0.25% ZSTD <i>κ̂</i><sub>π</sub>, Δ𝓗, <i>N</i>→2<i>N</i> doubling) achieve <b>0% regret</b> across <b>1M–600M-row (SF1–SF100) Parquet</b> & <b>all 12/12 16 MB (0% maintenance regret on 31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake</b> runs (<b>1.7–27.2×</b> cold DuckDB, <b>1.2–5.8×</b> Spark SQL, <b>1.20×</b> physical streaming wall-clock).</sub>
     </td>
   </tr>
 </table>
@@ -95,13 +95,13 @@
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/eval_engines_bytecut.png" width="98%" alt="10M Hudi, Iceberg, and Delta Byte-Cut Layouts"><br>
-      <sub><b>Hudi · Iceberg · Delta (16–128 MB RGs):</b> 0% regret on 12/12 16 MB (31/36 across 16–128 MB); Cold DuckDB & Spark SQL</sub>
+      <sub><b>Hudi · Iceberg · Delta (16–128 MB RGs):</b> 0% maintenance regret on 12/12 16 MB (31/36 across 16–128 MB; 0.25% ZSTD <i>κ̂</i><sub>π</sub>); Cold DuckDB & Spark SQL</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img src="docs/assets/eval_scale_dynamic.png" width="98%" alt="SF1-100 Scale Crossover and D1-D2 Dynamic Maintenance"><br>
-      <sub><b>Scale Crossover & Dynamic Maintenance:</b> Footer-verified LINEAR→HILBERT to SF100 (600M rows, 0% regret) & 27%–79% lower stream I/O</sub>
+      <sub><b>Scale Crossover & Dynamic Maintenance:</b> Full-width 168.4M NYC (1.68× SQL) & SF100 600M (2.23× SQL, 0% regret); 1.20× streaming wall-clock</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/eval_hudi_multidim.png" width="98%" alt="Hudi Q1-Q6 Archetypes, 4-Phase Shift, and d=1..6 Dilution"><br>
@@ -129,7 +129,7 @@
   <img src="docs/assets/polyglot-architecture.png" width="100%" alt="Why SFCost Uses Three Languages: C11 for Storage Kernels, Python for Analytics & DuckDB, Java for Spark & JVM Lakehouses">
 </p>
 
-- **C11 (`sfc_crossings_lib/csrc/`) → Native Storage Engines & Spatial Indexes:** Exact $O(p)$ carry/mask automata and checked 416-bit integer arithmetic (`1.2–3.2 µs` 2D Hilbert, `0.18–0.63 ms` online query-admission certificates $U_\pi / U_t$) with zero runtime dependencies, ready to link directly into C/C++/Rust R-tree and B-tree kernels.
+- **C11 (`sfc_crossings_lib/csrc/`) → Native Storage Engines & Spatial Indexes:** Exact $O(p)$ carry/mask automata and checked 416-bit integer arithmetic (`1.2–3.2 µs` 2D Hilbert, `0.18–0.63 ms` zero-I/O query-admission certificates $U_\pi / U_t$, `305×` faster than cold 64-file Parquet footers) with zero runtime dependencies, ready to link directly into C/C++/Rust R-tree and B-tree kernels.
 - **Python 3.9+ (`sfc_crossings` + `tools/`) → DuckDB, PyArrow & Data Science:** Binds the compiled C11 shared library via `ctypes` while exposing vectorized `count_many()` batches, direct Parquet footer inspection, cold OS-bypassed DuckDB SQL evaluation, and turnkey cross-OS benchmark suites.
 - **Java 11/17 (`sfc_layout_advisor/`) → Production JVM Lakehouses (`Spark` · `Hudi` · `Iceberg` · `Delta`):** Because Apache Spark, Hudi 1.2, Iceberg 1.12, and Delta Lake 4.4 execute natively on the JVM, running the two-pass quantile sketch and block-box scorer ($V_\ell, V_\cup, \Delta\mathcal{H}$) directly inside Spark executors avoids Python/JNI bridge overhead and requires **zero engine source-code patches** (`advisor-core` also ships as a zero-dependency Java 11 CLI JAR).
 
@@ -210,7 +210,7 @@ SFCost/
 ├── sfc_layout_advisor/       Java layout advisor (core, Spark 4.1 adapter, Hudi/Iceberg/Delta ITs)
 ├── tools/                    Turnkey benchmark suite (eval_devbox_suite.py), harnesses, and plotters
 ├── scripts/                  One-command runners & README visual generator
-├── exp_results/              Git-tracked compact JSON summaries and 10-section VERDICT.md
+├── exp_results/              Git-tracked compact JSON summaries and 11-section VERDICT.md
 ├── docs/                     Proofs, API/benchmark guides, derivations, and interactive HTML visuals
 ├── examples/                 Self-contained Parquet min/max pruning mechanism demo
 ├── parquet_layout_pilot/     Controlled synthetic storage-layout pilot

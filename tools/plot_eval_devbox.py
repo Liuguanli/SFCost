@@ -540,7 +540,7 @@ def build_engines_bytecut(out_dir: Path) -> Path:
     eng_doc = json.loads((EXP_DIR / "engines_bytecut.json").read_text(encoding="utf-8"))
     hudi_doc = json.loads((EXP_DIR / "hudi_sfc_correlation.json").read_text(encoding="utf-8"))
 
-    fig, (ax_nyc, ax_tpc, ax_hc, ax_sp) = _make_aligned_2x2(left_x0=0.175, right_x1=0.985, wspace_frac=0.125)
+    fig, (ax_nyc, ax_tpc, ax_hc, ax_sp) = _make_aligned_2x2(left_x0=0.192, right_x1=0.985, wspace_frac=0.120)
 
     top_handles = [
         Line2D([], [], marker="o", color="0.25", linestyle="none", markersize=3.2, label="measured GB"),
@@ -646,7 +646,7 @@ def build_engines_bytecut(out_dir: Path) -> Path:
             for e_name, e_disp in (("hudi", "Hudi"), ("iceberg", "Iceb."), ("delta", "Delta")):
                 e_ys = [yy for (ek, _, _, _), yy in zip(rows_spec, ys) if ek == e_name]
                 ax.annotate(
-                    e_disp, xy=(-0.43, 0.5 * (e_ys[0] + e_ys[-1])),
+                    e_disp, xy=(-0.51, 0.5 * (e_ys[0] + e_ys[-1])),
                     xycoords=("axes fraction", "data"), rotation=90,
                     ha="center", va="center", fontsize=NOTE_PT - 0.85, fontweight="bold",
                     annotation_clip=False,
