@@ -1,56 +1,57 @@
 {
+  "mode": "full",
   "bmc_60_candidate_pool": {
-    "rows": 1500000,
+    "rows": 4000000,
     "rg_rows": 4096,
     "num_candidates": 60,
     "curves_per_pair": 20,
     "lbmc_patterns_per_pair": 17,
     "total_bound_violations_across_all_60": 0,
-    "one_scan_hist_ms": 18.76,
-    "score10_build_all_60_ms": 6470.81,
-    "samplesort_1pct_all_60_ms": 129.04,
+    "one_scan_hist_ms": 114.5,
+    "score10_build_all_60_ms": 21949.98,
+    "samplesort_1pct_all_60_ms": 481.75,
     "workloads": {
       "W1_isotropic_2D": {
         "candidates_evaluated": 60,
         "true_best_of_60": "pair1:HILBERT",
-        "true_best_rgs": 27316,
+        "true_best_rgs": 72209,
         "best_stock_curve_of_9": "pair1:HILBERT",
-        "best_stock_rgs": 27316,
+        "best_stock_rgs": 72209,
         "uneven_bmc_gain_over_stock_pct": 0.0,
         "Score_10_pick": "pair1:HILBERT",
-        "Score_10_picked_rgs": 27316,
+        "Score_10_picked_rgs": 72209,
         "Score_10_regret_pct": 0.0,
         "SampleSort_1pct_pick": "pair1:HILBERT",
         "SampleSort_1pct_regret_pct": 0.0,
-        "spearman_rho_across_60_candidates": 0.9997
+        "spearman_rho_across_60_candidates": 1.0
       },
       "W2_extreme_strip_20to1": {
         "candidates_evaluated": 60,
-        "true_best_of_60": "pair1:LINEAR",
-        "true_best_rgs": 26615,
+        "true_best_of_60": "pair1:LBMC_X4_Y1",
+        "true_best_rgs": 70420,
         "best_stock_curve_of_9": "pair1:LINEAR",
-        "best_stock_rgs": 26615,
-        "uneven_bmc_gain_over_stock_pct": 0.0,
-        "Score_10_pick": "pair1:LINEAR",
-        "Score_10_picked_rgs": 26615,
-        "Score_10_regret_pct": 0.0,
-        "SampleSort_1pct_pick": "pair1:LINEAR",
-        "SampleSort_1pct_regret_pct": 0.0,
-        "spearman_rho_across_60_candidates": 0.9999
+        "best_stock_rgs": 70668,
+        "uneven_bmc_gain_over_stock_pct": 0.35,
+        "Score_10_pick": "pair1:LBMC_X5_ZC5",
+        "Score_10_picked_rgs": 70430,
+        "Score_10_regret_pct": 0.014,
+        "SampleSort_1pct_pick": "pair1:LBMC_X5_ZC5",
+        "SampleSort_1pct_regret_pct": 0.014,
+        "spearman_rho_across_60_candidates": 0.9996
       },
       "W3_moderate_asymmetric_6to1": {
         "candidates_evaluated": 60,
         "true_best_of_60": "pair1:HILBERT",
-        "true_best_rgs": 29223,
+        "true_best_rgs": 77472,
         "best_stock_curve_of_9": "pair1:HILBERT",
-        "best_stock_rgs": 29223,
+        "best_stock_rgs": 77472,
         "uneven_bmc_gain_over_stock_pct": 0.0,
         "Score_10_pick": "pair1:HILBERT",
-        "Score_10_picked_rgs": 29223,
+        "Score_10_picked_rgs": 77472,
         "Score_10_regret_pct": 0.0,
         "SampleSort_1pct_pick": "pair1:HILBERT",
         "SampleSort_1pct_regret_pct": 0.0,
-        "spearman_rho_across_60_candidates": 0.9963
+        "spearman_rho_across_60_candidates": 0.9997
       }
     }
   },
@@ -289,8 +290,8 @@
     "rg_rows": 4096,
     "num_rgs": 977,
     "queries": 300,
-    "c_native_ut_median_us": 180.16,
-    "c_native_ut_median_ms": 0.1802,
+    "c_native_ut_median_us": 334.01,
+    "c_native_ut_median_ms": 0.334,
     "single_compacted_table": {
       "violations": 0,
       "mean_slack_ut_over_actual": 2.347,
@@ -303,5 +304,5 @@
       "mean_slack_ut_over_actual": 2.657
     }
   },
-  "elapsed_sec": 56.54
+  "elapsed_sec": 205.39
 }

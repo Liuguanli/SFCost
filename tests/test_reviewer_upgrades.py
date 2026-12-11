@@ -166,7 +166,7 @@ class ReviewerUpgradesTest(unittest.TestCase):
             import math
             from tools.rankspace_square_bound_poc import query_geometry
 
-            with tempfile.TemporaryDirectory() as ctmp:
+            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as ctmp:
                 cdll_cert, _, _ = compile_c_libs(Path(ctmp))
                 p_ut, ell_ut, rg_ut = 8, 5, 32
                 sh_ut = p_ut - ell_ut

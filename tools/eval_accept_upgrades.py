@@ -1615,7 +1615,8 @@ EXPORT int bench_hc_2d_alg1_vs_generic_dp(
         if (rc != SFC_OK) return -1;
         const uint64_t in_s = (x1 == 0 && y1 == 0) ? 1u : 0u;
         const uint64_t in_e = (x1 <= N - 1 && N - 1 < x2 && y1 == 0) ? 1u : 0u;
-        out_cl[i] = (X.words[0] + in_s + in_e) >> 1;
+        const uint64_t x_u64 = ((uint64_t)X.limb[1] << 32) | (uint64_t)X.limb[0];
+        out_cl[i] = (x_u64 + in_s + in_e) >> 1;
         tot_states += (uint64_t)st.states;
     }
     if (out_states) *out_states = tot_states;

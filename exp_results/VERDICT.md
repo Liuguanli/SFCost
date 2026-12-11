@@ -56,8 +56,8 @@
 - **PASS** -- Lemma 7 5-class bound verified (max straddle configs/depth=16), Lemma 8 ZC cut formula verified across p=[8, 10, 12, 14, 16]; Clustered 16:1 R-tree reads HC=59.26 vs STR=70.83; T=1->16 file skip 0.0%->87.38%
 
 ## 10. 60-Candidate Uneven-LBMC Pool, Safety-Multiplier SLA & C-Native Lakehouse U_t
-- **PASS** -- 60-candidate LBMC pool: 0 violations, max Score_10 regret=0.0% (Spearman rho>=0.9963); 10M HC SLA: U_pi recall=98.54% (0% breaches) vs zero-breach c*H-Unif recall=79.88% (c_min=5.04x); C-native lakehouse U_t: 0.1802 ms/query, recall=88.32% (0 violations)
+- **PASS** -- 60-candidate LBMC pool: 0 violations, max Score_10 regret=0.014% (Spearman rho>=0.9996); 10M HC SLA: U_pi recall=98.54% (0% breaches) vs zero-breach c*H-Unif recall=79.88% (c_min=5.04x); C-native lakehouse U_t: 0.334 ms/query, recall=88.32% (0 violations)
 
 ## 11. Physical Streaming Wall-Clock, Zero-I/O U_t Routing, BMTree [25] & ZSTD Calibration
-- **PASS** -- Physical stream wall-clock: Ours=73.308s (1.2x vs NoRewrite, 1.05x vs WAIR, 1.04x vs AutoLiquid); 0-I/O C U_t routing: 0.3486 ms (305.4x faster than cold footers, 0% breaches, 94.29% recall); BMTree shift excess=+4.92%; 0.25% ZSTD calibration: 31->31/36 0% regret
+- **PASS** -- Physical stream wall-clock: Ours=64.205s (1.08x vs NoRewrite, 0.94x vs WAIR, 0.95x vs AutoLiquid); 0-I/O C U_t routing: 0.2331 ms (320.0x faster than cold footers, 0% breaches, 94.29% recall); BMTree shift excess=+4.92%; 0.25% ZSTD calibration: 31->31/36 0% regret; Alg1 vs 2D-StateDP: 7.04x-23.39x (0 mismatches)
 
