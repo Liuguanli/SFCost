@@ -26,15 +26,15 @@
   <tr>
     <td width="33%" valign="top">
       <b>⚡ Sub-Microsecond O(p) Core</b><br>
-      <sub>Computes exact 2D Hilbert local cost in <b>1.2–3.2 µs</b> (up to <b>1,240,000× faster</b> than Lawder–King run enumeration at <i>p</i>=32, <b>843×</b> faster than Moore stepping, and practical up to <b>6D</b> via <b>&lt;0.009%</b> active-state sparsity) in checked 416-bit C11 arithmetic.</sub>
+      <sub>Computes exact 2D Hilbert local cost via a closed-form 8-counter walk in <b>0.89–4.0 µs</b> (<b>7.0–23.4× faster</b> than generic C11 2D state-DP, <b>1,240,000× faster</b> than Lawder–King enumeration at <i>p</i>=32, <b>843×</b> faster than Moore stepping, and practical up to <b>6D</b> via <b>&lt;0.009%</b> active-state sparsity) in checked 416-bit C11 arithmetic.</sub>
     </td>
     <td width="33%" valign="top">
       <b>🛡️ Zero-I/O Certified Bounds</b><br>
-      <sub>C-native <i>U</i><sub>π</sub>(<i>Q</i>; 𝓗) runs in <b>0.22–0.63 ms</b> with <b>0 violations across 351,360 R-tree searches</b> up to 62.2M records (<b>1.6–3.1×</b> mean slack vs. <b>96–691×</b> for RSR, <b>98.9%</b> SLA recall), while C <i>U</i><sub><i>t</i></sub>(<i>Q</i>; 𝓗) gates 64-file Parquet scans in <b>0.35 ms</b> with <b>0 metadata I/Os</b> (<b>305× faster</b> than cold footers, <b>0%</b> SLA breaches).</sub>
+      <sub>C-native <i>U</i><sub>π</sub>(<i>Q</i>; 𝓗) runs in <b>0.22–0.63 ms</b> with <b>0 violations across 351,360 R-tree searches</b> up to 62.2M records (<b>1.6–3.1×</b> mean slack vs. <b>96–691×</b> for RSR, <b>98.9%</b> SLA recall), while C <i>U</i><sub><i>t</i></sub>(<i>Q</i>; 𝓗) certifies 64-file Parquet scans in <b>0.23 ms</b> with <b>0 metadata I/Os</b> (<b>320× faster</b> than cold footers, <b>0%</b> SLA breaches).</sub>
     </td>
     <td width="34%" valign="top">
       <b>🚀 49%–93% Lakehouse Pruning</b><br>
-      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, 0.25% ZSTD <i>κ̂</i><sub>π</sub>, Δ𝓗, <i>N</i>→2<i>N</i> doubling) achieve <b>0% regret</b> across <b>1M–600M-row (SF1–SF100) Parquet</b> & <b>all 12/12 16 MB (0% maintenance regret on 31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake</b> runs (<b>1.7–27.2×</b> cold DuckDB, <b>1.2–5.8×</b> Spark SQL, <b>1.20×</b> physical streaming wall-clock).</sub>
+      <sub>Cut-aware block boxes (<i>V</i><sub>ℓ</sub>, Boolean <i>V</i><sub>∪</sub>, 0.25% ZSTD <i>κ̂</i><sub>π</sub>, Δ𝓗, <i>N</i>→2<i>N</i> doubling) achieve <b>0% regret</b> across <b>1M–600M-row (SF1–SF100) Parquet</b> & <b>all 12/12 16 MB (0% maintenance regret on 31/36 across 16–128 MB, 34/36 &lt;0.8%) Hudi, Iceberg, and Delta Lake</b> runs (<b>1.7–27.2×</b> cold DuckDB, <b>1.2–5.8×</b> Spark SQL, <b>1.1–4.9×</b> lower stream RG I/O & <b>−37.6%</b> disk stream SQL).</sub>
     </td>
   </tr>
 </table>
@@ -101,7 +101,7 @@
   <tr>
     <td align="center" width="50%">
       <img src="docs/assets/eval_scale_dynamic.png" width="98%" alt="SF1-100 Scale Crossover and D1-D2 Dynamic Maintenance"><br>
-      <sub><b>Scale Crossover & Dynamic Maintenance:</b> Full-width 168.4M NYC (1.68× SQL) & SF100 600M (2.23× SQL, 0% regret); 1.20× streaming wall-clock</sub>
+      <sub><b>Scale Crossover & Dynamic Maintenance:</b> Full-width 168.4M NYC (1.68× SQL) & SF100 600M (2.23× SQL, 0% regret); −37.6% stream cold SQL</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/eval_hudi_multidim.png" width="98%" alt="Hudi Q1-Q6 Archetypes, 4-Phase Shift, and d=1..6 Dilution"><br>
@@ -129,7 +129,7 @@
   <img src="docs/assets/polyglot-architecture.png" width="100%" alt="Why SFCost Uses Three Languages: C11 for Storage Kernels, Python for Analytics & DuckDB, Java for Spark & JVM Lakehouses">
 </p>
 
-- **C11 (`sfc_crossings_lib/csrc/`) → Native Storage Engines & Spatial Indexes:** Exact $O(p)$ carry/mask automata and checked 416-bit integer arithmetic (`1.2–3.2 µs` 2D Hilbert, `0.18–0.63 ms` zero-I/O query-admission certificates $U_\pi / U_t$, `305×` faster than cold 64-file Parquet footers) with zero runtime dependencies, ready to link directly into C/C++/Rust R-tree and B-tree kernels.
+- **C11 (`sfc_crossings_lib/csrc/`) → Native Storage Engines & Spatial Indexes:** Exact $O(p)$ carry/mask automata and checked 416-bit integer arithmetic (`0.89–4.0 µs` 2D Hilbert, `7.0–23.4×` faster than generic 2D state-DP; `0.22–0.63 ms` zero-I/O certificates $U_\pi / U_t$, `320×` faster than cold 64-file Parquet footers) with zero runtime dependencies, ready to link directly into C/C++/Rust R-tree and B-tree kernels.
 - **Python 3.9+ (`sfc_crossings` + `tools/`) → DuckDB, PyArrow & Data Science:** Binds the compiled C11 shared library via `ctypes` while exposing vectorized `count_many()` batches, direct Parquet footer inspection, cold OS-bypassed DuckDB SQL evaluation, and turnkey cross-OS benchmark suites.
 - **Java 11/17 (`sfc_layout_advisor/`) → Production JVM Lakehouses (`Spark` · `Hudi` · `Iceberg` · `Delta`):** Because Apache Spark, Hudi 1.2, Iceberg 1.12, and Delta Lake 4.4 execute natively on the JVM, running the two-pass quantile sketch and block-box scorer ($V_\ell, V_\cup, \Delta\mathcal{H}$) directly inside Spark executors avoids Python/JNI bridge overhead and requires **zero engine source-code patches** (`advisor-core` also ships as a zero-dependency Java 11 CLI JAR).
 
