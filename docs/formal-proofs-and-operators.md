@@ -67,13 +67,13 @@ and empty $1\times1$ query cell $Q=(2\sigma,\,2\sigma+1)$, standard MBR traversa
 
 ## 3. Formal Definitions of Section 5.3 Block-Box & Summary Operators
 
-Let a table batch contain $n_{\mathrm{key}}$ keyed rows partitioned into $n_t$ contiguous sorted units $u\in\{0,\ldots,n_t-1\}$ with row intervals $[r_u, r_{u+1})$, plus $z$ unkeyed-row units under `(A1)–(A3)`.
+Let a table batch contain $n_{\mathrm{key}}$ keyed rows partitioned into $M_t$ contiguous sorted units $u\in\{0,\ldots,M_t-1\}$ with row intervals $[r_u, r_{u+1})$, plus $z$ unkeyed-row units under `(A1)–(A3)`.
 
 1. **$d$-Dimensional & Uneven-BMC Sparse Block Boxes $V_\ell^{(d)}(\bar Q)$.**
    For any $d$-dimensional SFC or BMC $\pi$ allocating bit budgets $(b_1,\ldots,b_d)$ per prefix (uniformly $b_a=\ell$ for depth-$\ell$ ZC/HC, giving $2^{d\ell}$ blocks), each block $\beta$ is a contiguous key interval corresponding to a $d$-dimensional dyadic cell box $\mathrm{Box}(\beta)\subseteq\prod_{a=1}^d[0,2^{p_a})$. Recording only the $\mu\le n_{\mathrm{key}}$ nonempty blocks in a hash map, sorting those $\mu$ blocks by key prefix in $O(\mu\log\mu)$ time, taking prefix sums, and sweeping unit cuts $[r_u,r_{u+1})$ assigns each unit $u$ its $d$-dimensional block box $B_u=\mathrm{MBR}\{\mathrm{Box}(\beta):\text{nonempty }\beta\text{ meets }[r_u,r_{u+1})\}$. By the exact same containment argument as Theorem 5, every keyed row in $u$ lies inside $B_u$, so $A_t(\bar Q)+z\le V_\ell^{(d)}(\bar Q)+z$ with **zero false negatives**.
 2. **Disjunctive Boolean Union $V_\cup(\bigvee_{i=1}^r \varphi_i)$.**
    For a disjunction $\Phi=\bigvee_{i=1}^r \varphi_i$ with grid boxes $\bar Q_1,\ldots,\bar Q_r$, define
-   $$V_\cup(\Phi) = \bigl|\bigl\{u\in\{0,\ldots,n_t-1\} : \exists\,i\in\{1,\ldots,r\}\text{ s.t. } B_u\cap\bar Q_i\neq\emptyset\bigr\}\bigr|.$$
+   $$V_\cup(\Phi) = \bigl|\bigl\{u\in\{0,\ldots,M_t-1\} : \exists\,i\in\{1,\ldots,r\}\text{ s.t. } B_u\cap\bar Q_i\neq\emptyset\bigr\}\bigr|.$$
    *Soundness:* Any keyed unit $u$ retained by Parquet min/max evaluation on $\Phi$ satisfies $\varphi_i$'s min/max test for at least one disjunct $i$, so its cell box meets $\bar Q_i$, hence $B_u\cap\bar Q_i\neq\emptyset$. Thus $A_t(\Phi)+z\le V_\cup(\Phi)+z\le \sum_{i=1}^r V_\ell(\bar Q_i)+z$, eliminating multi-disjunct double counting.
 3. **Linear Summary Algebra (`ΔH`, `H_live`, and `N → 2N` Dyadic Coarsening).**
    Because the depth-$\ell$ block-count array $\mathcal H\in\mathbb{Z}_{\ge0}^{2^{d\ell}}$ is a linear count functional over fixed grid cells:
@@ -87,12 +87,12 @@ Let a table batch contain $n_{\mathrm{key}}$ keyed rows partitioned into $n_t$ c
 
 ## 4. Reproducibility Details of Dynamic Maintenance Baselines (`Section 6.5`)
 
-In `tools/eval_scale_and_dynamic.py` (`D1: 50-batch streaming micro-batches`, `40` queries/batch, symmetric `2.5×` RG read+sort+write rewrite weight, and `4`-batch minimum cooldown on online policies), all five policies start from the same initial sorted base table and process the exact same 50 micro-batches and query stream:
-- **`No_Rewrite`**: Appends each micro-batch as new unsorted delta RGs without reclustering (`WAF = 1.0`).
-- **`Periodic_Every_10`**: Runs full-table sort compaction every 10 micro-batches using the initial curve (`LEX`).
-- **`WAIR_Boundary_Incremental`** (following Liu et al., SIGMOD'26 [28]): Measures exact micro-partition min/max boundary-overlap ratios between base RGs and pending deltas after each batch and incrementally reclusters only overlapping boundary RGs plus pending unsorted deltas whenever the boundary-overlap ratio exceeds $\theta_{\mathrm{overlap}}=0.25$, keeping the active curve ordering.
-- **`AutoLiquid_Sampled_KD`** (following Nakandala et al., PVLDB'26 [31]): Maintains query-scan telemetry and runs a `5%` sampled KD-tree / candidate layout check every 5 batches (`advise_io_rgs` charged for sample reads), triggering full reclustering (switching to `HC` when optimal) once accumulated delta scan overhead reaches $2\times$ single-compaction rewrite cost.
-- **`Ours_DeltaH_Benefit_Gate`**: Updates $\mathcal H_t = \mathcal H_{t-1} + \Delta\mathcal H_t$ in RAM (`0` advise disk reads), evaluates all candidate curves $(\mathrm{LEX},\mathrm{ZC},\mathrm{HC})$ in `<2 ms` via $V_\ell$, and uses an online ski-rental gate that triggers compaction (switching curve when optimal) once cumulative excess scan RGs exceed $C_{\mathrm{rewrite}}$ (`13` compactions across 50 batches, `WAF = 18.5×`).
+In `tools/eval_scale_and_dynamic.py` (`D1: 50-batch streaming micro-batches`, `40` queries/batch, symmetric `2.5×` RG read+sort+write rewrite weight, and `4`-batch minimum cooldown on online policies), all five policies start from the same initial sorted base table and process the exact same 50 micro-batches and query stream in **strictly causal order** (at each epoch $t$, incoming queries execute *first* against the current physical state; observed telemetry then updates counters and may trigger background compaction for future epochs $t+1,\ldots,49$):
+- **`No_Rewrite`**: Appends each micro-batch as new unsorted delta RGs without reclustering (`146.0k` total RGs, `WAF = 1.0`).
+- **`Periodic_Every_10`**: Runs full-table sort compaction every 10 micro-batches using the initial curve (`LEX`, `63.3k` total RGs).
+- **`WAIR_Boundary_Incremental`** (rule-based emulation following Liu et al., SIGMOD'26 [28]): Measures exact micro-partition min/max boundary-overlap ratios between base RGs and pending deltas after each batch and incrementally reclusters only overlapping boundary RGs plus pending unsorted deltas whenever the boundary-overlap ratio exceeds $\theta_{\mathrm{overlap}}=0.25$ (`47.1k` total RGs).
+- **`AutoLiquid_Sampled_KD`** (rule-based emulation following Nakandala et al., PVLDB'26 [31]): Maintains post-query scan telemetry and runs a `5%` sampled KD-tree / candidate layout check every 5 batches (`advise_io_rgs` charged for sample reads), triggering full reclustering (switching to `HC` when optimal) once accumulated delta scan overhead reaches $2\times$ single-compaction rewrite cost (`40.4k` total RGs).
+- **`Ours_DeltaH_Benefit_Gate`**: Updates $\mathcal H_t = \mathcal H_{t-1} + \Delta\mathcal H_t$ in RAM (`0` advise disk reads), evaluates all candidate curves $(\mathrm{LEX},\mathrm{ZC},\mathrm{HC})$ via $V_\ell$, and uses a strictly causal online ski-rental gate that triggers background compaction for subsequent epochs once observed cumulative excess scan RGs exceed $C_{\mathrm{rewrite}}$ (`37.5k` total RGs, `13` compactions, `WAF = 18.5×`).
 
 ---
 

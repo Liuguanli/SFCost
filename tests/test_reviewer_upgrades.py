@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.eval_accept_upgrades import LearnedBMTree2D
+from tools.eval_accept_upgrades import _GENERIC_DP_BENCH_C
 from tools.eval_c_cert_and_dims import (
     compile_c_libs, fast_curve_tables, find_c_compiler, pack_histogram_pyramid, verify_c_rect_costs_exact,
 )
@@ -152,14 +152,39 @@ class ReviewerUpgradesTest(unittest.TestCase):
             self.assertTrue(bool(np.all(pb[:, 2] >= ab[:, 2])))
             self.assertTrue(bool(np.all(pb[:, 3] >= ab[:, 3])))
 
-        # Verify LearnedBMTree2D forms an exact bijection over all 2^(2p) grid cells
-        gx4, gy4 = np.meshgrid(np.arange(16, dtype=np.int64), np.arange(16, dtype=np.int64), indexing="ij")
-        bmt = LearnedBMTree2D(bits=4, split_depth=4)
-        bmt.fit(gx4.ravel(), gy4.ravel(), [(2, 3, 7, 12), (8, 1, 15, 6)])
-        bm_k = bmt.encode(gx4.ravel(), gy4.ravel())
-        self.assertEqual(len(np.unique(bm_k)), 256)
-        self.assertEqual(int(bm_k.min()), 0)
-        self.assertEqual(int(bm_k.max()), 255)
+        # Verify stack-only 64-bit C11 Lean 2D Flat-Array Quadtree State-DP matches Algorithm 1 across p <= 32
+        if find_c_compiler() is not None:
+            import ctypes
+            import subprocess
+            cc = find_c_compiler()
+            csrc_dir = Path(__file__).resolve().parents[1] / "sfc_crossings_lib" / "csrc"
+            csrc_files = [str(csrc_dir / fn) for fn in ("wideint.c", "bmc.c", "hilbert_2d.c", "hilbert_nd.c", "sfc_crossings.c")]
+            td_kw_dp = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
+            with tempfile.TemporaryDirectory(**td_kw_dp) as dptmp:
+                dp_c = Path(dptmp) / "dp2d_test.c"
+                dp_c.write_text(_GENERIC_DP_BENCH_C, encoding="utf-8")
+                is_win = sys.platform == "win32"
+                ext = ".dll" if is_win else ".so"
+                flags = ["-O3", "-std=c11", "-I", str(csrc_dir), "-shared"] + ([] if is_win else ["-fPIC"])
+                dp_so = Path(dptmp) / f"dp2d_test{ext}"
+                subprocess.run([cc, *flags, "-o", str(dp_so), str(dp_c), *csrc_files], check=True)
+                dplib = ctypes.CDLL(str(dp_so))
+                dplib.bench_hc_2d_alg1_vs_generic_dp.argtypes = [
+                    ctypes.c_uint, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p,
+                ]
+                dplib.bench_hc_2d_alg1_vs_generic_dp.restype = ctypes.c_int
+                for p_test in (4, 8, 16, 24, 32):
+                    side_t = 1 << p_test
+                    x1 = rng.integers(0, side_t - 1, size=64, dtype=np.uint64)
+                    y1 = rng.integers(0, side_t - 1, size=64, dtype=np.uint64)
+                    x2 = np.minimum(side_t, x1 + rng.integers(1, max(2, side_t // 4), size=64, dtype=np.uint64))
+                    y2 = np.minimum(side_t, y1 + rng.integers(1, max(2, side_t // 4), size=64, dtype=np.uint64))
+                    q_dp = np.ascontiguousarray(np.column_stack([x1, y1, x2, y2]), dtype=np.uint64)
+                    out0 = np.empty(64, dtype=np.uint64)
+                    out1 = np.empty(64, dtype=np.uint64)
+                    self.assertEqual(dplib.bench_hc_2d_alg1_vs_generic_dp(p_test, q_dp.ctypes.data, 64, 0, out0.ctypes.data, None), 0)
+                    self.assertEqual(dplib.bench_hc_2d_alg1_vs_generic_dp(p_test, q_dp.ctypes.data, 64, 1, out1.ctypes.data, None), 0)
+                    np.testing.assert_array_equal(out0, out1)
 
         # Verify C11 cert_ut_parquet_batch matches Python Theorem-4 U_t bit-for-bit on multi-row Parquet cells
         if find_c_compiler() is not None:

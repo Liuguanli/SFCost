@@ -231,7 +231,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 3.12,
       "sqlSpeedupVsAsIs": 3.57,
-      "breakEvenQueries": 62
+      "breakEvenQueries": 67,
+      "singleMethodBreakEvenQueries": 62
     },
     {
       "engine": "hudi",
@@ -279,7 +280,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 3.4,
       "sqlSpeedupVsAsIs": 3.53,
-      "breakEvenQueries": 76
+      "breakEvenQueries": 81,
+      "singleMethodBreakEvenQueries": 76
     },
     {
       "engine": "hudi",
@@ -327,7 +329,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 3.03,
       "sqlSpeedupVsAsIs": 3.53,
-      "breakEvenQueries": 81
+      "breakEvenQueries": 86,
+      "singleMethodBreakEvenQueries": 81
     },
     {
       "engine": "hudi",
@@ -375,7 +378,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 3.01,
       "sqlSpeedupVsAsIs": 3.47,
-      "breakEvenQueries": 98
+      "breakEvenQueries": 104,
+      "singleMethodBreakEvenQueries": 98
     },
     {
       "engine": "hudi",
@@ -423,7 +427,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 3.29,
       "sqlSpeedupVsAsIs": 3.43,
-      "breakEvenQueries": 88
+      "breakEvenQueries": 92,
+      "singleMethodBreakEvenQueries": 88
     },
     {
       "engine": "hudi",
@@ -471,7 +476,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 3.34,
       "sqlSpeedupVsAsIs": 3.12,
-      "breakEvenQueries": 112
+      "breakEvenQueries": 116,
+      "singleMethodBreakEvenQueries": 112
     },
     {
       "engine": "hudi",
@@ -519,7 +525,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 3.59,
       "sqlSpeedupVsAsIs": 3.18,
-      "breakEvenQueries": 27
+      "breakEvenQueries": 32,
+      "singleMethodBreakEvenQueries": 27
     },
     {
       "engine": "hudi",
@@ -567,7 +574,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 3.21,
       "sqlSpeedupVsAsIs": 3.39,
-      "breakEvenQueries": 35
+      "breakEvenQueries": 40,
+      "singleMethodBreakEvenQueries": 35
     },
     {
       "engine": "hudi",
@@ -615,7 +623,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 2.73,
       "sqlSpeedupVsAsIs": 3.22,
-      "breakEvenQueries": 40
+      "breakEvenQueries": 46,
+      "singleMethodBreakEvenQueries": 40
     },
     {
       "engine": "hudi",
@@ -663,7 +672,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 2.51,
       "sqlSpeedupVsAsIs": 3.09,
-      "breakEvenQueries": 59
+      "breakEvenQueries": 65,
+      "singleMethodBreakEvenQueries": 59
     },
     {
       "engine": "hudi",
@@ -711,7 +721,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 3.11,
       "sqlSpeedupVsAsIs": 3.07,
-      "breakEvenQueries": 56
+      "breakEvenQueries": 61,
+      "singleMethodBreakEvenQueries": 56
     },
     {
       "engine": "hudi",
@@ -759,7 +770,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 2.73,
       "sqlSpeedupVsAsIs": 3.32,
-      "breakEvenQueries": 61
+      "breakEvenQueries": 65,
+      "singleMethodBreakEvenQueries": 61
     },
     {
       "engine": "hudi",
@@ -852,7 +864,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 4.89,
       "sqlSpeedupVsAsIs": 21.87,
-      "breakEvenQueries": 52
+      "breakEvenQueries": 57,
+      "singleMethodBreakEvenQueries": 52
     },
     {
       "engine": "hudi",
@@ -900,7 +913,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 5.82,
       "sqlSpeedupVsAsIs": 20.65,
-      "breakEvenQueries": 58
+      "breakEvenQueries": 64,
+      "singleMethodBreakEvenQueries": 58
     },
     {
       "engine": "hudi",
@@ -948,7 +962,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 5.0,
       "sqlSpeedupVsAsIs": 20.63,
-      "breakEvenQueries": 69
+      "breakEvenQueries": 74,
+      "singleMethodBreakEvenQueries": 69
     },
     {
       "engine": "hudi",
@@ -996,7 +1011,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 4.98,
       "sqlSpeedupVsAsIs": 21.47,
-      "breakEvenQueries": 87
+      "breakEvenQueries": 94,
+      "singleMethodBreakEvenQueries": 87
     },
     {
       "engine": "hudi",
@@ -1044,7 +1060,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 4.98,
       "sqlSpeedupVsAsIs": 18.84,
-      "breakEvenQueries": 88
+      "breakEvenQueries": 93,
+      "singleMethodBreakEvenQueries": 88
     },
     {
       "engine": "hudi",
@@ -1092,7 +1109,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 4.82,
       "sqlSpeedupVsAsIs": 20.19,
-      "breakEvenQueries": 94
+      "breakEvenQueries": 100,
+      "singleMethodBreakEvenQueries": 94
     },
     {
       "engine": "hudi",
@@ -1140,7 +1158,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 4.68,
       "sqlSpeedupVsAsIs": 13.46,
-      "breakEvenQueries": 23
+      "breakEvenQueries": 26,
+      "singleMethodBreakEvenQueries": 23
     },
     {
       "engine": "hudi",
@@ -1188,7 +1207,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 5.02,
       "sqlSpeedupVsAsIs": 13.09,
-      "breakEvenQueries": 30
+      "breakEvenQueries": 33,
+      "singleMethodBreakEvenQueries": 30
     },
     {
       "engine": "hudi",
@@ -1236,7 +1256,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 4.77,
       "sqlSpeedupVsAsIs": 12.05,
-      "breakEvenQueries": 37
+      "breakEvenQueries": 41,
+      "singleMethodBreakEvenQueries": 37
     },
     {
       "engine": "hudi",
@@ -1284,7 +1305,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 4.21,
       "sqlSpeedupVsAsIs": 12.41,
-      "breakEvenQueries": 44
+      "breakEvenQueries": 48,
+      "singleMethodBreakEvenQueries": 44
     },
     {
       "engine": "hudi",
@@ -1332,7 +1354,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 4.24,
       "sqlSpeedupVsAsIs": 12.04,
-      "breakEvenQueries": 47
+      "breakEvenQueries": 50,
+      "singleMethodBreakEvenQueries": 47
     },
     {
       "engine": "hudi",
@@ -1380,7 +1403,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 4.11,
       "sqlSpeedupVsAsIs": 12.52,
-      "breakEvenQueries": 48
+      "breakEvenQueries": 52,
+      "singleMethodBreakEvenQueries": 48
     },
     {
       "engine": "iceberg",
@@ -1473,7 +1497,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.61,
       "sqlSpeedupVsAsIs": 4.17,
-      "breakEvenQueries": 24
+      "breakEvenQueries": 26,
+      "singleMethodBreakEvenQueries": 24
     },
     {
       "engine": "iceberg",
@@ -1521,7 +1546,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 2.13,
       "sqlSpeedupVsAsIs": 3.83,
-      "breakEvenQueries": 12
+      "breakEvenQueries": 12,
+      "singleMethodBreakEvenQueries": 12
     },
     {
       "engine": "iceberg",
@@ -1569,7 +1595,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.63,
       "sqlSpeedupVsAsIs": 3.36,
-      "breakEvenQueries": 10
+      "breakEvenQueries": 10,
+      "singleMethodBreakEvenQueries": 10
     },
     {
       "engine": "iceberg",
@@ -1617,7 +1644,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.61,
       "sqlSpeedupVsAsIs": 3.97,
-      "breakEvenQueries": 24
+      "breakEvenQueries": 28,
+      "singleMethodBreakEvenQueries": 24
     },
     {
       "engine": "iceberg",
@@ -1665,7 +1693,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.35,
       "sqlSpeedupVsAsIs": 3.56,
-      "breakEvenQueries": 30
+      "breakEvenQueries": 33,
+      "singleMethodBreakEvenQueries": 30
     },
     {
       "engine": "iceberg",
@@ -1713,7 +1742,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.73,
       "sqlSpeedupVsAsIs": 3.88,
-      "breakEvenQueries": 27
+      "breakEvenQueries": 30,
+      "singleMethodBreakEvenQueries": 27
     },
     {
       "engine": "iceberg",
@@ -1761,7 +1791,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 2.02,
       "sqlSpeedupVsAsIs": 3.84,
-      "breakEvenQueries": 11
+      "breakEvenQueries": 13,
+      "singleMethodBreakEvenQueries": 11
     },
     {
       "engine": "iceberg",
@@ -1809,7 +1840,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.64,
       "sqlSpeedupVsAsIs": 3.52,
-      "breakEvenQueries": 13
+      "breakEvenQueries": 15,
+      "singleMethodBreakEvenQueries": 13
     },
     {
       "engine": "iceberg",
@@ -1857,7 +1889,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.75,
       "sqlSpeedupVsAsIs": 3.8,
-      "breakEvenQueries": 16
+      "breakEvenQueries": 17,
+      "singleMethodBreakEvenQueries": 16
     },
     {
       "engine": "iceberg",
@@ -1950,7 +1983,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.81,
       "sqlSpeedupVsAsIs": 26.22,
-      "breakEvenQueries": 23
+      "breakEvenQueries": 23,
+      "singleMethodBreakEvenQueries": 23
     },
     {
       "engine": "iceberg",
@@ -1998,7 +2032,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 2.39,
       "sqlSpeedupVsAsIs": 25.49,
-      "breakEvenQueries": 11
+      "breakEvenQueries": 11,
+      "singleMethodBreakEvenQueries": 11
     },
     {
       "engine": "iceberg",
@@ -2046,7 +2081,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.74,
       "sqlSpeedupVsAsIs": 21.07,
-      "breakEvenQueries": 10
+      "breakEvenQueries": 9,
+      "singleMethodBreakEvenQueries": 10
     },
     {
       "engine": "iceberg",
@@ -2094,7 +2130,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.76,
       "sqlSpeedupVsAsIs": 26.25,
-      "breakEvenQueries": 22
+      "breakEvenQueries": 24,
+      "singleMethodBreakEvenQueries": 22
     },
     {
       "engine": "iceberg",
@@ -2142,7 +2179,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.62,
       "sqlSpeedupVsAsIs": 26.07,
-      "breakEvenQueries": 33
+      "breakEvenQueries": 34,
+      "singleMethodBreakEvenQueries": 33
     },
     {
       "engine": "iceberg",
@@ -2190,7 +2228,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.62,
       "sqlSpeedupVsAsIs": 24.88,
-      "breakEvenQueries": 34
+      "breakEvenQueries": 36,
+      "singleMethodBreakEvenQueries": 34
     },
     {
       "engine": "iceberg",
@@ -2238,7 +2277,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 2.63,
       "sqlSpeedupVsAsIs": 25.23,
-      "breakEvenQueries": 11
+      "breakEvenQueries": 12,
+      "singleMethodBreakEvenQueries": 11
     },
     {
       "engine": "iceberg",
@@ -2286,7 +2326,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 2.42,
       "sqlSpeedupVsAsIs": 24.46,
-      "breakEvenQueries": 16
+      "breakEvenQueries": 17,
+      "singleMethodBreakEvenQueries": 16
     },
     {
       "engine": "iceberg",
@@ -2334,7 +2375,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.9,
       "sqlSpeedupVsAsIs": 24.12,
-      "breakEvenQueries": 21
+      "breakEvenQueries": 22,
+      "singleMethodBreakEvenQueries": 21
     },
     {
       "engine": "delta",
@@ -2427,7 +2469,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.12,
       "sqlSpeedupVsAsIs": 1.15,
-      "breakEvenQueries": 285
+      "breakEvenQueries": 325,
+      "singleMethodBreakEvenQueries": 285
     },
     {
       "engine": "delta",
@@ -2475,7 +2518,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.11,
       "sqlSpeedupVsAsIs": 1.08,
-      "breakEvenQueries": 504
+      "breakEvenQueries": 581,
+      "singleMethodBreakEvenQueries": 504
     },
     {
       "engine": "delta",
@@ -2523,7 +2567,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.22,
       "sqlSpeedupVsAsIs": 3.75,
-      "breakEvenQueries": 65
+      "breakEvenQueries": 72,
+      "singleMethodBreakEvenQueries": 65
     },
     {
       "engine": "delta",
@@ -2571,7 +2616,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.51,
       "sqlSpeedupVsAsIs": 4.0,
-      "breakEvenQueries": 54
+      "breakEvenQueries": 61,
+      "singleMethodBreakEvenQueries": 54
     },
     {
       "engine": "delta",
@@ -2619,7 +2665,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 0.87,
       "sqlSpeedupVsAsIs": 1.44,
-      "breakEvenQueries": 110
+      "breakEvenQueries": 124,
+      "singleMethodBreakEvenQueries": 110
     },
     {
       "engine": "delta",
@@ -2667,7 +2714,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 0.92,
       "sqlSpeedupVsAsIs": 1.66,
-      "breakEvenQueries": 79
+      "breakEvenQueries": 92,
+      "singleMethodBreakEvenQueries": 79
     },
     {
       "engine": "delta",
@@ -2715,7 +2763,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.41,
       "sqlSpeedupVsAsIs": 3.62,
-      "breakEvenQueries": 46
+      "breakEvenQueries": 53,
+      "singleMethodBreakEvenQueries": 46
     },
     {
       "engine": "delta",
@@ -2763,7 +2812,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.46,
       "sqlSpeedupVsAsIs": 3.91,
-      "breakEvenQueries": 45
+      "breakEvenQueries": 51,
+      "singleMethodBreakEvenQueries": 45
     },
     {
       "engine": "delta",
@@ -2952,7 +3002,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.99,
       "sqlSpeedupVsAsIs": 18.1,
-      "breakEvenQueries": 57
+      "breakEvenQueries": 61,
+      "singleMethodBreakEvenQueries": 57
     },
     {
       "engine": "delta",
@@ -3000,7 +3051,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.92,
       "sqlSpeedupVsAsIs": 15.54,
-      "breakEvenQueries": 51
+      "breakEvenQueries": 56,
+      "singleMethodBreakEvenQueries": 51
     },
     {
       "engine": "delta",
@@ -3048,7 +3100,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.71,
       "sqlSpeedupVsAsIs": 2.03,
-      "breakEvenQueries": 74
+      "breakEvenQueries": 83,
+      "singleMethodBreakEvenQueries": 74
     },
     {
       "engine": "delta",
@@ -3096,7 +3149,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.53,
       "sqlSpeedupVsAsIs": 1.41,
-      "breakEvenQueries": 125
+      "breakEvenQueries": 140,
+      "singleMethodBreakEvenQueries": 125
     },
     {
       "engine": "delta",
@@ -3144,7 +3198,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.97,
       "sqlSpeedupVsAsIs": 16.47,
-      "breakEvenQueries": 42
+      "breakEvenQueries": 47,
+      "singleMethodBreakEvenQueries": 42
     },
     {
       "engine": "delta",
@@ -3192,7 +3247,8 @@
       },
       "sparkNativeSpeedupVsAsIs": 1.95,
       "sqlSpeedupVsAsIs": 13.96,
-      "breakEvenQueries": 41
+      "breakEvenQueries": 46,
+      "singleMethodBreakEvenQueries": 41
     }
   ]
 }

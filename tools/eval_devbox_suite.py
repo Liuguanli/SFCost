@@ -1066,7 +1066,10 @@ def run_parquet_multicol(
             ut_cal[cand_id] = float(np.sum(ut_arr[cal_idx]))
         _record_selector("Cert_U_t", ut_cal, (time.perf_counter() - t_ut) * 1000.0)
 
-        # (c) Pure SFC Cost metrics: RG-scale C_L(Q^(t_RG)), fine-grid C_L(Qbar), and fine-grid Crossings X(Qbar)
+        # (c) Pure SFC Cost metrics: RG-scale C_L(Q^(t_RG)), fine-grid C_L(Qbar), and fine-grid Crossings X(Qbar).
+        # Note: When a query does not filter pair (ca, cb), its grid box on (ca, cb) is [0, N)^2 with C_L = 1
+        # single full-table run (cross-pair degeneracy), whereas even within a single filtered pair, pure C_L
+        # ignores finite-RG run absorption (e.g., picking HILBERT over LINEAR on SF10 ship_receipt -> 2.16x slower SQL).
         for metric_name in ("RG_Scale_SFC_CL", "Fine_SFC_CL", "Crossings_X"):
             t_s = time.perf_counter()
             m_cal: Dict[str, float] = {}
@@ -1862,10 +1865,31 @@ def run_engines_bytecut(workspace: Path, paths: Dict[str, Path], mode: str,
                     as_is["heldOutSqlSec"] / max(1e-6, r["heldOutSqlSec"]), 2
                 )
                 saved_ms = as_is["heldOutMeanSqlMs"] - r["heldOutMeanSqlMs"]
-                overhead_ms = float((r.get("adviseMs") or 0) + (r.get("applyMs") or 0))
-                r["breakEvenQueries"] = int(math.ceil(overhead_ms / saved_ms)) if saved_ms > 0.01 else None
+                single_overhead_ms = float((r.get("adviseMs") or 0) + (r.get("applyMs") or 0))
+                sel_match = next(
+                    (
+                        s for s in selections
+                        if s.get("engine") == r.get("engine")
+                        and s.get("dataset") == ds_name
+                        and s.get("tasks") == r.get("tasks")
+                    ),
+                    None,
+                )
+                pool_advise_ms = (
+                    float(sel_match["adviseMs"])
+                    if sel_match is not None and sel_match.get("adviseMs") is not None
+                    else sum(
+                        float(x.get("adviseMs") or 0)
+                        for x in ds_rows
+                        if x.get("engine") == r.get("engine") and x.get("tasks") == r.get("tasks")
+                    )
+                )
+                full_pool_overhead_ms = pool_advise_ms + float(r.get("applyMs") or 0)
+                r["singleMethodBreakEvenQueries"] = int(math.ceil(single_overhead_ms / saved_ms)) if saved_ms > 0.01 else None
+                r["breakEvenQueries"] = int(math.ceil(full_pool_overhead_ms / saved_ms)) if saved_ms > 0.01 else None
             else:
                 r["sqlSpeedupVsAsIs"] = None
+                r["singleMethodBreakEvenQueries"] = None
                 r["breakEvenQueries"] = None
 
         if len(ds_rows) >= 2:
@@ -2266,28 +2290,32 @@ def generate_verdict() -> str:
     acc_path = SYNC_DIR / "accept_upgrades.json"
     if acc_path.exists():
         acc = json.loads(acc_path.read_text(encoding="utf-8"))
-        lines.append("## 11. Zero-I/O C U_t Certification, Greedy-BMTree [25] & 2D State-DP vs. Alg 1")
+        lines.append("## 11. Zero-I/O Pre-Materialization & Cold-Start C U_t + 2D State-DP vs. Alg 1")
         ut_rt = acc["zero_io_ut_admission_and_routing"]
-        bmt = acc["learned_bmtree_comparison"]
         ut_g = ut_rt["gates"]["Ours_C_Native_Ut_O_p"]
         dp2d = acc.get("generic_2d_state_dp_vs_alg1", {})
         ok_acc = (
             ut_g["bound_violations"] == 0
             and ut_g["sla_breach_count"] == 0
-            and bmt["dynamic_4x_expansion_and_shift"]["Score_10_regret_pct"] <= 5.0
             and dp2d.get("exact_mismatches_total", 0) == 0
         )
         dp_txt = ""
         if dp2d and dp2d.get("rows"):
             spds = [r["alg1_speedup_over_state_dp"] for r in dp2d["rows"]]
-            dp_txt = f"; Alg1 vs 2D-StateDP: {min(spds)}x-{max(spds)}x (0 mismatches)"
+            if "alg1_speedup_over_lean_2d_dp" in dp2d["rows"][0]:
+                lspds = [r["alg1_speedup_over_lean_2d_dp"] for r in dp2d["rows"]]
+                dp_txt = (
+                    f"; Alg1 vs Lean-2D-ArrayDP: {min(lspds)}x-{max(lspds)}x, "
+                    f"vs Hash-StateDP: {min(spds)}x-{max(spds)}x (0 mismatches)"
+                )
+            else:
+                dp_txt = f"; Alg1 vs Hash-StateDP: {min(spds)}x-{max(spds)}x (0 mismatches)"
         det_acc = (
             f"0-I/O C U_t certification: {ut_g['admission_latency_ms']} ms "
-            f"({ut_rt['c_ut_speedup_over_cold_nvme_footers']}x faster than cold footers, 0% breaches, {ut_g['safe_interactive_recall_pct']}% recall); "
-            f"Stock HC vs Greedy-BMTree static: {bmt['static_workload']['stock_gap_vs_bmtree_pct']}% RGs, "
-            f"shift excess=+{bmt['dynamic_4x_expansion_and_shift']['frozen_bmtree_excess_over_ours_pct']}%{dp_txt}"
+            f"({ut_rt['c_ut_speedup_over_cold_nvme_footers']}x faster than cold footers, "
+            f"0% breaches, {ut_g['safe_interactive_recall_pct']}% recall){dp_txt}"
         )
-        checks.append(("Zero-I/O C U_t, Greedy-BMTree & 2D State-DP", ok_acc, det_acc))
+        checks.append(("Zero-I/O C U_t & 2D State-DP vs. Alg 1", ok_acc, det_acc))
         lines.append(f"- **{'PASS' if ok_acc else 'CHECK'}** -- {det_acc}")
         lines.append("")
 
@@ -2316,6 +2344,7 @@ ALL_STAGES = (
     "engines_rg_sweep",
     "hudi_workloads",
     "scale_dynamic",
+    "d1_causal",
     "r2_proofs_str",
     "r2_bmc_sla",
     "accept_upgrades",
@@ -2386,6 +2415,7 @@ def main() -> None:
         "engines_rg_sweep": SYNC_DIR / "engines_rg_sweep.json",
         "hudi_workloads": SYNC_DIR / "hudi_workloads.json",
         "scale_dynamic": SYNC_DIR / "scale_dynamic_multidim.json",
+        "d1_causal": SYNC_DIR / "scale_dynamic_multidim.json",
         "r2_proofs_str": SYNC_DIR / "r2_proofs_and_str.json",
         "r2_bmc_sla": SYNC_DIR / "r2_bmc_pool_and_sla.json",
         "accept_upgrades": SYNC_DIR / "accept_upgrades.json",
@@ -2445,6 +2475,9 @@ def main() -> None:
     if _should_run("scale_dynamic"):
         from tools.eval_scale_and_dynamic import run_all_scale_and_dynamic
         run_all_scale_and_dynamic(ws, nyc_parquet=paths["nyc"], mode=args.mode, out_dir=SYNC_DIR, offline=args.offline)
+    elif _should_run("d1_causal"):
+        from tools.eval_scale_and_dynamic import run_only_d1_update
+        run_only_d1_update(ws, mode=args.mode, out_dir=SYNC_DIR)
 
     if _should_run("r2_proofs_str"):
         from tools.eval_r2_proofs_and_str import run_r2_proofs_and_str

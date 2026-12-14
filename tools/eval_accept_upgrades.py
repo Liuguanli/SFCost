@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Focused Algorithmic & Online-Admission Benchmarks (Section 6.2 & 6.3).
+"""Focused Algorithmic & Pre-Materialization / Cold-Start Admission Benchmarks (§6.2 & §6.3).
 
-Produces ``exp_results/accept_upgrades.json`` containing three self-contained modules:
+Produces ``exp_results/accept_upgrades.json`` containing two self-contained modules:
   1. ``zero_io_ut_admission_and_routing``:
      Closes the loop between Section 3's O(p) C11 Hilbert/Z-Order automaton and Section 5-6 Lakehouses:
-     benchmarks zero-metadata-I/O query certification & DuckDB-vs-Spark routing via C-native U_t(Q; H)
-     (0.23 ms, 0 disk/footer reads, 0% SLA breaches) against cold 64-file Parquet footer parsing and
-     H-Unif / TS96 heuristics on a real 64-file ZSTD Parquet table.
-  2. ``learned_bmtree_comparison``:
-     Comparison against a top-down greedy Bit-Merging Tree proxy (following BMTree, SIGMOD'23 [25])
-     across native Hudi/Iceberg/Delta compatibility, static 2D pruning, and 4x domain-expansion + shift.
-  3. ``generic_2d_state_dp_vs_alg1``:
-     C11 head-to-head benchmark of generic O(p) 2D quadtree state memoization (Section 3.5 at d=2) vs.
-     our hash-free single-scale 8-counter Algorithm 1 across p in {8..32} (0 mismatches).
+     benchmarks C-native U_t(Q; H) across (a) unwritten 9-candidate pre-materialization SLA screening
+     (where RG footers and 32 KB cached RG bounds do not exist yet) and (b) cold-start 64-file tables
+     (alongside a warm 32 KB in-memory Cached_RG_MinMax_RAM baseline after footer hydration, plus
+     H-Unif / TS96 heuristics).
+  2. ``generic_2d_state_dp_vs_alg1``:
+     C11 head-to-head benchmark comparing our hash-free single-scale 8-register Algorithm 1 against:
+     (a) a lean stack-only 64-bit 2D flat-array quadtree state-DP (``st2d_t cur[128]``, 0 heap, 0 hash,
+         0 bignums), and
+     (b) general-d hash-table quadtree state memoization (Section 3.5 specialized to d=2),
+     across p in {8..32} with 0 mismatches.
 """
 from __future__ import annotations
 
@@ -340,14 +341,52 @@ def run_zero_io_ut_online_routing(
         cold_footer_med_ms = round(float(np.median(cold_footer_ms_samples)), 2)
         c_ms = (c_ut_us_median / 1e3) if c_ut_us_median is not None else 0.18
 
+        # 4. Warm 32 KB In-Memory Cached RG Min/Max Baseline (available ONLY after 1 layout is materialized & opened!)
+        rg_arr = np.asarray(all_rgs_bounds, dtype=np.float64)  # shape (1024, 4) = 32 KB
+        ram_samples_ms: List[float] = []
+        for _ in range(9):
+            tr0 = time.perf_counter_ns()
+            for ulo, uhi, vlo, vhi in queries_uv:
+                _ = int(np.count_nonzero(
+                    (rg_arr[:, 1] >= ulo) & (rg_arr[:, 0] <= uhi) & (rg_arr[:, 3] >= vlo) & (rg_arr[:, 2] <= vhi)
+                ))
+            ram_samples_ms.append((time.perf_counter_ns() - tr0) / 1e6 / n_queries)
+        cached_rg_ram_ms = round(float(np.median(ram_samples_ms)), 4)
+
+        # 5. Pre-Materialization 9-Candidate Screening (3 column pairs x {LEX, ZC, HC}) BEFORE writing any file!
+        #    Cached_RG_MinMax_RAM and Parquet footers cannot exist before sorting & materializing candidate layouts.
+        pre_mat_9cand_total_ms: Optional[float] = None
+        if find_c_compiler() is not None:
+            with tempfile.TemporaryDirectory(**td_kw) as c_tmp2:
+                cdll_c2, _, _ = compile_c_libs(Path(c_tmp2))
+                pref_c2 = np.ascontiguousarray(pref, dtype=np.int64)
+                rects_a2 = np.ascontiguousarray(qbars, dtype=np.int64)
+                out_tmp = np.empty(n_queries, dtype=np.int64)
+                ws2 = cdll_c2.cert_workspace_create(ell)
+                try:
+                    t9_samples = []
+                    for _ in range(7):
+                        t9_0 = time.perf_counter_ns()
+                        for _pair_idx in range(3):
+                            for curve_id in (0, 1, 2):
+                                cdll_c2.cert_ut_parquet_batch_ws(
+                                    ws2, bits, 1 if curve_id == 1 else 0, ell,
+                                    pref_c2.ctypes.data, rg_rows, num_rgs_total,
+                                    rects_a2.ctypes.data, n_queries, out_tmp.ctypes.data,
+                                )
+                        t9_samples.append((time.perf_counter_ns() - t9_0) / 1e6)
+                    pre_mat_9cand_total_ms = round(float(np.median(t9_samples)), 2)
+                finally:
+                    cdll_c2.cert_workspace_destroy(ws2)
+
         return {
             "rows": n_rows,
             "files": n_files,
             "total_rgs": num_rgs_total,
             "queries": n_queries,
             "use_cases": [
-                "pre-materialization SLA certification across unwritten candidate curves",
-                "serverless cold-start & freshly appended multi-batch streams before footer fetch",
+                "pre-materialization SLA certification across unwritten candidate curves (footers & 32 KB RG cache do not exist)",
+                "serverless cold-start & freshly appended multi-batch streams before footer hydration",
             ],
             "c_output_matches_python_theorem4_exact": True,
             "sla_budget_tau_rgs": round(tau_rgs, 1),
@@ -355,17 +394,33 @@ def run_zero_io_ut_online_routing(
             "misrouted_heavy_query_mean_sql_ms": round(float(np.mean(heavy_sql_ms)), 2) if heavy_sql_ms else None,
             "cold_nvme_footer_scan_median_ms": cold_footer_med_ms,
             "c_ut_speedup_over_cold_nvme_footers": round(cold_footer_med_ms / max(1e-5, c_ms), 1),
+            "pre_materialization_9_candidates_300q_total_ms": pre_mat_9cand_total_ms,
             "gates": {
                 "Cold_Parquet_Footer_Scan": {
                     "admission_latency_ms": cold_footer_med_ms,
                     "metadata_disk_ios": n_files,
+                    "supports_unmaterialized_candidates": False,
                     "bound_violations": 0,
                     "bound_violation_pct": 0.0,
                     "safe_interactive_recall_pct": 100.0,
                     "false_interactive_admission_pct": 0.0,
                     "sla_breach_count": 0,
                 },
-                "Ours_C_Native_Ut_O_p": _gate_stats(c_ut_evaluated.astype(np.float64), c_ms),
+                "Cached_RG_MinMax_RAM_32KB": {
+                    "admission_latency_ms": cached_rg_ram_ms,
+                    "cold_hydration_prerequisite_ms": cold_footer_med_ms,
+                    "metadata_disk_ios_after_hydration": 0,
+                    "supports_unmaterialized_candidates": False,
+                    "bound_violations": 0,
+                    "bound_violation_pct": 0.0,
+                    "safe_interactive_recall_pct": 100.0,
+                    "false_interactive_admission_pct": 0.0,
+                    "sla_breach_count": 0,
+                },
+                "Ours_C_Native_Ut_O_p": {
+                    **_gate_stats(c_ut_evaluated.astype(np.float64), c_ms),
+                    "supports_unmaterialized_candidates": True,
+                },
                 "H_Unif_Heuristic": _gate_stats(hunif_vals, hunif_us / 1e3),
                 "TS96_Density": _gate_stats(ts96_vals, 0.01),
             },
@@ -374,318 +429,7 @@ def run_zero_io_ut_online_routing(
 
 
 # ===========================================================================
-# 3. P1.4a: Learned SFC Baseline — Workload-Trained BMTree [25] vs. Stock SFCs
-# ===========================================================================
-
-class LearnedBMTree2D:
-    """Workload-driven Piecewise Bit-Merging Tree (following BMTree, Li et al. SIGMOD'23 [25]).
-
-    Trains a binary decision tree of depth ``split_depth`` where each internal node chooses whether
-    to branch on the next unconsumed MSB of axis X (0) or axis Y (1) to minimize expected query
-    boundary fragmentation on training queries & sample points, followed by greedy bit-interleaving.
-    """
-
-    def __init__(self, bits: int, split_depth: int = 8) -> None:
-        self.bits = bits
-        self.split_depth = min(split_depth, 2 * bits - 2)
-        # Node array of size 2^split_depth storing chosen axis (0 or 1) at each tree node
-        self.node_axis = np.zeros(1 << self.split_depth, dtype=np.int8)
-        # Leaf suffix bit schedules for each of the 2^split_depth leaves
-        self.leaf_schedules: List[List[int]] = [[] for _ in range(1 << self.split_depth)]
-
-    def fit(
-        self,
-        sx: np.ndarray,
-        sy: np.ndarray,
-        train_qbars: Sequence[Tuple[int, int, int, int]],
-    ) -> None:
-        p = self.bits
-        q_arr = np.asarray(train_qbars, dtype=np.int64)
-        qx0, qy0, qx1, qy1 = q_arr[:, 0], q_arr[:, 1], q_arr[:, 2], q_arr[:, 3]
-
-        def _build(node_id: int, depth: int, rx: int, ry: int, x_lo: int, x_hi: int, y_lo: int, y_hi: int, mask_pts: np.ndarray) -> None:
-            if depth == self.split_depth:
-                # Greedy suffix schedule based on local query aspect ratio in this region
-                ov_q = (qx0 < x_hi) & (qx1 > x_lo) & (qy0 < y_hi) & (qy1 > y_lo)
-                if np.any(ov_q):
-                    mean_wx = float(np.mean((qx1[ov_q] - qx0[ov_q]) / max(1.0, float(x_hi - x_lo))))
-                    mean_wy = float(np.mean((qy1[ov_q] - qy0[ov_q]) / max(1.0, float(y_hi - y_lo))))
-                else:
-                    mean_wx, mean_wy = 1.0, 1.0
-                sched: List[int] = []
-                cx_r, cy_r = rx, ry
-                # Prioritize the MORE selective (narrower query width) axis in higher bits!
-                while cx_r > 0 or cy_r > 0:
-                    if cx_r == 0:
-                        sched.append(1)
-                        cy_r -= 1
-                    elif cy_r == 0:
-                        sched.append(0)
-                        cx_r -= 1
-                    elif mean_wx * cx_r <= mean_wy * cy_r:
-                        sched.append(0)
-                        cx_r -= 1
-                    else:
-                        sched.append(1)
-                        cy_r -= 1
-                self.leaf_schedules[node_id - (1 << self.split_depth)] = sched
-                return
-
-            if rx == 0:
-                ax_pick = 1
-            elif ry == 0:
-                ax_pick = 0
-            else:
-                x_mid = (x_lo + x_hi) >> 1
-                y_mid = (y_lo + y_hi) >> 1
-                ov_q = (qx0 < x_hi) & (qx1 > x_lo) & (qy0 < y_hi) & (qy1 > y_lo)
-                # Splitting an axis cuts queries that straddle its midpoint while pruning queries on one side!
-                # Choose axis maximizing pruned queries minus straddling fragmentation, weighted by data balance.
-                if np.any(ov_q):
-                    q_prune_x = int(np.count_nonzero(ov_q & ((qx1 <= x_mid) | (qx0 >= x_mid))))
-                    q_prune_y = int(np.count_nonzero(ov_q & ((qy1 <= y_mid) | (qy0 >= y_mid))))
-                else:
-                    q_prune_x = q_prune_y = 0
-                if len(mask_pts) > 0:
-                    bal_x = abs(2 * int(np.count_nonzero(sx[mask_pts] < x_mid)) - len(mask_pts)) / len(mask_pts)
-                    bal_y = abs(2 * int(np.count_nonzero(sy[mask_pts] < y_mid)) - len(mask_pts)) / len(mask_pts)
-                else:
-                    bal_x = bal_y = 0.0
-                score_x = q_prune_x - 0.15 * len( train_qbars ) * bal_x
-                score_y = q_prune_y - 0.15 * len( train_qbars ) * bal_y
-                ax_pick = 0 if score_x >= score_y else 1
-
-            self.node_axis[node_id] = ax_pick
-            if ax_pick == 0:
-                x_mid = (x_lo + x_hi) >> 1
-                m_l = mask_pts[sx[mask_pts] < x_mid] if len(mask_pts) else mask_pts
-                m_r = mask_pts[sx[mask_pts] >= x_mid] if len(mask_pts) else mask_pts
-                _build(node_id * 2, depth + 1, rx - 1, ry, x_lo, x_mid, y_lo, y_hi, m_l)
-                _build(node_id * 2 + 1, depth + 1, rx - 1, ry, x_mid, x_hi, y_lo, y_hi, m_r)
-            else:
-                y_mid = (y_lo + y_hi) >> 1
-                m_l = mask_pts[sy[mask_pts] < y_mid] if len(mask_pts) else mask_pts
-                m_r = mask_pts[sy[mask_pts] >= y_mid] if len(mask_pts) else mask_pts
-                _build(node_id * 2, depth + 1, rx, ry - 1, x_lo, x_hi, y_lo, y_mid, m_l)
-                _build(node_id * 2 + 1, depth + 1, rx, ry - 1, x_lo, x_hi, y_mid, y_hi, m_r)
-
-        _build(1, 0, p, p, 0, 1 << p, 0, 1 << p, np.arange(len(sx), dtype=np.int64))
-
-    def encode(self, gx: np.ndarray, gy: np.ndarray) -> np.ndarray:
-        n = len(gx)
-        p = self.bits
-        nodes = np.ones(n, dtype=np.int32)
-        rx = np.full(n, p - 1, dtype=np.int32)
-        ry = np.full(n, p - 1, dtype=np.int32)
-        prefix_k = np.zeros(n, dtype=np.uint64)
-
-        for _ in range(self.split_depth):
-            ax = self.node_axis[nodes]
-            bit_x = (gx >> rx) & 1
-            bit_y = (gy >> ry) & 1
-            b_val = np.where(ax == 0, bit_x, bit_y).astype(np.uint64)
-            prefix_k = (prefix_k << np.uint64(1)) | b_val
-            nodes = (nodes << 1) | b_val.astype(np.int32)
-            rx -= (ax == 0).astype(np.int32)
-            ry -= (ax == 1).astype(np.int32)
-
-        leaf_ids = nodes - (1 << self.split_depth)
-        rem_bits = 2 * p - self.split_depth
-        out_k = prefix_k << np.uint64(rem_bits)
-        for lid in np.unique(leaf_ids):
-            idx = np.flatnonzero(leaf_ids == lid)
-            sched = self.leaf_schedules[int(lid)]
-            cx_b = int(rx[idx[0]])
-            cy_b = int(ry[idx[0]])
-            sub_k = np.zeros(len(idx), dtype=np.uint64)
-            lx, ly = gx[idx], gy[idx]
-            for pos, a_s in enumerate(sched):
-                if a_s == 0:
-                    bv = ((lx >> cx_b) & 1).astype(np.uint64)
-                    cx_b -= 1
-                else:
-                    bv = ((ly >> cy_b) & 1).astype(np.uint64)
-                    cy_b -= 1
-                sub_k |= bv << np.uint64(rem_bits - 1 - pos)
-            out_k[idx] |= sub_k
-        return out_k
-
-
-def run_learned_bmtree_comparison(mode: str = "full") -> Dict[str, Any]:
-    """Compare Learned BMTree [25] vs LBMC [27] vs Stock SFCs + Score_10 on static & shifting workloads."""
-    t0 = time.perf_counter()
-    print(f"[accept-P1.4a] Running Learned BMTree [25] vs Stock SFCs + Score_10 comparison ({mode})...", flush=True)
-    n_rows = 150_000 if mode == "smoke" else 4_000_000
-    rg_rows = 1_024 if mode == "smoke" else 16_384
-    bits = 12 if mode == "smoke" else 14
-    ell = 8 if mode == "smoke" else 10
-    n_grid = 1 << bits
-    shift = bits - ell
-    side_h = 1 << ell
-    rng = np.random.default_rng(SEED + 55)
-
-    # Clustered spatial-temporal dataset initially concentrated in [0, 0.5) x [0, 1.0)
-    centers = np.array([[0.15, 0.28], [0.34, 0.68], [0.24, 0.50], [0.42, 0.22]])
-    ci = rng.choice(4, size=n_rows, p=[0.35, 0.30, 0.20, 0.15])
-    u0 = np.clip(centers[ci, 0] + rng.normal(0.0, 0.055, size=n_rows), 0.0, 0.499)
-    v0 = np.clip(centers[ci, 1] + rng.normal(0.0, 0.085, size=n_rows), 0.0, 0.999)
-    gx = _quantize(u0, 0.0, 0.5, bits)
-    gy = _quantize(v0, 0.0, 1.0, bits)
-
-    # Static Training + Test Queries (moderately X-selective 2D boxes matching initial workload)
-    def _gen_qbars(n_q: int, wx_frac: float, wy_frac: float, x_range: Tuple[float, float], seed_q: int) -> List[Tuple[int, int, int, int]]:
-        rq = np.random.default_rng(seed_q)
-        out_q = []
-        wx = max(2, int(round(n_grid * wx_frac)))
-        wy = max(2, int(round(n_grid * wy_frac)))
-        x_min_g = int(x_range[0] * n_grid)
-        x_max_g = max(x_min_g + wx + 1, int(x_range[1] * n_grid))
-        for _ in range(n_q):
-            x0 = int(rq.integers(x_min_g, max(x_min_g + 1, x_max_g - wx)))
-            y0 = int(rq.integers(0, max(1, n_grid - wy)))
-            out_q.append((x0, y0, min(n_grid, x0 + wx), min(n_grid, y0 + wy)))
-        return out_q
-
-    train_q = _gen_qbars(200, 0.025, 0.065, (0.0, 0.98), 701)
-    static_test_q = _gen_qbars(200, 0.025, 0.065, (0.0, 0.98), 702)
-    q_static_np = np.asarray(static_test_q, dtype=np.int64)
-
-    # 1. Train & Encode Greedy BMTree proxy [25]
-    t_bm0 = time.perf_counter()
-    samp_idx = rng.choice(n_rows, size=min(n_rows, 50_000), replace=False)
-    bmtree = LearnedBMTree2D(bits=bits, split_depth=10)
-    bmtree.fit(gx[samp_idx], gy[samp_idx], train_q)
-    bm_train_ms = (time.perf_counter() - t_bm0) * 1000.0
-
-    t_bme0 = time.perf_counter()
-    bm_keys = bmtree.encode(gx, gy)
-    bm_encode_ms = (time.perf_counter() - t_bme0) * 1000.0
-
-    # 2. Score_10 on Stock Curves {LINEAR, ZORDER, HILBERT} (0 ms curve training, 3/3 native engine support!)
-    t_h0 = time.perf_counter()
-    H_init = np.bincount(((gx >> shift) << ell) | (gy >> shift), minlength=side_h * side_h).reshape(side_h, side_h)
-    pred_stock = {
-        cname: int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_init, bits, ell, ccode, rg_rows), q_static_np)))
-        for cname, ccode in (("LINEAR", "LEX"), ("ZORDER", "ZC"), ("HILBERT", "HC"))
-    }
-    score10_pick = min(pred_stock, key=pred_stock.__getitem__)
-    score10_advise_ms = (time.perf_counter() - t_h0) * 1000.0
-
-    def _actual_rg_hits(keys_arr: np.ndarray, x_c: np.ndarray, y_c: np.ndarray, q_np: np.ndarray) -> int:
-        ord_k = np.argsort(keys_arr, kind="stable")
-        xs_s, ys_s = x_c[ord_k], y_c[ord_k]
-        st = np.arange(0, len(xs_s), rg_rows)
-        b_x0, b_x1 = np.minimum.reduceat(xs_s, st), np.maximum.reduceat(xs_s, st) + 1
-        b_y0, b_y1 = np.minimum.reduceat(ys_s, st), np.maximum.reduceat(ys_s, st) + 1
-        bboxes = np.column_stack([b_x0, b_y0, b_x1, b_y1])
-        return int(np.sum(_score_bboxes_2d(bboxes, q_np)))
-
-    side_p = 1 << bits
-    grid_a = np.arange(side_p, dtype=np.int64)
-    dilate_lut = keys_for(bits, "ZC", grid_a, np.zeros(side_p, dtype=np.int64)).astype(np.uint64)
-
-    t_hce0 = time.perf_counter()
-    hc_static_keys = _skilling_hilbert_keys_nd(np.column_stack([gx, gy]), bits)
-    stock_hc_encode_ms = (time.perf_counter() - t_hce0) * 1000.0
-
-    static_actual = {
-        "LINEAR": _actual_rg_hits((gx.astype(np.uint64) << np.uint64(bits)) | gy.astype(np.uint64), gx, gy, q_static_np),
-        "ZORDER": _actual_rg_hits((dilate_lut[gy] << np.uint64(1)) | dilate_lut[gx], gx, gy, q_static_np),
-        "HILBERT": _actual_rg_hits(hc_static_keys, gx, gy, q_static_np),
-        "Greedy_BMTree": _actual_rg_hits(bm_keys, gx, gy, q_static_np),
-    }
-    static_actual["Learned_BMTree"] = static_actual["Greedy_BMTree"]
-
-    # 3. Dynamic Scenario: 4x Domain Expansion ([0, 0.5) -> [0, 2.0)) + Aspect Shift (Y-selective queries!)
-    #    Frozen BMTree (clamped to trained [0, 0.5) domain & X-selective bit splits without expensive retraining)
-    #    vs Zero-Rescan N->2N Dyadic Coarsening + Score_10 on Stock Curves!
-    u_new = rng.uniform(0.5, 2.0, size=n_rows)
-    v_new = np.clip(rng.normal(0.55, 0.14, size=n_rows), 0.0, 0.999)
-    u_comb = np.concatenate([u0, u_new])
-    v_comb = np.concatenate([v0, v_new])
-
-    # Frozen BMTree clamps u_comb into its original trained [0, 0.5) encoder domain!
-    gx_clamped = _quantize(u_comb, 0.0, 0.5, bits)
-    gy_comb = _quantize(v_comb, 0.0, 1.0, bits)
-    bm_frozen_keys = bmtree.encode(gx_clamped, gy_comb)
-
-    # Expanded [0, 2.0) domain + Y-selective shifted queries on recent data [0.6, 1.95)
-    gx_exp = _quantize(u_comb, 0.0, 2.0, bits)
-    shift_q = _gen_qbars(200, 0.18, 0.008, (0.30, 0.98), 703)
-    q_shift_np = np.asarray(shift_q, dtype=np.int64)
-
-    # Zero-rescan N->2N x 2 doublings on H_init + Delta_H of u_new!
-    t_re0 = time.perf_counter()
-    H_exp = H_init.copy()
-    for _ in range(2):
-        half_s = side_h // 2
-        H_next = np.zeros_like(H_exp)
-        H_next[:half_s, :] = H_exp.reshape(half_s, 2, side_h).sum(axis=1)
-        H_exp = H_next
-    gx_new_h = _quantize(u_new, 0.0, 2.0, bits) >> shift
-    gy_new_h = _quantize(v_new, 0.0, 1.0, bits) >> shift
-    H_exp += np.bincount((gx_new_h << ell) | gy_new_h, minlength=side_h * side_h).reshape(side_h, side_h)
-    # Note: include Y-major LINEAR (v, u) alongside X-major LINEAR (u, v), ZORDER, HILBERT in stock engine options!
-    H_exp_T = H_exp.T.copy()
-    q_shift_T = q_shift_np[:, [1, 0, 3, 2]]
-    pred_shift = {
-        "LINEAR_uv": int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_exp, bits, ell, "LEX", rg_rows), q_shift_np))),
-        "LINEAR_vu": int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_exp_T, bits, ell, "LEX", rg_rows), q_shift_T))),
-        "ZORDER": int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_exp, bits, ell, "ZC", rg_rows), q_shift_np))),
-        "HILBERT": int(np.sum(_score_bboxes_2d(_bboxes_from_hist2d(H_exp, bits, ell, "HC", rg_rows), q_shift_np))),
-    }
-    shift_pick = min(pred_shift, key=pred_shift.__getitem__)
-    shift_rescore_ms = (time.perf_counter() - t_re0) * 1000.0
-
-    shift_actual = {
-        "LINEAR_uv": _actual_rg_hits((gx_exp.astype(np.uint64) << np.uint64(bits)) | gy_comb.astype(np.uint64), gx_exp, gy_comb, q_shift_np),
-        "LINEAR_vu": _actual_rg_hits((gy_comb.astype(np.uint64) << np.uint64(bits)) | gx_exp.astype(np.uint64), gx_exp, gy_comb, q_shift_np),
-        "ZORDER": _actual_rg_hits((dilate_lut[gy_comb] << np.uint64(1)) | dilate_lut[gx_exp], gx_exp, gy_comb, q_shift_np),
-        "HILBERT": _actual_rg_hits(_skilling_hilbert_keys_nd(np.column_stack([gx_exp, gy_comb]), bits), gx_exp, gy_comb, q_shift_np),
-        "Frozen_BMTree": _actual_rg_hits(bm_frozen_keys, gx_exp, gy_comb, q_shift_np),
-    }
-    true_shift_best = min(("LINEAR_uv", "LINEAR_vu", "ZORDER", "HILBERT"), key=lambda k: shift_actual[k])
-
-    return {
-        "rows_initial": n_rows,
-        "rows_expanded": len(u_comb),
-        "rg_rows": rg_rows,
-        "baseline_type": "top-down greedy bit-merging tree proxy following BMTree [25] (depth=10, 50K sample)",
-        "native_lakehouse_support": {
-            "Stock_LEX_ZC_HC": "3/3 native (Apache Hudi 1.2, Iceberg 1.12, Delta Lake 4.4)",
-            "Greedy_BMTree": "0/3 native (requires custom stateful tree UDF & engine sort patch)",
-        },
-        "offline_setup_ms": {
-            "Greedy_BMTree_train_only_ms": round(bm_train_ms, 2),
-            "Stock_Score10_advise_ms": round(score10_advise_ms, 2),
-            "Greedy_BMTree_python_encode_ms": round(bm_encode_ms, 2),
-            "Stock_HILBERT_numpy_encode_ms": round(stock_hc_encode_ms, 2),
-        },
-        "static_workload": {
-            "actual_retained_rgs": static_actual,
-            "Score_10_pick": score10_pick,
-            "stock_gap_vs_bmtree_pct": round(
-                100.0 * (static_actual[score10_pick] / max(1, static_actual["Learned_BMTree"]) - 1.0), 2
-            ),
-        },
-        "dynamic_4x_expansion_and_shift": {
-            "actual_retained_rgs": shift_actual,
-            "Score_10_zero_rescan_ms": round(shift_rescore_ms, 2),
-            "Score_10_pick": shift_pick,
-            "true_best_stock": true_shift_best,
-            "Score_10_regret_pct": round(
-                100.0 * (shift_actual[shift_pick] / max(1, shift_actual[true_shift_best]) - 1.0), 2
-            ),
-            "frozen_bmtree_excess_over_ours_pct": round(
-                100.0 * (shift_actual["Frozen_BMTree"] / max(1, shift_actual[shift_pick]) - 1.0), 2
-            ),
-        },
-        "elapsed_sec": round(time.perf_counter() - t0, 2),
-    }
-
-
-# ===========================================================================
-# 5. P1.5: Generic 2D Quadtree State-DP O(p) vs. Closed-Form Algorithm 1
+# 3. P1.5: Lean Stack-Array 2D State-DP & Generic Hash-DP vs. Algorithm 1
 # ===========================================================================
 
 _GENERIC_DP_BENCH_C = r"""
@@ -699,10 +443,132 @@ _GENERIC_DP_BENCH_C = r"""
 #define EXPORT
 #endif
 
+static int d4_2d_ready = 0;
+static uint8_t s_qx[8][4], s_qy[8][4], s_ch[8][4];
+static uint8_t en_x[8], en_y[8], ex_x[8], ex_y[8];
+
+static void apply_d4_2d(unsigned o, int n, int x, int y, int *ox, int *oy) {
+    const int m = n - 1;
+    switch (o) {
+    case 0: *ox = x;     *oy = y;     break;
+    case 1: *ox = y;     *oy = m - x; break;
+    case 2: *ox = m - x; *oy = m - y; break;
+    case 3: *ox = m - y; *oy = x;     break;
+    case 4: *ox = m - x; *oy = y;     break;
+    case 5: *ox = x;     *oy = m - y; break;
+    case 6: *ox = y;     *oy = x;     break;
+    default:*ox = m - y; *oy = m - x; break;
+    }
+}
+
+static unsigned compose_d4_2d(unsigned o1, unsigned o2) {
+    int ix0, iy0, ox0, oy0, ix1, iy1, ox1, oy1;
+    apply_d4_2d(o2, 4, 1, 0, &ix0, &iy0); apply_d4_2d(o1, 4, ix0, iy0, &ox0, &oy0);
+    apply_d4_2d(o2, 4, 0, 2, &ix1, &iy1); apply_d4_2d(o1, 4, ix1, iy1, &ox1, &oy1);
+    for (unsigned c = 0; c < 8; c++) {
+        int tx0, ty0, tx1, ty1;
+        apply_d4_2d(c, 4, 1, 0, &tx0, &ty0); apply_d4_2d(c, 4, 0, 2, &tx1, &ty1);
+        if (tx0 == ox0 && ty0 == oy0 && tx1 == ox1 && ty1 == oy1) return c;
+    }
+    return 0;
+}
+
+static void init_d4_2d(void) {
+    if (d4_2d_ready) return;
+    const int cqx[4] = {0, 0, 1, 1}, cqy[4] = {0, 1, 1, 0};
+    const unsigned cco[4] = {6, 0, 0, 7};
+    for (unsigned o = 0; o < 8; o++) {
+        int ex0, ey0, ex1, ey1;
+        apply_d4_2d(o, 2, 0, 0, &ex0, &ey0);
+        apply_d4_2d(o, 2, 1, 0, &ex1, &ey1);
+        en_x[o] = (uint8_t)ex0; en_y[o] = (uint8_t)ey0;
+        ex_x[o] = (uint8_t)ex1; ex_y[o] = (uint8_t)ey1;
+        for (unsigned k = 0; k < 4; k++) {
+            int qx, qy;
+            apply_d4_2d(o, 2, cqx[k], cqy[k], &qx, &qy);
+            s_qx[o][k] = (uint8_t)qx;
+            s_qy[o][k] = (uint8_t)qy;
+            s_ch[o][k] = (uint8_t)compose_d4_2d(o, cco[k]);
+        }
+    }
+    d4_2d_ready = 1;
+}
+
+/* run_mode:
+ *   0 = Algorithm 1 (sfc_hilbert_2d, single-scale 8-register prefix walk)
+ *   1 = Lean 2D Flat-Array Quadtree State-DP (stack st2d_t cur[128], 64-bit ints, 0 heap, 0 hash, 0 bignums)
+ *   2 = Generic d-D Hash-Table State-DP specialized to d=2 (sfc_hilbert_nd)
+ */
 EXPORT int bench_hc_2d_alg1_vs_generic_dp(
-    unsigned p, const uint64_t *rects, size_t n_boxes, unsigned run_generic_dp,
+    unsigned p, const uint64_t *rects, size_t n_boxes, unsigned run_mode,
     uint64_t *out_cl, uint64_t *out_states
 ) {
+    init_d4_2d();
+    const uint64_t N64 = 1ULL << p;
+    uint64_t tot_states = 0;
+
+    if (run_mode == 1) {
+        typedef struct { uint64_t lx, hx, ly, hy, cnt; uint8_t o; } st2d_t;
+        for (size_t i = 0; i < n_boxes; i++) {
+            const uint64_t x1 = rects[4 * i + 0], y1 = rects[4 * i + 1];
+            const uint64_t x2 = rects[4 * i + 2], y2 = rects[4 * i + 3];
+            if (x1 >= x2 || y1 >= y2) {
+                out_cl[i] = 0;
+                continue;
+            }
+            st2d_t cur[128], nxt[128];
+            int n_cur = 1;
+            cur[0] = (st2d_t){x1, x2, y1, y2, 1ULL, 0};
+            uint64_t X = 0;
+            for (unsigned lev = p; lev > 0; lev--) {
+                const uint64_t h = 1ULL << (lev - 1);
+                int n_nxt = 0;
+                tot_states += (uint64_t)n_cur;
+                for (int si = 0; si < n_cur; si++) {
+                    st2d_t s = cur[si];
+                    uint8_t prev_exit_in = 0;
+                    for (int pos = 0; pos < 4; pos++) {
+                        uint8_t qx = s_qx[s.o][pos], qy = s_qy[s.o][pos], co = s_ch[s.o][pos];
+                        uint64_t ox = qx ? h : 0, oy = qy ? h : 0;
+                        uint64_t enx = ox + (en_x[co] ? (h - 1) : 0);
+                        uint64_t eny = oy + (en_y[co] ? (h - 1) : 0);
+                        uint64_t exx = ox + (ex_x[co] ? (h - 1) : 0);
+                        uint64_t exy = oy + (ex_y[co] ? (h - 1) : 0);
+                        uint8_t entry_in = (enx >= s.lx && enx < s.hx && eny >= s.ly && eny < s.hy);
+                        uint8_t exit_in  = (exx >= s.lx && exx < s.hx && exy >= s.ly && exy < s.hy);
+                        if (pos > 0 && (prev_exit_in ^ entry_in)) X += s.cnt;
+                        prev_exit_in = exit_in;
+                        if (lev > 1) {
+                            uint64_t clx = s.lx > ox ? s.lx - ox : 0;
+                            uint64_t chx = s.hx < ox + h ? (s.hx > ox ? s.hx - ox : 0) : h;
+                            uint64_t cly = s.ly > oy ? s.ly - oy : 0;
+                            uint64_t chy = s.hy < oy + h ? (s.hy > oy ? s.hy - oy : 0) : h;
+                            if (clx < chx && cly < chy && !(clx == 0 && chx == h && cly == 0 && chy == h)) {
+                                int found = -1;
+                                for (int k = 0; k < n_nxt; k++) {
+                                    if (nxt[k].o == co && nxt[k].lx == clx && nxt[k].hx == chx && nxt[k].ly == cly && nxt[k].hy == chy) {
+                                        found = k;
+                                        break;
+                                    }
+                                }
+                                if (found >= 0) nxt[found].cnt += s.cnt;
+                                else nxt[n_nxt++] = (st2d_t){clx, chx, cly, chy, s.cnt, co};
+                            }
+                        }
+                    }
+                }
+                memcpy(cur, nxt, (size_t)n_nxt * sizeof(st2d_t));
+                n_cur = n_nxt;
+                if (!n_cur) break;
+            }
+            const uint64_t in_s = (x1 == 0 && y1 == 0) ? 1u : 0u;
+            const uint64_t in_e = (x1 <= N64 - 1 && N64 - 1 < x2 && y1 == 0) ? 1u : 0u;
+            out_cl[i] = (X + in_s + in_e) >> 1;
+        }
+        if (out_states) *out_states = tot_states;
+        return 0;
+    }
+
     sfc_context ctx;
     memset(&ctx, 0, sizeof(ctx));
     ctx.config.kind = SFC_HILBERT;
@@ -715,7 +581,6 @@ EXPORT int bench_hc_2d_alg1_vs_generic_dp(
     sfc_hilbert_rules(&ctx);
 
     const sfc_coord N = (sfc_coord)1 << p;
-    uint64_t tot_states = 0;
     for (size_t i = 0; i < n_boxes; i++) {
         const sfc_coord x1 = (sfc_coord)rects[4 * i + 0];
         const sfc_coord y1 = (sfc_coord)rects[4 * i + 1];
@@ -734,7 +599,7 @@ EXPORT int bench_hc_2d_alg1_vs_generic_dp(
         sfc_error err;
         sfc_big_zero(&X);
         memset(&st, 0, sizeof(st));
-        sfc_status rc = run_generic_dp
+        sfc_status rc = (run_mode == 2)
             ? sfc_hilbert_nd(&ctx, &q, 0, &X, &st, &err)
             : sfc_hilbert_2d(p, &q, &X, &st, &err);
         if (rc != SFC_OK) return -1;
@@ -807,22 +672,31 @@ def run_generic_2d_state_dp_vs_alg1(mode: str = "full") -> Dict[str, Any]:
                 q_arr[i] = (x1, y1, x1 + wx, y1 + wy)
 
             out_alg1 = np.empty(n_boxes, dtype=np.uint64)
+            out_lean = np.empty(n_boxes, dtype=np.uint64)
             out_dp = np.empty(n_boxes, dtype=np.uint64)
             st_alg1 = ctypes.c_uint64(0)
+            st_lean = ctypes.c_uint64(0)
             st_dp = ctypes.c_uint64(0)
 
             rc1 = lib.bench_hc_2d_alg1_vs_generic_dp(
                 p, q_arr.ctypes.data, n_boxes, 0, out_alg1.ctypes.data, ctypes.byref(st_alg1)
             )
-            rc2 = lib.bench_hc_2d_alg1_vs_generic_dp(
-                p, q_arr.ctypes.data, n_boxes, 1, out_dp.ctypes.data, ctypes.byref(st_dp)
+            rc_lean = lib.bench_hc_2d_alg1_vs_generic_dp(
+                p, q_arr.ctypes.data, n_boxes, 1, out_lean.ctypes.data, ctypes.byref(st_lean)
             )
-            if rc1 != 0 or rc2 != 0 or not np.array_equal(out_alg1, out_dp):
-                raise AssertionError(f"Generic 2D State-DP vs Algorithm 1 mismatch at p={p}!")
+            rc2 = lib.bench_hc_2d_alg1_vs_generic_dp(
+                p, q_arr.ctypes.data, n_boxes, 2, out_dp.ctypes.data, ctypes.byref(st_dp)
+            )
+            if (
+                rc1 != 0 or rc_lean != 0 or rc2 != 0
+                or not np.array_equal(out_alg1, out_lean)
+                or not np.array_equal(out_alg1, out_dp)
+            ):
+                raise AssertionError(f"2D State-DP vs Algorithm 1 mismatch at p={p}!")
 
             reps = 7 if mode == "smoke" else 15
             loops = 1 if mode == "smoke" else 4
-            t_a1, t_dp = [], []
+            t_a1, t_ln, t_dp = [], [], []
             for _ in range(reps):
                 ta0 = time.perf_counter_ns()
                 for _ in range(loops):
@@ -831,22 +705,33 @@ def run_generic_2d_state_dp_vs_alg1(mode: str = "full") -> Dict[str, Any]:
                     )
                 t_a1.append((time.perf_counter_ns() - ta0) / 1e3 / (n_boxes * loops))
 
+                tl0 = time.perf_counter_ns()
+                for _ in range(loops):
+                    lib.bench_hc_2d_alg1_vs_generic_dp(
+                        p, q_arr.ctypes.data, n_boxes, 1, out_lean.ctypes.data, None
+                    )
+                t_ln.append((time.perf_counter_ns() - tl0) / 1e3 / (n_boxes * loops))
+
                 td0 = time.perf_counter_ns()
                 for _ in range(loops):
                     lib.bench_hc_2d_alg1_vs_generic_dp(
-                        p, q_arr.ctypes.data, n_boxes, 1, out_dp.ctypes.data, None
+                        p, q_arr.ctypes.data, n_boxes, 2, out_dp.ctypes.data, None
                     )
                 t_dp.append((time.perf_counter_ns() - td0) / 1e3 / (n_boxes * loops))
 
             med_a1 = float(np.median(t_a1))
+            med_ln = float(np.median(t_ln))
             med_dp = float(np.median(t_dp))
             rows_out.append({
                 "bits": p,
                 "queries": n_boxes,
                 "exact_mismatches": 0,
                 "alg1_closed_form_us": round(med_a1, 4),
+                "lean_2d_array_dp_us": round(med_ln, 4),
+                "alg1_speedup_over_lean_2d_dp": round(med_ln / max(1e-6, med_a1), 2),
                 "generic_2d_state_dp_us": round(med_dp, 4),
                 "alg1_speedup_over_state_dp": round(med_dp / max(1e-6, med_a1), 2),
+                "mean_lean_2d_frontier_states": round(float(st_lean.value) / n_boxes, 1),
                 "mean_dp_frontier_states": round(float(st_dp.value) / n_boxes, 1),
             })
 
@@ -869,7 +754,6 @@ def run_accept_upgrades(
     doc = {
         "mode": mode,
         "zero_io_ut_admission_and_routing": run_zero_io_ut_online_routing(workspace, nyc_parquet, mode),
-        "learned_bmtree_comparison": run_learned_bmtree_comparison(mode=mode),
         "generic_2d_state_dp_vs_alg1": run_generic_2d_state_dp_vs_alg1(mode=mode),
         "elapsed_sec": round(time.perf_counter() - t0, 2),
     }

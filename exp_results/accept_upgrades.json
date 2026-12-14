@@ -55,48 +55,6 @@
     },
     "elapsed_sec": 44.21
   },
-  "learned_bmtree_comparison": {
-    "rows_initial": 4000000,
-    "rows_expanded": 8000000,
-    "rg_rows": 16384,
-    "baseline_type": "top-down greedy bit-merging tree proxy following BMTree [25] (depth=10, 50K sample)",
-    "native_lakehouse_support": {
-      "Stock_LEX_ZC_HC": "3/3 native (Apache Hudi 1.2, Iceberg 1.12, Delta Lake 4.4)",
-      "Greedy_BMTree": "0/3 native (requires custom stateful tree UDF & engine sort patch)"
-    },
-    "offline_setup_ms": {
-      "Greedy_BMTree_train_only_ms": 53.65,
-      "Stock_Score10_advise_ms": 437.05,
-      "Greedy_BMTree_python_encode_ms": 3451.99,
-      "Stock_HILBERT_numpy_encode_ms": 2262.06
-    },
-    "static_workload": {
-      "actual_retained_rgs": {
-        "LINEAR": 1401,
-        "ZORDER": 995,
-        "HILBERT": 598,
-        "Greedy_BMTree": 1165,
-        "Learned_BMTree": 1165
-      },
-      "Score_10_pick": "HILBERT",
-      "stock_gap_vs_bmtree_pct": -48.67
-    },
-    "dynamic_4x_expansion_and_shift": {
-      "actual_retained_rgs": {
-        "LINEAR_uv": 11718,
-        "LINEAR_vu": 995,
-        "ZORDER": 1481,
-        "HILBERT": 1112,
-        "Frozen_BMTree": 1044
-      },
-      "Score_10_zero_rescan_ms": 602.33,
-      "Score_10_pick": "LINEAR_vu",
-      "true_best_stock": "LINEAR_vu",
-      "Score_10_regret_pct": 0.0,
-      "frozen_bmtree_excess_over_ours_pct": 4.92
-    },
-    "elapsed_sec": 27.43
-  },
   "generic_2d_state_dp_vs_alg1": {
     "exact_mismatches_total": 0,
     "rows": [

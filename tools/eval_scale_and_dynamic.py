@@ -1378,6 +1378,18 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
             epochs_since_compact += 1
             qs, qbs = epoch_workloads[ep]
 
+            # 1. STRICTLY CAUSAL ONLINE ORDER: execute epoch ep queries FIRST against current
+            #    physical state (cur_bboxes + uncompacted pending_deltas), before any policy
+            #    can observe epoch ep's query telemetry or trigger background compaction!
+            ep_base_rgs = float(np.sum(_score_bboxes_2d(cur_bboxes, qbs)))
+            ep_delta_rgs = 0.0
+            for _, (f_u0, f_u1, f_v0, f_v1), d_rgs in pending_deltas:
+                hits = sum(1 for ulo, uhi, vlo, vhi in qs if f_u1 >= ulo and f_u0 <= uhi and f_v1 >= vlo and f_v0 <= vhi)
+                ep_delta_rgs += d_rgs * hits
+            read_rgs += ep_base_rgs + ep_delta_rgs
+
+            # 2. AFTER epoch ep queries finish, update observed query telemetry and decide
+            #    whether to trigger background compaction/reclustering for future epochs ep+1..
             t_a0 = time.perf_counter()
             do_compact = False
             do_recluster_curve = cur_curve
@@ -1410,12 +1422,8 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
                 if epochs_since_compact >= 4 and overlap_ratio >= 0.25:
                     do_compact = True
             elif pol == "AutoLiquid_Sampled_KD":
-                # Nakandala et al. (PVLDB'26 [31]): track query-scan telemetry on pending deltas and run a 5% sampled
-                # KD-tree / candidate check every 5 epochs; recluster (allowing curve switch) when delta scan >= 2x rewrite!
-                ep_delta_rgs = 0.0
-                for _, (f_u0, f_u1, f_v0, f_v1), d_rgs in pending_deltas:
-                    hits = sum(1 for ulo, uhi, vlo, vhi in qs if f_u1 >= ulo and f_u0 <= uhi and f_v1 >= vlo and f_v0 <= vhi)
-                    ep_delta_rgs += d_rgs * hits
+                # Nakandala et al. (PVLDB'26 [31]): accumulate observed post-query scan telemetry on pending deltas
+                # and run a 5% sampled check every 5 epochs; recluster when cumulative delta scan >= 2x rewrite!
                 cum_al_delta_rgs += ep_delta_rgs
                 if (ep + 1) % 5 == 0:
                     tot_cur_rgs = len(cur_bboxes) + sum(x[2] for x in pending_deltas)
@@ -1431,15 +1439,9 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
                         do_recluster_curve = min(cand_s, key=cand_s.__getitem__)
                         cum_al_delta_rgs = 0.0
             elif pol == "Ours_DeltaH_Benefit_Gate":
-                # Online ski-rental benefit gate in RAM (0 disk reads!) with 4-batch minimum cooldown:
-                # accumulate epoch excess scan RGs over optimal pi*, compacting once cumulative excess >= C_rewrite!
-                base_ep_rgs = float(np.sum(_score_bboxes_2d(cur_bboxes, qbs)))
-                delta_ep_rgs = 0.0
-                for _, (f_u0, f_u1, f_v0, f_v1), d_rgs in pending_deltas:
-                    hits = sum(1 for ulo, uhi, vlo, vhi in qs if f_u1 >= ulo and f_u0 <= uhi and f_v1 >= vlo and f_v0 <= vhi)
-                    delta_ep_rgs += d_rgs * hits
-                c_now_ep = base_ep_rgs + delta_ep_rgs
-
+                # Strictly causal online ski-rental benefit gate in RAM (0 disk reads!) with 4-batch cooldown:
+                # accumulate post-query excess RGs observed in epoch ep, compacting for future epochs once >= C_rewrite!
+                c_now_ep = ep_base_rgs + ep_delta_rgs
                 H_tot = H_sorted.copy()
                 for d_h, _, _ in pending_deltas:
                     H_tot += d_h
@@ -1475,13 +1477,6 @@ def run_dynamic_data_maintenance(workspace: Path, mode: str) -> Dict[str, Any]:
                 pending_deltas.clear()
                 compactions += 1
                 epochs_since_compact = 0
-
-            # Execute epoch queries across sorted base RGs + any remaining uncompacted delta batches
-            read_rgs += float(np.sum(_score_bboxes_2d(cur_bboxes, qbs)))
-            for _, (f_u0, f_u1, f_v0, f_v1), d_rgs in pending_deltas:
-                for ulo, uhi, vlo, vhi in qs:
-                    if f_u1 >= ulo and f_u0 <= uhi and f_v1 >= vlo and f_v0 <= vhi:
-                        read_rgs += d_rgs
 
         tot_cost = read_rgs + write_rgs + advise_rgs
         waf = 1.0 + write_rgs / max(1.0, float(total_ingested_rgs))
@@ -1972,6 +1967,23 @@ def run_multidim_clustering_d1_to_4(workspace: Path, mode: str) -> Dict[str, Any
     }
 
 
+def run_only_d1_update(
+    workspace: Path,
+    mode: str = "full",
+    out_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Fast (~5s) strictly causal D1-D3 refresh preserving existing SF100/168M module1 & module4 results."""
+    workspace.mkdir(parents=True, exist_ok=True)
+    target_dir = out_dir if out_dir is not None else (SYNC_DIR if mode == "full" else workspace / "smoke_results")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    dst = target_dir / "scale_dynamic_multidim.json"
+    existing: Dict[str, Any] = json.loads(dst.read_text(encoding="utf-8")) if dst.exists() else {"mode": mode}
+    existing["module2_dynamic_maintenance"] = run_dynamic_data_maintenance(workspace, mode)
+    dst.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
+    print(f"[module2-only] Updated causal D1-D3 in {dst}", flush=True)
+    return existing
+
+
 def run_all_scale_and_dynamic(
     workspace: Path,
     nyc_parquet: Optional[Path] = None,
@@ -2004,8 +2016,12 @@ def main() -> None:
     ap.add_argument("--nyc-parquet", type=Path, default=None)
     ap.add_argument("--out-dir", type=Path, default=None)
     ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--only-d1", action="store_true", help="Refresh strictly causal D1-D3 module2 in place (~5s)")
     args = ap.parse_args()
-    run_all_scale_and_dynamic(args.workspace, args.nyc_parquet, args.mode, out_dir=args.out_dir, offline=args.offline)
+    if args.only_d1:
+        run_only_d1_update(args.workspace, args.mode, out_dir=args.out_dir)
+    else:
+        run_all_scale_and_dynamic(args.workspace, args.nyc_parquet, args.mode, out_dir=args.out_dir, offline=args.offline)
 
 
 if __name__ == "__main__":

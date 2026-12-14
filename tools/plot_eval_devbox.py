@@ -257,7 +257,7 @@ def build_cost_speed(out_dir: Path) -> Path:
         dp_rows = acc_doc.get("generic_2d_state_dp_vs_alg1", {}).get("rows", [])
     if dp_rows:
         dp_xs = [int(r["bits"]) for r in dp_rows]
-        dp_ys = [float(r["generic_2d_state_dp_us"]) for r in dp_rows]
+        dp_ys = [float(r.get("lean_2d_array_dp_us", r["generic_2d_state_dp_us"])) for r in dp_rows]
         left.plot(
             dp_xs, dp_ys, color="#7b3294", linestyle=":", linewidth=1.0,
             marker="s", markersize=2.6, markerfacecolor="white", markeredgewidth=0.65, zorder=4,
