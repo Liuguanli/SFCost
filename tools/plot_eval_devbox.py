@@ -319,7 +319,7 @@ def build_cost_speed(out_dir: Path) -> Path:
         handles.insert(
             2,
             Line2D([], [], color="#7b3294", linestyle=":", linewidth=1.0, marker="s",
-                   markersize=2.6, markerfacecolor="white", markeredgewidth=0.65, label="HC, state-DP"),
+                   markersize=2.6, markerfacecolor="white", markeredgewidth=0.65, label="HC, 2D array-DP"),
         )
     fig.legend(
         handles=handles, ncol=3, loc="upper center", bbox_to_anchor=(0.54, 0.995),
