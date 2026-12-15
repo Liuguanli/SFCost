@@ -1164,7 +1164,7 @@
         "advise_io_rgs": 0,
         "total_io_rgs": 63344,
         "write_amplification_factor": 8.31,
-        "total_advise_cpu_ms": 0.02
+        "total_advise_cpu_ms": 0.01
       },
       "WAIR_Boundary_Incremental": {
         "final_curve": "LEX",
@@ -1175,7 +1175,7 @@
         "advise_io_rgs": 0,
         "total_io_rgs": 47054,
         "write_amplification_factor": 16.43,
-        "total_advise_cpu_ms": 3.88
+        "total_advise_cpu_ms": 2.96
       },
       "AutoLiquid_Sampled_KD": {
         "final_curve": "HC",
@@ -1186,7 +1186,7 @@
         "advise_io_rgs": 75,
         "total_io_rgs": 40361,
         "write_amplification_factor": 14.88,
-        "total_advise_cpu_ms": 1520.26
+        "total_advise_cpu_ms": 1155.99
       },
       "Ours_DeltaH_Benefit_Gate": {
         "final_curve": "HC",
@@ -1197,7 +1197,7 @@
         "advise_io_rgs": 0,
         "total_io_rgs": 37490,
         "write_amplification_factor": 18.48,
-        "total_advise_cpu_ms": 6658.45
+        "total_advise_cpu_ms": 6637.66
       }
     },
     "D2_domain_expansion_dyadic_doubling": [
@@ -1213,8 +1213,8 @@
         "ZeroRescan_Dyadic_rel_error_pct": 1.75,
         "Full_Rescan_pred_rgs": 116,
         "Full_Rescan_rel_error_pct": 1.75,
-        "cumulative_doubling_ram_ms": 0.166,
-        "full_table_rescan_ms": 12.05
+        "cumulative_doubling_ram_ms": 0.175,
+        "full_table_rescan_ms": 24.97
       },
       {
         "year": 3,
@@ -1228,8 +1228,8 @@
         "ZeroRescan_Dyadic_rel_error_pct": 0.91,
         "Full_Rescan_pred_rgs": 111,
         "Full_Rescan_rel_error_pct": 0.91,
-        "cumulative_doubling_ram_ms": 1.044,
-        "full_table_rescan_ms": 18.44
+        "cumulative_doubling_ram_ms": 1.493,
+        "full_table_rescan_ms": 32.32
       },
       {
         "year": 4,
@@ -1243,8 +1243,8 @@
         "ZeroRescan_Dyadic_rel_error_pct": 0.65,
         "Full_Rescan_pred_rgs": 155,
         "Full_Rescan_rel_error_pct": 0.65,
-        "cumulative_doubling_ram_ms": 1.13,
-        "full_table_rescan_ms": 27.0
+        "cumulative_doubling_ram_ms": 1.636,
+        "full_table_rescan_ms": 48.2
       },
       {
         "year": 6,
@@ -1258,8 +1258,8 @@
         "ZeroRescan_Dyadic_rel_error_pct": 1.36,
         "Full_Rescan_pred_rgs": 149,
         "Full_Rescan_rel_error_pct": 1.36,
-        "cumulative_doubling_ram_ms": 2.088,
-        "full_table_rescan_ms": 39.16
+        "cumulative_doubling_ram_ms": 3.242,
+        "full_table_rescan_ms": 80.45
       },
       {
         "year": 8,
@@ -1273,8 +1273,8 @@
         "ZeroRescan_Dyadic_rel_error_pct": 1.96,
         "Full_Rescan_pred_rgs": 156,
         "Full_Rescan_rel_error_pct": 1.96,
-        "cumulative_doubling_ram_ms": 2.335,
-        "full_table_rescan_ms": 61.33
+        "cumulative_doubling_ram_ms": 3.443,
+        "full_table_rescan_ms": 99.24
       }
     ],
     "D3_logical_deletes_H_live": [

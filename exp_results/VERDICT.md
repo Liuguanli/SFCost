@@ -59,5 +59,5 @@
 - **PASS** -- 60-candidate LBMC pool: 0 violations, max Score_10 regret=0.014% (Spearman rho>=0.9996); 10M HC SLA: U_pi recall=98.54% (0% breaches) vs zero-breach c*H-Unif recall=79.88% (c_min=5.04x); C-native lakehouse U_t: 0.334 ms/query, recall=88.32% (0 violations)
 
 ## 11. Zero-I/O Pre-Materialization & Cold-Start C U_t + 2D State-DP vs. Alg 1
-- **PASS** -- 0-I/O C U_t certification: 0.2331 ms (320.0x faster than cold footers, 0% breaches, 94.29% recall); Alg1 vs Hash-StateDP: 7.04x-23.39x (0 mismatches)
+- **PASS** -- 0-I/O C U_t certification: 0.2547 ms (310.8x faster than cold footers, 0% breaches, 94.29% recall); Alg1 vs Lean-2D-ArrayDP: 1.36x-10.65x, vs Hash-StateDP: 6.83x-23.41x (0 mismatches)
 
