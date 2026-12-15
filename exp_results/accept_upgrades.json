@@ -15,7 +15,6 @@
     "misrouted_heavy_query_mean_sql_ms": 134.0,
     "cold_nvme_footer_scan_median_ms": 79.14,
     "c_ut_speedup_over_cold_nvme_footers": 310.8,
-    "pre_materialization_9_candidates_300q_total_ms": 410.58,
     "gates": {
       "Cold_Parquet_Footer_Scan": {
         "admission_latency_ms": 79.14,

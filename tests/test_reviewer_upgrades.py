@@ -186,6 +186,24 @@ class ReviewerUpgradesTest(unittest.TestCase):
                     self.assertEqual(dplib.bench_hc_2d_alg1_vs_generic_dp(p_test, q_dp.ctypes.data, 64, 1, out1.ctypes.data, None), 0)
                     np.testing.assert_array_equal(out0, out1)
 
+            # Verify FastCPackedTree (encode_2d_keys_c + rtree_search_batch_c) matches PackedTree bit-for-bit
+            from tools.eval_india_rtree import FastCPackedTree, compile_india_accel_lib
+            with tempfile.TemporaryDirectory(**td_kw_dp) as itmp:
+                ind_accel = compile_india_accel_lib(Path(itmp))
+                rs_i = RankSpace(rng.uniform(68.0, 97.0, 1024), rng.uniform(7.0, 35.0, 1024))
+                q_i = np.array([[0, 0, 128, 128], [55, 90, 410, 620], [300, 10, 999, 888], [511, 511, 512, 512]], dtype=np.int64)
+                for crv in ("HC", "ZC"):
+                    for fan in (4, 16, 102):
+                        py_t = PackedTree(rs_i, crv, fan)
+                        c_t = FastCPackedTree(rs_i, crv, fan, ind_accel)
+                        np.testing.assert_array_equal(py_t.px, c_t.px)
+                        np.testing.assert_array_equal(py_t.py, c_t.py)
+                        lv_c, k_c = c_t.search_batch(q_i)
+                        for qi_idx, r_box in enumerate(q_i):
+                            lv_p, k_p = py_t.search(r_box)
+                            self.assertEqual(int(k_c[qi_idx]), int(k_p))
+                            self.assertEqual([int(v) for v in lv_c[qi_idx]], [int(v) for v in lv_p])
+
         # Verify C11 cert_ut_parquet_batch matches Python Theorem-4 U_t bit-for-bit on multi-row Parquet cells
         if find_c_compiler() is not None:
             import math

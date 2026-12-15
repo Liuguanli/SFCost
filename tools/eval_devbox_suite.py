@@ -2319,6 +2319,28 @@ def generate_verdict() -> str:
         lines.append(f"- **{'PASS' if ok_acc else 'CHECK'}** -- {det_acc}")
         lines.append("")
 
+    ind_path = SYNC_DIR / "india_rtree.json"
+    if ind_path.exists():
+        ind = json.loads(ind_path.read_text(encoding="utf-8"))
+        lines.append("## 12. Real India OSM (IND) 10M & 62.2M Packed R-Tree Certification")
+        t5_hc = ind["table5_10m_B102"]["HC"]
+        t5_zc = ind["table5_10m_B102"]["ZC"]
+        sh_hc = ind["blind_shuffle_62m_ell11"]["HC"]
+        ok_ind = (
+            ind["total_bound_violations"] == 0
+            and sh_hc["violations_after_shuffle"] == 0
+            and sh_hc["U_H_identical"] is True
+        )
+        det_ind = (
+            f"IND ({ind['searches_10m'] + ind['searches_62m']} searches, 0 violations): "
+            f"10M HC U_H/A={t5_hc['UH_over_A_mean']}x vs RSR={t5_hc['RSR_over_A_mean']}x "
+            f"(ZC U_H/A={t5_zc['UH_over_A_mean']}x vs RSR={t5_zc['RSR_over_A_mean']}x); "
+            f"62.2M ell=11 shuffle: {sh_hc['A_changed_pct']}% A changed (up to {sh_hc['max_A_change_ratio']}x), 0 violations"
+        )
+        checks.append(("India OSM (IND) 10M & 62.2M R-Tree", ok_ind, det_ind))
+        lines.append(f"- **{'PASS' if ok_ind else 'CHECK'}** -- {det_ind}")
+        lines.append("")
+
     all_ok = bool(checks) and all(ok for _, ok, _ in checks)
     banner = "OVERALL VERDICT: READY TO PUSH TO GIT (ALL KEY GAINS VERIFIED)" if all_ok else "OVERALL VERDICT: REVIEW ITEMS MARKED 'CHECK' ABOVE"
     lines.insert(4, f"**{banner}**\n")
@@ -2338,6 +2360,7 @@ def generate_verdict() -> str:
 ALL_STAGES = (
     "c_cert_dims",
     "rtree",
+    "india_rtree",
     "parquet_ablations",
     "parquet_multicol",
     "engines",
@@ -2409,6 +2432,7 @@ def main() -> None:
     stage_outputs = {
         "c_cert_dims": SYNC_DIR / "c_cert_and_dims.json",
         "rtree": SYNC_DIR / "rtree_supplement.json",
+        "india_rtree": SYNC_DIR / "india_rtree.json",
         "parquet_ablations": SYNC_DIR / "parquet_ablations.json",
         "parquet_multicol": SYNC_DIR / "parquet_multicol.json",
         "engines": SYNC_DIR / "engines_bytecut.json",
@@ -2486,6 +2510,10 @@ def main() -> None:
     if _should_run("r2_bmc_sla"):
         from tools.eval_r2_bmc_pool_and_sla import run_r2_bmc_pool_and_sla
         run_r2_bmc_pool_and_sla(mode=args.mode, out_dir=SYNC_DIR)
+
+    if _should_run("india_rtree"):
+        from tools.eval_india_rtree import run_india_rtree
+        run_india_rtree(ws, mode=args.mode, out_dir=SYNC_DIR, offline=args.offline)
 
     if _should_run("accept_upgrades"):
         from tools.eval_accept_upgrades import run_accept_upgrades

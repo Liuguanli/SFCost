@@ -353,32 +353,6 @@ def run_zero_io_ut_online_routing(
             ram_samples_ms.append((time.perf_counter_ns() - tr0) / 1e6 / n_queries)
         cached_rg_ram_ms = round(float(np.median(ram_samples_ms)), 4)
 
-        # 5. Pre-Materialization 9-Candidate Screening (3 column pairs x {LEX, ZC, HC}) BEFORE writing any file!
-        #    Cached_RG_MinMax_RAM and Parquet footers cannot exist before sorting & materializing candidate layouts.
-        pre_mat_9cand_total_ms: Optional[float] = None
-        if find_c_compiler() is not None:
-            with tempfile.TemporaryDirectory(**td_kw) as c_tmp2:
-                cdll_c2, _, _ = compile_c_libs(Path(c_tmp2))
-                pref_c2 = np.ascontiguousarray(pref, dtype=np.int64)
-                rects_a2 = np.ascontiguousarray(qbars, dtype=np.int64)
-                out_tmp = np.empty(n_queries, dtype=np.int64)
-                ws2 = cdll_c2.cert_workspace_create(ell)
-                try:
-                    t9_samples = []
-                    for _ in range(7):
-                        t9_0 = time.perf_counter_ns()
-                        for _pair_idx in range(3):
-                            for curve_id in (0, 1, 2):
-                                cdll_c2.cert_ut_parquet_batch_ws(
-                                    ws2, bits, 1 if curve_id == 1 else 0, ell,
-                                    pref_c2.ctypes.data, rg_rows, num_rgs_total,
-                                    rects_a2.ctypes.data, n_queries, out_tmp.ctypes.data,
-                                )
-                        t9_samples.append((time.perf_counter_ns() - t9_0) / 1e6)
-                    pre_mat_9cand_total_ms = round(float(np.median(t9_samples)), 2)
-                finally:
-                    cdll_c2.cert_workspace_destroy(ws2)
-
         return {
             "rows": n_rows,
             "files": n_files,
@@ -394,7 +368,6 @@ def run_zero_io_ut_online_routing(
             "misrouted_heavy_query_mean_sql_ms": round(float(np.mean(heavy_sql_ms)), 2) if heavy_sql_ms else None,
             "cold_nvme_footer_scan_median_ms": cold_footer_med_ms,
             "c_ut_speedup_over_cold_nvme_footers": round(cold_footer_med_ms / max(1e-5, c_ms), 1),
-            "pre_materialization_9_candidates_300q_total_ms": pre_mat_9cand_total_ms,
             "gates": {
                 "Cold_Parquet_Footer_Scan": {
                     "admission_latency_ms": cold_footer_med_ms,

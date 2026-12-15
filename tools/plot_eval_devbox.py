@@ -350,17 +350,34 @@ def build_rs_mechanisms(out_dir: Path) -> Path:
     )
 
     ab_labels = ["$K$", "Full", "+Loc", "+Pos"]
-    ab_src = rt_doc["certificate_ablation_10m_us"]
-    hc_ab = [float(v) for v in ab_src["HC_mean_slack"]]
-    zc_ab = [float(v) for v in ab_src["ZC_mean_slack"]]
+    ind_json_p = EXP_DIR / "india_rtree.json"
+    if ind_json_p.exists():
+        ind_ab = json.loads(ind_json_p.read_text(encoding="utf-8"))["certificate_ablation_10m_ind"]
+        hc_ab = [
+            float(ind_ab["HC"]["plus_runs_ext_U_K"]),
+            float(ind_ab["HC"]["full_cuts_only"]),
+            float(ind_ab["HC"]["plus_per_scale_H"]),
+            float(ind_ab["HC"]["plus_pos_cap_U_H"]),
+        ]
+        zc_ab = [
+            float(ind_ab["ZC"]["plus_runs_ext_U_K"]),
+            float(ind_ab["ZC"]["full_cuts_only"]),
+            float(ind_ab["ZC"]["plus_per_scale_H"]),
+            float(ind_ab["ZC"]["plus_pos_cap_U_H"]),
+        ]
+    else:
+        ab_src = rt_doc["certificate_ablation_10m_us"]
+        hc_ab = [float(v) for v in ab_src["HC_mean_slack"]]
+        zc_ab = [float(v) for v in ab_src["ZC_mean_slack"]]
     xa = np.arange(len(ab_labels))
     wa = 0.36
     ax_ab.bar(xa - wa / 2, hc_ab, width=wa, color=CURVE_COLORS["HC"], zorder=3)
     ax_ab.bar(xa + wa / 2, zc_ab, width=wa, color=CURVE_COLORS["ZC"], zorder=3)
-    ax_ab.text(xa[3], 3.08 + 1.4, "3.1×", ha="center", va="bottom", fontsize=NOTE_PT - 0.3, fontweight="bold")
+    top_pos = max(hc_ab[3], zc_ab[3])
+    ax_ab.text(xa[3], top_pos + 1.4, f"{top_pos:.1f}×", ha="center", va="bottom", fontsize=NOTE_PT - 0.3, fontweight="bold")
     ax_ab.set_xticks(xa)
     ax_ab.set_xticklabels(ab_labels, fontsize=BODY_PT - 1.3)
-    ax_ab.set_ylim(0, 31.5)
+    ax_ab.set_ylim(0, max(31.5, max(max(hc_ab), max(zc_ab)) * 1.16))
     ax_ab.set_ylabel("slack $U/A$", labelpad=1.5)
     _panel_header(ax_ab, "(a) Cert. ablation (10M)")
     ax_ab.grid(True, axis="y", lw=0.3, alpha=0.38, zorder=0)
@@ -1091,6 +1108,107 @@ def build_hudi_multidim(out_dir: Path) -> Path:
     return _save(fig, out_dir / "eval_hudi_multidim")
 
 
+def build_india_rtree_figures(out_dir: Path) -> List[Path]:
+    """Render Figure 8 IND panels (maps + k) and Figure 9 sensitivity when india_rtree.{json,npz} exist."""
+    ind_json_p = EXP_DIR / "india_rtree.json"
+    ind_npz_p = EXP_DIR / "india_rtree_plot.npz"
+    if not (ind_json_p.exists() and ind_npz_p.exists()):
+        return []
+
+    import pandas as pd
+    from tools.plot_eval_rankspace import (
+        FIGURE_LINES, LINES, PANELS, draw_sweep, k_panel, plot_style, _legend_handles,
+    )
+
+    ind_doc = json.loads(ind_json_p.read_text(encoding="utf-8"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    npz = np.load(ind_npz_p, allow_pickle=False)
+    n = int(npz["n"][0])
+    gx = pd.DataFrame({
+        "x1": npz["gx_x1"], "y1": npz["gx_y1"], "x2": npz["gx_x2"], "y2": npz["gx_y2"],
+        "k": npz["gx_k"], "A": npz["gx_A"], "U_H": npz["gx_UH"], "RSR": npz["gx_RSR"],
+    })
+    gy = pd.DataFrame({
+        "x1": npz["gy_x1"], "y1": npz["gy_y1"], "x2": npz["gy_x2"], "y2": npz["gy_y2"],
+        "k": npz["gy_k"], "A": npz["gy_A"], "U_H": npz["gy_UH"], "RSR": npz["gy_RSR"],
+    })
+    g_all = pd.concat([gx, gy], ignore_index=True)
+
+    # Match exact shared row limits across Tiger, IND, NYC, and AUS (1..3840*3 reads, max k=194,575*1.5)
+    max_rsr = max(3840.0, float(g_all["RSR"].max()))
+    max_k = max(194575.0, float(g_all["k"].max()))
+    reads_maps = (1.0, max_rsr * 3.0)
+    reads_k = (1.0 / 1.5, max_rsr * 3.0)
+    answers_lim = max_k * 1.5
+
+    fy1, fy2 = int(gx.y1.iloc[0]), int(gx.y2.iloc[0])
+    fx1, fx2 = int(gy.x1.iloc[0]), int(gy.x2.iloc[0])
+    frame = {
+        "points": (npz["pts_rx"] / n, npz["pts_ry"] / n),
+        "boxes": (
+            npz["lv2_minx"] / n, npz["lv2_miny"] / n,
+            (npz["lv2_maxx"] + 1) / n, (npz["lv2_maxy"] + 1) / n,
+        ),
+        "bands": ((fy1 / n, fy2 / n), (fx1 / n, fx2 / n)),
+        "centres": ((gx.x1 + gx.x2).to_numpy() / 2 / n, (gy.y1 + gy.y2).to_numpy() / 2 / n),
+        "view": (0.0, 1.0, 0.0, 1.0),
+        "labels": ("$x$ rank / $n$", "$y$ rank / $n$"),
+        "geo": False,
+        "min_band_pt": 0.0,
+    }
+
+    p_maps = out_dir / "eval_rs_sweep_ind_maps.pdf"
+    p_k = out_dir / "eval_rs_sweep_ind.pdf"
+    draw_sweep(frame, gx, gy, p_maps, panel=PANELS[4], reads=reads_maps, title="IND")
+    k_panel(g_all, p_k, reads=reads_k, answers=answers_lim, title="IND")
+
+    # Figure 9: 10M IND (HC) Sensitivity 2x2
+    sens = ind_doc["sensitivity_10m_hc"]
+    panels = [
+        ("query area (fraction of $n^2$)", pd.DataFrame(sens["by_area"]).T, None),
+        ("aspect ratio", pd.DataFrame(sens["by_aspect"]).T, [1, 4, 16]),
+        ("fanout $B$", pd.DataFrame(sens["by_fanout"]).T, [4, 16, 64, 256]),
+        ("histogram bits $\\ell$", pd.DataFrame(sens["by_ell"]).T, [int(k) for k in sens["by_ell"].keys()]),
+    ]
+    for idx_p, (lbl, tbl, tks) in enumerate(panels):
+        tbl.index = [float(x) if idx_p == 0 else int(float(x)) for x in tbl.index]
+        tbl.sort_index(inplace=True)
+
+    p_sens = out_dir / "eval_rs_sensitivity.pdf"
+    with plt.rc_context(plot_style()):
+        fig, axes = plt.subplots(2, 2, figsize=(3.33, 2.55))
+        for i, (ax, (label, table, ticks)) in enumerate(zip(axes.ravel(), panels)):
+            for col, _, style in LINES:
+                if col in table.columns:
+                    ax.plot(table.index, table[col], marker="o", ms=1.8, **style)
+            ax.set_yscale("log")
+            low, high = np.log10(ax.get_ylim())
+            if np.floor(high) - np.ceil(low) < 1:
+                ax.set_ylim(10 ** np.floor(low), 10 ** np.ceil(high))
+            ax.yaxis.set_minor_formatter(NullFormatter())
+            if i < 3:
+                ax.set_xscale("log")
+                ax.xaxis.set_major_locator(LogLocator(numticks=9))
+            if ticks is not None:
+                ax.set_xticks(ticks)
+                ax.set_xticklabels([str(v) for v in ticks])
+                ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+            ax.set_xlabel(label, labelpad=1)
+            ax.grid(True, which="major", lw=0.3, alpha=0.5)
+            ax.tick_params(pad=1)
+        axes[0, 0].set_ylabel("node reads", labelpad=2)
+        axes[1, 0].set_ylabel("node reads", labelpad=2)
+        fig.legend(
+            handles=_legend_handles(["A", "U_H", "RSR"], FIGURE_LINES), loc="upper center", ncol=4,
+            frameon=False, handlelength=1.5, handletextpad=0.4, columnspacing=0.9, borderaxespad=0.1,
+        )
+        fig.subplots_adjust(left=0.12, right=0.98, bottom=0.145, top=0.875, wspace=0.28, hspace=0.55)
+        fig.savefig(p_sens)
+        plt.close(fig)
+
+    return [p_maps, p_k, p_sens]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=OUT_DIR)
@@ -1112,6 +1230,13 @@ def main() -> None:
         if args.paper and PAPER_FIGS.exists():
             dst = PAPER_FIGS / pdf.name
             shutil.copy2(pdf, dst)
+            print(f"  -> Copied to {dst}")
+
+    for ind_pdf in build_india_rtree_figures(args.out):
+        print(f"Wrote {ind_pdf} ({ind_pdf.stat().st_size // 1024} KB)")
+        if args.paper and PAPER_FIGS.exists():
+            dst = PAPER_FIGS / ind_pdf.name
+            shutil.copy2(ind_pdf, dst)
             print(f"  -> Copied to {dst}")
 
 

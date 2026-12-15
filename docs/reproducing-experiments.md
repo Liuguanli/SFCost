@@ -60,6 +60,7 @@ Confirm `exp_results/VERDICT.md` reports `OVERALL VERDICT: READY TO PUSH TO GIT 
 | `tools/eval_scale_and_dynamic.py` | `SF=1..100` & NYC `1M..168.4M` incremental $\Delta\mathcal H$ crossover, `D1–D3` dynamic maintenance ($N\to 2N$ doubling, delete vectors), and $d=1..4$ clustering + uneven BMC |
 | `tools/eval_r2_proofs_and_str.py` | Machine-checked `Lemma 7` 5-class bound, `Lemma 8` exact ZC cut formula $C'_j$, `1M` `STR` [24] vs. `HC`/`ZC` packed R-tree comparison, and $T\in\{1,4,8,16\}$ cold file skipping |
 | `tools/eval_r2_bmc_pool_and_sla.py` | **60-candidate** multi-column uneven-LBMC pool (`<=0.014%` regret), `10M` `c × H-Unif / TS96` safety-multiplier calibration, and `0.33 ms` C-native lakehouse $U_t(Q;\mathcal H)$ online admission |
+| `tools/eval_india_rtree.py` | Real India OpenStreetMap (`IND`, Geofabrik PBF) `10M` & `62.2M` packed R-tree benchmark (`Table 5`, `Figure 8` sweep, `Figure 9` sensitivity, `Figure 10a` ablation, and `62.2M` `ℓ=11` blind shuffle) |
 | `tools/eval_accept_upgrades.py` | Pre-materialization & cold-start C-native $U_t(Q;\mathcal H)$ certification (vs. cold 64-file footers & `32 KB` warm RG cache) and C11 `Lean 2D Array-DP` / `Hash State-DP` vs. `Algorithm 1` (`p=8..32`) |
 | `tools/plot_eval_devbox.py` | Publication-grade vector PDF & README PNG plotter (`eval_*.{pdf,png}`) with programmatic zero-overlap legend & tick assertions |
 | `scripts/generate_readme_visuals.py` | Generates `docs/assets/{polyglot-architecture,rtree-sfc-method,hudi-sfc-method,key-results-overview}.png` directly from `exp_results/*.json` |

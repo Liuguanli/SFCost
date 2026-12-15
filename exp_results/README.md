@@ -20,6 +20,6 @@
 | `engines_rg_sweep.json` | §6.4 (`Fig. 12b`) | Production `64 MB` and `128 MB` byte-cut row-group sweep across Hudi, Iceberg, and Delta Lake (`36` engine/dataset/parallelism/RG configurations total) |
 | `hudi_sfc_correlation.json` | §6.4 (`Fig. 12c`) | Per-query, pooled, and cross-layout Spearman/Pearson correlation hierarchy (`Fine C_L` $\to$ `Cert U_t` $\to$ `V_10` $\to$ `Advisor V`) on Apache Hudi |
 | `scale_dynamic_multidim.json` | §6.5 (`Fig. 13`, `14c`) | Raw 2009 12-month NYC (`~168M`) & global-domain `SF1`$\to$`SF100` (`600M` rows) crossover + full-width 16/18-col Cold DuckDB SQL, `D1` 50-batch stream, `D2` $N\to 2N$ doubling, `D3` deletes, and $d=1\ldots 4$ dilution |
-| `accept_upgrades.json` | §6.2–§6.3 | Pre-materialization & cold-start C-native $U_t(Q;\mathcal H)$ certification (`0.25 ms`, `311×` over `79.1 ms` cold footers; `8.2 µs` warm `32 KB` RG-cache baseline & `0.41 s` 9-candidate pre-write screening) and C11 `Lean 2D Array-DP` (`1.4–10.7×`) & `Hash State-DP` (`6.8–23.4×`) vs. `Algorithm 1` (`0` mismatches) |
+| `accept_upgrades.json` | §6.2–§6.3 | Pre-materialization & cold-start C-native $U_t(Q;\mathcal H)$ certification (`0.25 ms`, `311×` over `79.1 ms` cold footers; `8.2 µs` warm `32 KB` RG-cache baseline) and C11 `Lean 2D Array-DP` (`1.4–10.7×`) & `Hash State-DP` (`6.8–23.4×`) vs. `Algorithm 1` (`0` mismatches) |
 | `hudi_workloads.json` | §6.5 (`Fig. 14a–b`) | Apache Hudi `Q1–Q6` canonical query archetypes (incl. disjunctive Boolean `V_∪`), native Spark Hudi `column_stats`, and 4-phase online workload shift |
 
