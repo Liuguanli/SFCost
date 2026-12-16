@@ -61,3 +61,6 @@
 ## 11. Zero-I/O Pre-Materialization & Cold-Start C U_t + 2D State-DP vs. Alg 1
 - **PASS** -- 0-I/O C U_t certification: 0.2547 ms (310.8x faster than cold footers, 0% breaches, 94.29% recall); Alg1 vs Lean-2D-ArrayDP: 1.36x-10.65x, vs Hash-StateDP: 6.83x-23.41x (0 mismatches)
 
+## 12. Real India OSM (IND) 10M & 62.2M Packed R-Tree Certification
+- **PASS** -- IND (78080 searches, 0 violations): 10M HC U_H/A=2.7x vs RSR=171x (ZC U_H/A=2.4x vs RSR=208x); 62.2M ell=11 shuffle: 50.0% A changed (up to 9.0x), 0 violations
+

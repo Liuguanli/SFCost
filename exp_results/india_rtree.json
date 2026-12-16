@@ -1,0 +1,206 @@
+{
+  "mode": "full",
+  "dataset": "IND (OpenStreetMap India, Geofabrik)",
+  "bbox_lon_lat": [
+    68.0,
+    97.5,
+    6.5,
+    36.0
+  ],
+  "meta_10m": {
+    "dataset": "ind",
+    "n": 10000000,
+    "source": "https://download.geofabrik.de/asia/india-latest.osm.pbf",
+    "source_records": 263463132,
+    "sampled": true,
+    "seed": 20261017
+  },
+  "meta_62m": {
+    "dataset": "ind",
+    "n": 62174885,
+    "source": "https://download.geofabrik.de/asia/india-latest.osm.pbf",
+    "source_records": 263463132,
+    "sampled": true,
+    "seed": 20261017
+  },
+  "searches_10m": 39040,
+  "searches_62m": 39040,
+  "total_bound_violations": 0,
+  "table5_10m_B102": {
+    "HC": {
+      "leaf_area": 1.17,
+      "leaf_perim": 981,
+      "leaf_perim_exact": 981.0,
+      "A_grid": 19.1,
+      "Uk_over_A_mean": 9.6,
+      "UH_over_A_mean": 2.7,
+      "allpos_over_A_mean": 99.5,
+      "RSR_over_A_mean": 171,
+      "violations_all_fanouts": 0
+    },
+    "ZC": {
+      "leaf_area": 2.44,
+      "leaf_perim": 1403,
+      "leaf_perim_exact": 1402.6,
+      "A_grid": 23.7,
+      "Uk_over_A_mean": 8.7,
+      "UH_over_A_mean": 2.4,
+      "allpos_over_A_mean": 79.1,
+      "RSR_over_A_mean": 208,
+      "violations_all_fanouts": 0
+    }
+  },
+  "certificate_ablation_10m_ind": {
+    "HC": {
+      "full_cuts_only": 147.42,
+      "plus_runs_ext_U_K": 10.01,
+      "plus_per_scale_H": 3.01,
+      "plus_pos_cap_U_H": 2.75
+    },
+    "ZC": {
+      "full_cuts_only": 152.7,
+      "plus_runs_ext_U_K": 9.07,
+      "plus_per_scale_H": 2.68,
+      "plus_pos_cap_U_H": 2.43
+    }
+  },
+  "sensitivity_10m_hc": {
+    "by_area": {
+      "1e-06": {
+        "A": 4.993,
+        "U_H": 23.479,
+        "RSR": 1670.472
+      },
+      "1e-05": {
+        "A": 6.896,
+        "U_H": 25.361,
+        "RSR": 1671.715
+      },
+      "0.0001": {
+        "A": 19.062,
+        "U_H": 39.597,
+        "RSR": 1680.597
+      },
+      "0.001": {
+        "A": 120.715,
+        "U_H": 146.521,
+        "RSR": 1771.326
+      },
+      "0.01": {
+        "A": 1050.75,
+        "U_H": 1092.41,
+        "RSR": 2658.424
+      },
+      "0.02": {
+        "A": 2054.965,
+        "U_H": 2102.951,
+        "RSR": 3641.076
+      }
+    },
+    "by_aspect": {
+      "1": {
+        "A": 19.062,
+        "U_H": 39.597,
+        "RSR": 1680.597
+      },
+      "4": {
+        "A": 19.618,
+        "U_H": 40.59,
+        "RSR": 1680.306
+      },
+      "16": {
+        "A": 24.931,
+        "U_H": 48.757,
+        "RSR": 1680.597
+      }
+    },
+    "by_fanout": {
+      "4": {
+        "A": 377.944,
+        "U_H": 541.833,
+        "RSR": 11888.847
+      },
+      "16": {
+        "A": 85.882,
+        "U_H": 135.458,
+        "RSR": 4622.5
+      },
+      "64": {
+        "A": 26.312,
+        "U_H": 50.382,
+        "RSR": 2166.556
+      },
+      "256": {
+        "A": 9.958,
+        "U_H": 24.611,
+        "RSR": 1026.021
+      }
+    },
+    "by_ell": {
+      "4": {
+        "A": 19.062,
+        "U_H": 636.854,
+        "RSR": 1680.597
+      },
+      "6": {
+        "A": 19.062,
+        "U_H": 128.243,
+        "RSR": 1680.597
+      },
+      "8": {
+        "A": 19.062,
+        "U_H": 47.34,
+        "RSR": 1680.597
+      },
+      "10": {
+        "A": 19.062,
+        "U_H": 39.597,
+        "RSR": 1680.597
+      },
+      "12": {
+        "A": 19.062,
+        "U_H": 39.076,
+        "RSR": 1680.597
+      }
+    }
+  },
+  "uh_over_a_62m_B102": {
+    "HC": 2.47,
+    "ZC": 2.19
+  },
+  "rsr_over_a_62m_B102": {
+    "HC": 328.4,
+    "ZC": 416.9
+  },
+  "sweep_62m_hc": {
+    "queries": 512,
+    "violations": 0,
+    "k_min": 0,
+    "k_max": 143776,
+    "A_min": 2,
+    "A_max": 1538,
+    "slack_k1000_mean": 1.58,
+    "k0_count": 6,
+    "k0_RSR_min": 3949,
+    "k0_RSR_max": 3949
+  },
+  "blind_shuffle_62m_ell11": {
+    "HC": {
+      "queries_checked": 3104,
+      "hist_ell": 11,
+      "U_H_identical": true,
+      "violations_after_shuffle": 0,
+      "A_changed_pct": 50.0,
+      "max_A_change_ratio": 9.0
+    },
+    "ZC": {
+      "queries_checked": 3104,
+      "hist_ell": 11,
+      "U_H_identical": true,
+      "violations_after_shuffle": 0,
+      "A_changed_pct": 51.5,
+      "max_A_change_ratio": 7.0
+    }
+  },
+  "elapsed_sec": 7628.44
+}

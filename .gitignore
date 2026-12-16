@@ -62,6 +62,7 @@ htmlcov/
 /artifacts/
 /exp_results/*.parquet
 /exp_results/*.npz
+!/exp_results/india_rtree_plot.npz
 /exp_results/*.bin
 /metastore_db/
 /spark-warehouse/
