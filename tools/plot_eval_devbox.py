@@ -349,35 +349,45 @@ def build_rs_mechanisms(out_dir: Path) -> Path:
         frameon=False, borderpad=0.05, borderaxespad=0.0, columnspacing=0.9, handlelength=1.1, handletextpad=0.35, fontsize=BODY_PT - 1.2,
     )
 
-    ab_labels = ["$K$", "Full", "+Loc", "+Pos"]
     ind_json_p = EXP_DIR / "india_rtree.json"
     if ind_json_p.exists():
+        ab_labels = ["Cuts", "+Loc", "+$\\mathcal{H}$", "+Pos"]
         ind_ab = json.loads(ind_json_p.read_text(encoding="utf-8"))["certificate_ablation_10m_ind"]
         hc_ab = [
-            float(ind_ab["HC"]["plus_runs_ext_U_K"]),
             float(ind_ab["HC"]["full_cuts_only"]),
+            float(ind_ab["HC"]["plus_runs_ext_U_K"]),
             float(ind_ab["HC"]["plus_per_scale_H"]),
             float(ind_ab["HC"]["plus_pos_cap_U_H"]),
         ]
         zc_ab = [
-            float(ind_ab["ZC"]["plus_runs_ext_U_K"]),
             float(ind_ab["ZC"]["full_cuts_only"]),
+            float(ind_ab["ZC"]["plus_runs_ext_U_K"]),
             float(ind_ab["ZC"]["plus_per_scale_H"]),
             float(ind_ab["ZC"]["plus_pos_cap_U_H"]),
         ]
+        use_log_ab = True
     else:
+        ab_labels = ["$K$", "Full", "+Loc", "+Pos"]
         ab_src = rt_doc["certificate_ablation_10m_us"]
         hc_ab = [float(v) for v in ab_src["HC_mean_slack"]]
         zc_ab = [float(v) for v in ab_src["ZC_mean_slack"]]
+        use_log_ab = False
     xa = np.arange(len(ab_labels))
     wa = 0.36
     ax_ab.bar(xa - wa / 2, hc_ab, width=wa, color=CURVE_COLORS["HC"], zorder=3)
     ax_ab.bar(xa + wa / 2, zc_ab, width=wa, color=CURVE_COLORS["ZC"], zorder=3)
     top_pos = max(hc_ab[3], zc_ab[3])
-    ax_ab.text(xa[3], top_pos + 1.4, f"{top_pos:.1f}×", ha="center", va="bottom", fontsize=NOTE_PT - 0.3, fontweight="bold")
+    if use_log_ab:
+        ax_ab.set_yscale("log")
+        ax_ab.set_ylim(1.0, 420.0)
+        ax_ab.yaxis.set_major_locator(LogLocator(base=10.0, numticks=4))
+        ax_ab.yaxis.set_minor_formatter(NullFormatter())
+        ax_ab.text(xa[3], top_pos * 1.32, f"{top_pos:.1f}×", ha="center", va="bottom", fontsize=NOTE_PT - 0.3, fontweight="bold")
+    else:
+        ax_ab.set_ylim(0, max(31.5, max(max(hc_ab), max(zc_ab)) * 1.16))
+        ax_ab.text(xa[3], top_pos + 1.4, f"{top_pos:.1f}×", ha="center", va="bottom", fontsize=NOTE_PT - 0.3, fontweight="bold")
     ax_ab.set_xticks(xa)
     ax_ab.set_xticklabels(ab_labels, fontsize=BODY_PT - 1.3)
-    ax_ab.set_ylim(0, max(31.5, max(max(hc_ab), max(zc_ab)) * 1.16))
     ax_ab.set_ylabel("slack $U/A$", labelpad=1.5)
     _panel_header(ax_ab, "(a) Cert. ablation (10M)")
     ax_ab.grid(True, axis="y", lw=0.3, alpha=0.38, zorder=0)

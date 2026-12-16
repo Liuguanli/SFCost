@@ -30,7 +30,7 @@
     </td>
     <td width="33%" valign="top">
       <b>🛡️ Zero-I/O Certified Bounds</b><br>
-      <sub>C-native <i>U</i><sub>π</sub>(<i>Q</i>; 𝓗) runs in <b>0.22–0.63 ms</b> with <b>0 violations across 351,360 R-tree searches</b> up to 62.2M records (<b>1.6–3.1×</b> mean slack vs. <b>96–691×</b> for RSR, <b>98.9%</b> SLA recall), while C <i>U</i><sub><i>t</i></sub>(<i>Q</i>; 𝓗) certifies unmaterialized &amp; cold-start 64-file Parquet scans in <b>0.25 ms</b> with <b>0 metadata I/Os</b> (<b>311× faster</b> than cold footers, <b>0%</b> SLA breaches).</sub>
+      <sub>C-native <i>U</i><sub>π</sub>(<i>Q</i>; 𝓗) runs in <b>0.22–0.63 ms</b> with <b>0 violations across 351,360 R-tree searches</b> up to 62.2M records (<b>1.6–3.0×</b> mean slack vs. <b>96–691×</b> for RSR, <b>98.9%</b> SLA recall), while C <i>U</i><sub><i>t</i></sub>(<i>Q</i>; 𝓗) certifies unmaterialized &amp; cold-start 64-file Parquet scans in <b>0.25 ms</b> with <b>0 metadata I/Os</b> (<b>311× faster</b> than cold footers, <b>0%</b> SLA breaches).</sub>
     </td>
     <td width="34%" valign="top">
       <b>🚀 49%–93% Lakehouse Pruning</b><br>
@@ -85,7 +85,7 @@
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/eval_rs_mechanisms.png" width="98%" alt="R-Tree Mechanisms: Ablation, 10M SLA Admit, and p=36 Empty-Cell Scaling"><br>
-      <sub><b>Packed R-Tree Mechanisms:</b> 3.1× slack, 98.9% 10M SLA recall, and Lemma 8 verified to <i>p</i>=36</sub>
+      <sub><b>Packed R-Tree Mechanisms:</b> 2.4–2.8× ablation slack (10M IND), 98.9% SLA recall, and Lemma 8 verified to <i>p</i>=36</sub>
     </td>
   </tr>
   <tr>

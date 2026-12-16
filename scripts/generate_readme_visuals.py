@@ -301,7 +301,7 @@ def generate_rtree_visual(out_path: Path) -> None:
     # Summary badge at bottom of Panel 3
     fig.text(
         0.820, 0.026,
-        "62.2M-pt Benchmark: 0 Violations | 1.6-3.1x Slack | 96-691x Tighter than RSR",
+        "62.2M-pt Benchmark: 0 Violations | 1.6-3.0x Slack | 96-691x Tighter than RSR",
         fontsize=7.5, fontweight="bold", color=BLUE, ha="center",
         bbox=dict(boxstyle="round,pad=0.25", facecolor=BLUE_LIGHT, edgecolor=BLUE, lw=0.9),
     )
@@ -582,10 +582,10 @@ def generate_key_results_visual(out_path: Path) -> None:
 
     # ---------------- Panel B: R-Tree Mean Bound Slack U/A (Table 5, n=10M, B=102) ----------------
     ax_b = fig.add_axes([0.378, 0.145, 0.260, 0.625])
-    ds_names = ["Uniform", "Skew", "Tiger", "US"]
-    ours_slack = np.array([2.2, 2.0, 2.9, 3.1])
-    uk_slack = np.array([6.7, 6.1, 9.1, 10.7])
-    rsr_slack = np.array([108.0, 96.0, 186.0, 198.0])
+    ds_names = ["Uniform", "Skew", "IND", "Tiger"]
+    ours_slack = np.array([2.2, 2.0, 2.7, 2.9])
+    uk_slack = np.array([6.7, 6.1, 9.6, 9.1])
+    rsr_slack = np.array([108.0, 96.0, 171.0, 186.0])
 
     x_i = np.arange(len(ds_names))
     w_b = 0.26
